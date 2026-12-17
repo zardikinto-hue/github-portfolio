@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Statefold is a local interaction contract builder for describing before, working, blocked and complete states.">
+  <meta name="theme-color" content="#111416">
+  <title>Statefold — interaction contract builder</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="print.css" media="print">
+  <link rel="stylesheet" href="statefold.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to interaction contract</a>
+  <div class="site-shell statefold-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="brief-builder.html">Briefline</a>
+        <a href="field-notes.html">Notes</a>
+        <a href="statefold.html" aria-current="page">Statefold</a>
+      </nav>
+      <span class="availability">local tool</span>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="statefold-hero" aria-labelledby="statefold-title">
+        <div>
+          <p class="kicker">Local tool / interaction clarity</p>
+          <h1 id="statefold-title">Make the states <em>visible.</em></h1>
+          <p class="statefold-lede">Describe what a person sees before, during, when blocked and after an action.</p>
+          <p class="privacy-note"><span aria-hidden="true">◌</span> Drafts stay in this tab. Import and export happen only when you request them.</p>
+        </div>
+        <ol class="statefold-steps" aria-label="The three steps of the tool">
+          <li><span>01</span><strong>Name</strong><small>the interaction</small></li>
+          <li><span>02</span><strong>Map</strong><small>the state path</small></li>
+          <li><span>03</span><strong>Share</strong><small>the contract</small></li>
+        </ol>
+      </section>
+
+      <section class="statefold-workspace" aria-label="Interaction contract builder">
+        <form class="statefold-form" id="statefold-form" aria-labelledby="form-heading">
+          <div class="form-intro">
+            <p class="kicker">The working page</p>
+            <h2 id="form-heading">Start with a moment.</h2>
+            <p>Import a Briefline Markdown draft or describe one interaction from scratch.</p>
+          </div>
+
+          <section class="import-section" aria-labelledby="import-heading">
+            <h3 id="import-heading">Bring in a brief</h3>
+            <label class="file-field" for="brief-file"><span>Briefline Markdown</span><input id="brief-file" type="file" accept=".md,text/markdown" aria-describedby="import-help"></label>
+            <p id="import-help" class="field-help">The file is read in this tab and is never uploaded or stored.</p>
+          </section>
+
+          <fieldset>
+            <legend>Context</legend>
+            <label class="statefold-field" for="flow-title"><span>Interaction name</span><input id="flow-title" type="text" maxlength="100" placeholder="Capture one observation"></label>
+            <label class="statefold-field" for="actor"><span>Who is acting?</span><input id="actor" type="text" maxlength="140" placeholder="A person on a small team"></label>
+            <label class="statefold-field" for="intent"><span>What are they trying to do?</span><textarea id="intent" maxlength="420" rows="3" placeholder="Name the action and why it matters"></textarea></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>State path</legend>
+            <label class="statefold-field" for="state-before"><span>Before</span><textarea id="state-before" maxlength="320" rows="3" placeholder="What is visible before the action?"></textarea></label>
+            <label class="statefold-field" for="state-working"><span>While it happens</span><textarea id="state-working" maxlength="320" rows="3" placeholder="What makes progress visible?"></textarea></label>
+            <label class="statefold-field" for="state-blocked"><span>When it cannot continue</span><textarea id="state-blocked" maxlength="320" rows="3" placeholder="What stays visible when something goes wrong?"></textarea></label>
+            <label class="statefold-field" for="state-complete"><span>When it is complete</span><textarea id="state-complete" maxlength="320" rows="3" placeholder="What confirms the useful result?"></textarea></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Handoff</legend>
+            <label class="statefold-field" for="recovery"><span>Recovery</span><textarea id="recovery" maxlength="320" rows="3" placeholder="How can the person recover or try again?"></textarea></label>
+            <label class="statefold-field" for="boundary"><span>Boundary</span><textarea id="boundary" maxlength="320" rows="3" placeholder="What promise must stay true?"></textarea></label>
+          </fieldset>
+
+          <div class="form-actions">
+            <button class="button button-primary" id="load-example" type="button">Load an example</button>
+            <button class="quiet-button" id="clear-form" type="button">Clear</button>
+          </div>
+          <p class="form-status" id="form-status" role="status" aria-live="polite">Your contract stays on this page.</p>
+        </form>
+
+        <section class="contract-panel" aria-labelledby="contract-heading">
+          <div class="preview-toolbar">
+            <div>
+              <p class="kicker">Live contract</p>
+              <h2 id="contract-heading">Interaction path</h2>
+            </div>
+            <div class="preview-actions" aria-label="Contract actions">
+              <button class="quiet-button" id="copy-contract" type="button">Copy Markdown</button>
+              <button class="quiet-button" id="download-contract" type="button">Download .md</button>
+              <button class="quiet-button" id="print-contract" type="button">Print</button>
+            </div>
+          </div>
+
+          <article class="contract-paper" id="contract-preview" aria-label="Interaction contract preview">
+            <header class="contract-header">
+              <p class="paper-type">INTERACTION CONTRACT / LOCAL DRAFT</p>
+              <h3 id="preview-title">Capture one observation</h3>
+              <p><strong id="preview-actor">A person on a small team</strong> · <span id="preview-intent">Name the action and why it matters.</span></p>
+            </header>
+            <ol class="preview-state-path" id="preview-state-path" aria-label="Interaction state path">
+              <li><span>Before</span><p id="preview-before">What is visible before the action?</p></li>
+              <li><span>While</span><p id="preview-working">What makes progress visible?</p></li>
+              <li><span>Blocked</span><p id="preview-blocked">What stays visible when something goes wrong?</p></li>
+              <li><span>Complete</span><p id="preview-complete">What confirms the useful result?</p></li>
+            </ol>
+            <div class="handoff-grid">
+              <section><h4>Recovery</h4><p id="preview-recovery">How can the person recover or try again?</p></section>
+              <section><h4>Boundary</h4><p id="preview-boundary">What promise must stay true?</p></section>
+            </div>
+            <footer class="paper-footer"><span>Draft / local only</span><span>Statefold</span></footer>
+          </article>
+        </section>
+      </section>
+
+      <section class="statefold-note" aria-labelledby="statefold-note-title">
+        <p class="kicker">A useful pause</p>
+        <h2 id="statefold-note-title">A state is part of the answer.</h2>
+        <p>When a flow has a clear blocked state, the person can recover without guessing. That small promise is often where trust starts.</p>
+        <a class="notes-link" href="brief-builder.html">Start with a project brief</a>
+      </section>
+    </main>
+
+    <footer><span>Statefold / local interaction contract</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="statefold.js"></script>
+</body>
+</html>

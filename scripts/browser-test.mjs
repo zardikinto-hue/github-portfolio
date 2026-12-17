@@ -16,7 +16,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "_site");
 const markerText = "github-portfolio/scripts/build-public.mjs generated directory v1\n";
 const widths = [360, 768, 1440];
-const pages = ["index.html", "ru.html", "brief-builder.html", "lab.html", "tidepool.html", "tone-lab.html"];
+const pages = ["index.html", "ru.html", "brief-builder.html", "statefold.html", "lab.html", "tidepool.html", "tone-lab.html"];
 const mime = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml",
@@ -207,7 +207,7 @@ async function menus(page, publicPaths) {
 }
 
 async function filters(page) {
-  for (const [value, count] of [["all", 6], ["rust", 2], ["web", 3], ["worlds", 2]]) {
+  for (const [value, count] of [["all", 7], ["rust", 2], ["web", 4], ["worlds", 2]]) {
     await page.click(`.filter[data-filter="${value}"]`);
     check(await page.evaluate(({ value, count }) => {
       const visible = [...document.querySelectorAll(".project")].filter((node) => getComputedStyle(node).display !== "none");
@@ -287,6 +287,25 @@ async function briefBuilder(page) {
   await page.click("#clear-form");
   check(await page.$eval("#preview-title-text", (node) => node.textContent === "Untitled project"), "brief-clear");
   check(await page.$eval("#form-status", (node) => node.textContent.includes("Start with one sentence")), "brief-clear-status");
+}
+
+async function statefold(page) {
+  await page.evaluate(() => {
+    const file = new File(['# Harbor Notes\n\n> For: Field teams\n\n## Problem\nNotes disappear.\n\n## Approach\nCapture one useful change.\n\n## Outcome\nThe next person can act.\n\n## Constraints\nKeep it local.\n'], 'harbor-notes.md', { type: 'text/markdown' });
+    const input = document.querySelector('#brief-file');
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await wait(page, () => document.querySelector('#preview-title').textContent.includes('Harbor Notes'));
+  check(await page.$eval('#preview-actor', (node) => node.textContent === 'Field teams'), 'statefold-import');
+  check(await page.$eval('#preview-before', (node) => node.textContent === 'Notes disappear.'), 'statefold-import-problem');
+  await page.click('#load-example');
+  check(await page.$eval('#preview-title', (node) => node.textContent === 'Capture one observation'), 'statefold-example');
+  await page.click('#clear-form');
+  check(await page.$eval('#preview-title', (node) => node.textContent === 'Capture one observation'), 'statefold-clear-placeholder');
+  check(await page.$eval('#form-status', (node) => node.textContent.includes('Start with one moment')), 'statefold-clear-status');
 }
 
 async function audio(page, context) {
@@ -459,7 +478,7 @@ async function main() {
                 try { await fn(); } catch (error) { localFailures.push(`${label}:${safeReason(error)}`); }
               }
               await group("menu", () => menus(page, [...files.keys()]));
-               await group("interactions", () => name === "index.html" || name === "ru.html" ? filters(page) : name === "brief-builder.html" ? briefBuilder(page) : name === "lab.html" ? signal(page) : name === "tidepool.html" ? tidepool(page) : audio(page, context));
+               await group("interactions", () => name === "index.html" || name === "ru.html" ? filters(page) : name === "brief-builder.html" ? briefBuilder(page) : name === "statefold.html" ? statefold(page) : name === "lab.html" ? signal(page) : name === "tidepool.html" ? tidepool(page) : audio(page, context));
               await group("layout", () => layout(page));
               await group("diagnostics", async () => {
                 const issues = [];

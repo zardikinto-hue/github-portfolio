@@ -76,7 +76,7 @@
           <button class="filter" type="button" data-filter="web" aria-pressed="false">Веб</button>
           <button class="filter" type="button" data-filter="worlds" aria-pressed="false">3D и миры</button>
         </div>
-         <p class="sr-only" id="filter-status" aria-live="polite">Показаны все 6 направлений.</p>
+         <p class="sr-only" id="filter-status" aria-live="polite">Показаны все 7 направлений.</p>
 
         <div class="project-list">
           <article class="project project-wide" data-category="rust">
@@ -150,6 +150,18 @@
               <a class="case-link" href="brief-builder.html">Собрать проектный бриф</a>
             </div>
           </article>
+
+          <article class="project" data-category="web">
+            <div class="project-art art-statefold"><span class="art-label">локально / состояния</span><div class="state-strip"><i>до</i><i>работа</i><i>сбой</i><i>готово</i></div><div class="state-pin"></div></div>
+            <div class="project-copy">
+              <div class="project-meta"><span>07</span><span>Рабочий инструмент / HTML</span></div>
+              <h3>Statefold</h3>
+              <p>Локальный конструктор interaction contract для явного описания состояний до, во время, при сбое и после действия.</p>
+              <div class="tag-row"><span>карта состояний</span><span>импорт Markdown</span><span>без хранения</span></div>
+              <details><summary>Посмотреть направление</summary><p>Инструмент добавляет понятный путь восстановления и границу, которую важно сохранить. Импортируйте Briefline и опишите, что человек видит на каждом шаге.</p></details>
+              <a class="case-link" href="statefold.html">Описать путь взаимодействия</a>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -160,7 +172,7 @@
 
       <section class="contact-section" id="contact" aria-labelledby="contact-title">
         <div><p class="kicker">Вокруг концепций</p><h2 id="contact-title">Сначала идея,<br><em>затем ясная форма.</em></h2></div>
-         <div class="contact-side"><p>Начните с сырой идеи и получите компактный бриф, который можно уточнить или передать дальше.</p><a class="button button-primary" href="brief-builder.html">Собрать проектный бриф</a></div>
+         <div class="contact-side"><p>Начните с сырой идеи, а затем опишите состояния, через которые человек проходит в интерфейсе.</p><a class="button button-primary" href="statefold.html">Описать путь взаимодействия</a></div>
       </section>
     </main>
 

@@ -10,4 +10,5 @@ Static review of the current portfolio pages, styles, scripts and release files.
 - **Resolved — motion control:** the signal board has an explicit pause/resume button and still honors reduced motion.
 - **Resolved — visual review:** browser checks covered the lab, Tidepool and Tone lab at 360, 768 and 1440 pixels, including keyboard controls; the concept pages were also checked in print layout.
 - **Resolved — Briefline:** the local brief builder has a named form, focus indicators, live preview feedback, Markdown copy/download/print actions, and browser coverage at all three widths.
+- **Resolved — Statefold:** the interaction contract tool imports Briefline Markdown, exposes a four-state path, keeps export local, and passes browser coverage at all three widths.
 - **Open — privacy scope:** the checker catches supported text patterns; it is not proof that every possible file format contains no personal information. Re-run it after edits and review the allowlist.
