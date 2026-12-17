@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A browser companion for pulse-core: queue navigation, repeat modes, deterministic shuffle and local favorites.">
+  <meta name="theme-color" content="#111416">
+  <title>Pulse Queue Lab — Signal / craft</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="print.css" media="print">
+  <link rel="stylesheet" href="pulse-queue-lab.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to queue lab</a>
+  <div class="site-shell queue-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="rust-demos.html">Rust demos</a>
+        <a href="pulse.html">Pulse</a>
+        <a href="pulse-queue-lab.html" aria-current="page">Queue lab</a>
+      </nav>
+      <span class="availability">browser companion</span>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="queue-hero" aria-labelledby="queue-title">
+        <div>
+          <p class="kicker">Pulse Queue Lab / browser companion</p>
+          <h1 id="queue-title">Keep the queue <em>yours.</em></h1>
+          <p class="queue-lede">Move through a small in-memory queue, change its repeat behavior, shuffle it with a seed and keep local favorites across a refreshed snapshot.</p>
+        </div>
+        <div class="queue-signal" aria-label="Queue state summary"><span>queue / local state</span><strong id="current-label">Nothing selected</strong><small id="queue-status">ready for a first track</small></div>
+      </section>
+
+      <section class="queue-console" aria-label="Pulse queue simulator">
+        <div class="queue-main">
+          <div class="queue-heading"><p class="kicker">Playback order</p><h2>Choose a transition.</h2></div>
+          <ol class="track-list" id="track-list" aria-label="Tracks in playback order"></ol>
+          <div class="queue-actions">
+            <button class="queue-button" id="previous" type="button">Previous</button>
+            <button class="queue-button primary" id="next" type="button">Next track</button>
+          </div>
+        </div>
+        <aside class="queue-controls" aria-labelledby="controls-title">
+          <h2 id="controls-title">State controls</h2>
+          <label class="queue-field" for="repeat-mode"><span>Repeat mode</span><select id="repeat-mode"><option value="off">Off</option><option value="all">All</option><option value="one">One</option></select></label>
+          <label class="queue-field" for="shuffle-seed"><span>Shuffle seed</span><input id="shuffle-seed" type="number" value="42" min="0" max="4294967295" inputmode="numeric"></label>
+          <div class="queue-actions"><button class="queue-button" id="shuffle" type="button">Shuffle upcoming</button><button class="queue-button" id="clear-shuffle" type="button">Clear shuffle</button></div>
+          <section class="favorite-panel" aria-labelledby="favorites-title">
+            <div class="panel-heading"><h3 id="favorites-title">Favorites</h3><span id="favorite-count">0 saved</span></div>
+            <p id="favorite-list">No local favorites.</p>
+            <div class="queue-actions"><button class="queue-button" id="toggle-favorite" type="button" aria-pressed="false">Favorite current</button><button class="queue-button" id="import-favorites" type="button">Import refresh</button></div>
+          </section>
+          <p class="queue-status" id="queue-message" role="status" aria-live="polite">Queue is in memory only.</p>
+        </aside>
+      </section>
+
+      <section class="queue-boundary" aria-labelledby="queue-boundary-title">
+        <div><p class="kicker">The boundary</p><h2 id="queue-boundary-title">Local choices survive a refresh.</h2></div>
+        <div><p>This JavaScript demo mirrors the queue and favorite rules in <code>pulse-core</code>. It does not play audio, load metadata, persist favorites or connect to a provider.</p><a class="notes-link" href="pulse.html">Read the Pulse concept</a></div>
+      </section>
+    </main>
+
+    <footer><span>Pulse Queue Lab / browser companion</span><span>Local state only</span></footer>
+  </div>
+  <script src="pulse-queue-lab.js"></script>
+</body>
+</html>

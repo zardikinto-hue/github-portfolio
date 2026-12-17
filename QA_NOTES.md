@@ -12,4 +12,5 @@ Static review of the current portfolio pages, styles, scripts and release files.
 - **Resolved — Briefline:** the local brief builder has a named form, focus indicators, live preview feedback, Markdown copy/download/print actions, and browser coverage at all three widths.
 - **Resolved — Statefold:** the interaction contract tool imports Briefline Markdown, exposes a four-state path, keeps export local, and passes browser coverage at all three widths.
 - **Resolved — Watch Policy Lab:** the browser companion covers logical time, due checks, backoff, pause/resume, reset and bounded event history at all three widths.
+- **Resolved — Pulse Queue Lab:** the browser companion covers queue navigation, repeat modes, seeded shuffle and local favorite refresh behavior at all three widths.
 - **Open — privacy scope:** the checker catches supported text patterns; it is not proof that every possible file format contains no personal information. Re-run it after edits and review the allowlist.

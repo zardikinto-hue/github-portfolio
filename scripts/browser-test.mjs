@@ -16,7 +16,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "_site");
 const markerText = "github-portfolio/scripts/build-public.mjs generated directory v1\n";
 const widths = [360, 768, 1440];
-const pages = ["index.html", "ru.html", "brief-builder.html", "statefold.html", "watch-policy-lab.html", "lab.html", "tidepool.html", "tone-lab.html"];
+const pages = ["index.html", "ru.html", "brief-builder.html", "pulse-queue-lab.html", "statefold.html", "watch-policy-lab.html", "lab.html", "tidepool.html", "tone-lab.html"];
 const mime = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml",
@@ -207,7 +207,7 @@ async function menus(page, publicPaths) {
 }
 
 async function filters(page) {
-  for (const [value, count] of [["all", 8], ["rust", 3], ["web", 4], ["worlds", 2]]) {
+  for (const [value, count] of [["all", 9], ["rust", 4], ["web", 4], ["worlds", 2]]) {
     await page.click(`.filter[data-filter="${value}"]`);
     check(await page.evaluate(({ value, count }) => {
       const visible = [...document.querySelectorAll(".project")].filter((node) => getComputedStyle(node).display !== "none");
@@ -324,6 +324,69 @@ async function policyLab(page) {
   check(await page.$eval('#schedule', (node) => node.textContent !== 'paused'), 'policy-resumed');
   await page.click('#reset');
   check(await page.$eval('#tick', (node) => node.textContent === '0' && document.querySelector('#event-list').textContent.includes('No transitions')), 'policy-reset');
+}
+
+async function queueLab(page) {
+  const current = async (title, label) => check(await page.$eval('#current-label', (node, expected) => node.textContent === expected, title), label);
+  const order = () => page.$$eval('#track-list strong', (nodes) => nodes.map((node) => node.textContent));
+  const select = (title) => page.click(`#track-list button[aria-label="Select ${title}"]`);
+  const original = await order();
+  check(await page.$eval('#toggle-favorite', (node) => node.disabled), 'queue-empty-selection-favorite-disabled');
+  await page.click('#previous');
+  await current('Nothing selected', 'queue-previous-before-selection');
+  await page.click('#next');
+  await current('Soft Signal', 'queue-first-track');
+  await page.click('#next');
+  await current('Blue Hour', 'queue-next-track');
+  await page.select('#repeat-mode', 'one');
+  await page.click('#next');
+  await current('Blue Hour', 'queue-repeat-one-next');
+  await page.click('#previous');
+  await current('Blue Hour', 'queue-repeat-one-previous');
+  await page.select('#repeat-mode', 'all');
+  await select('Soft Signal');
+  await page.click('#previous');
+  await current('Quiet Rooms', 'queue-repeat-all-previous-wrap');
+  await page.click('#next');
+  await current('Soft Signal', 'queue-repeat-all-next-wrap');
+  await select('Blue Hour');
+  await page.click('#shuffle');
+  const shuffled = await order();
+  check(JSON.stringify(shuffled) === JSON.stringify(['Soft Signal', 'Blue Hour', 'Open Road', 'Quiet Rooms', 'Small Satellites']), 'queue-shuffle-matches-rust-seed-42');
+  check(shuffled.length === 5 && new Set(shuffled).size === 5 && shuffled[0] === 'Soft Signal' && shuffled[1] === 'Blue Hour', 'queue-shuffle-preserves-history-and-tracks');
+  await current('Blue Hour', 'queue-shuffle-preserves-current');
+  await page.click('#shuffle');
+  check(JSON.stringify(await order()) === JSON.stringify(shuffled), 'queue-shuffle-same-seed');
+  await page.$eval('#shuffle-seed', (node) => { node.value = '-1'; });
+  await page.click('#shuffle');
+  check(JSON.stringify(await order()) === JSON.stringify(shuffled) && await page.$eval('#queue-message', (node) => node.textContent.includes('seed')), 'queue-invalid-seed-preserves-state');
+  await page.$eval('#shuffle-seed', (node) => { node.value = '42'; });
+  await page.click('#clear-shuffle');
+  check(JSON.stringify(await order()) === JSON.stringify(original), 'queue-clear-shuffle');
+  await current('Blue Hour', 'queue-clear-shuffle-preserves-current');
+  await page.click('#toggle-favorite');
+  check(await page.$eval('#favorite-list', (node) => node.textContent.includes('Blue Hour')), 'queue-local-favorite');
+  check(await page.$eval('#toggle-favorite', (node) => node.getAttribute('aria-pressed') === 'true'), 'queue-favorite-accessible-state');
+  await select('Quiet Rooms');
+  await page.click('#toggle-favorite');
+  await page.click('#toggle-favorite');
+  await select('Soft Signal');
+  await page.click('#toggle-favorite');
+  await page.click('#import-favorites');
+  check(await page.$eval('#favorite-list', (node) => node.textContent.includes('Blue Hour') && !node.textContent.includes('Quiet Rooms') && !node.textContent.includes('Soft Signal')), 'queue-import-preserves-local-additions-and-exclusions');
+  check(await page.$eval('#toggle-favorite', (node) => node.getAttribute('aria-pressed') === 'false'), 'queue-favorite-exclusion-accessible-state');
+  await page.click('#toggle-favorite');
+  check(await page.$eval('#favorite-list', (node) => node.textContent.includes('Soft Signal')), 'queue-favorite-again-clears-exclusion');
+  await page.select('#repeat-mode', 'off');
+  await page.click('#previous');
+  await current('Soft Signal', 'queue-repeat-off-start');
+  await select('Quiet Rooms');
+  await page.click('#next');
+  await current('Quiet Rooms', 'queue-repeat-off-end');
+  await page.focus('#track-list button[aria-label="Select Blue Hour"]');
+  await page.keyboard.press('Enter');
+  await current('Blue Hour', 'queue-keyboard-selection');
+  check(await page.evaluate(() => document.activeElement?.getAttribute('aria-label') === 'Select Blue Hour' && document.activeElement?.getAttribute('aria-current') === 'true'), 'queue-selection-keeps-focus');
 }
 
 async function audio(page, context) {
@@ -496,7 +559,7 @@ async function main() {
                 try { await fn(); } catch (error) { localFailures.push(`${label}:${safeReason(error)}`); }
               }
               await group("menu", () => menus(page, [...files.keys()]));
-               await group("interactions", () => name === "index.html" || name === "ru.html" ? filters(page) : name === "brief-builder.html" ? briefBuilder(page) : name === "statefold.html" ? statefold(page) : name === "watch-policy-lab.html" ? policyLab(page) : name === "lab.html" ? signal(page) : name === "tidepool.html" ? tidepool(page) : audio(page, context));
+              await group("interactions", () => name === "index.html" || name === "ru.html" ? filters(page) : name === "brief-builder.html" ? briefBuilder(page) : name === "pulse-queue-lab.html" ? queueLab(page) : name === "statefold.html" ? statefold(page) : name === "watch-policy-lab.html" ? policyLab(page) : name === "lab.html" ? signal(page) : name === "tidepool.html" ? tidepool(page) : audio(page, context));
               await group("layout", () => layout(page));
               await group("diagnostics", async () => {
                 const issues = [];

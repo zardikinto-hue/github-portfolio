@@ -29,6 +29,8 @@ brief entirely in the browser and exports Markdown without network or storage.
 states into a second local Markdown contract.
 [`watch-policy-lab.html`](watch-policy-lab.html) is a browser companion for the
 Rust scheduling policy, with logical time, bounded backoff and visible history.
+[`pulse-queue-lab.html`](pulse-queue-lab.html) does the same for queue
+transitions, repeat modes, seeded shuffle and local favorite overrides.
 [`rust-demos.html`](rust-demos.html) gives run commands for the Rust crates under
 [`projects/`](projects/). The source privacy scan checks common text patterns;
 review public files before each commit and publication.
@@ -89,7 +91,7 @@ install the pinned development dependency with `npm install`, build with
 `BROWSER_EXECUTABLE_PATH` can select another compatible Chromium browser.
 
 The browser suite serves only the generated allowlist on a temporary loopback
-port. It checks eight pages at 360, 768 and 1440 pixels, keyboard controls, filter
+port. It checks nine pages at 360, 768 and 1440 pixels, keyboard controls, filter
 counts, particle limits, and native audio start/stop behavior. It closes its own
 browser and server when finished. Captures are disabled unless an external
 temporary `PORTFOLIO_CAPTURE_DIR` is explicitly supplied.
