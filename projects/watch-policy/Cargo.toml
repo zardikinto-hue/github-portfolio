@@ -1,0 +1,9 @@
+[package]
+name = "watch-policy"
+version = "0.1.0"
+edition = "2021"
+description = "An offline deterministic watcher scheduler with bounded backoff"
+
+[lib]
+name = "watch_policy"
+path = "src/lib.rs"

@@ -1,0 +1,217 @@
+@page {
+  size: A4;
+  margin: 15mm 14mm;
+}
+
+@media print {
+  :root {
+    --ink: #111;
+    --ink-soft: #fff;
+    --paper: #111;
+    --paper-dim: #333;
+    --line: #b8b8b8;
+    --cyan: #111;
+    --amber: #111;
+    --muted: #555;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    animation: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  html, body {
+    background: #fff !important;
+    color: #111 !important;
+    font-size: 10.5pt;
+    line-height: 1.4;
+  }
+
+  body {
+    overflow: visible;
+  }
+
+  .site-shell {
+    max-width: none;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .topbar,
+  nav,
+  .availability,
+  .signal-board,
+  .hero-actions,
+  .filters,
+  .motion-toggle,
+  .skip-link,
+  .project-art {
+    display: none !important;
+  }
+
+  .hero,
+  .work-section,
+  .about-section,
+  .contact-section {
+    display: block;
+    min-height: 0;
+    padding: 0 0 9mm;
+  }
+
+  .work-section,
+  .about-section,
+  .contact-section {
+    border-top: 1px solid #999;
+    break-before: page;
+    page-break-before: always;
+    padding-top: 8mm;
+  }
+
+  .kicker,
+  .section-note,
+  .hero-lede,
+  .project p,
+  .about-copy p,
+  .contact-side p,
+  footer {
+    color: #333 !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: #111 !important;
+    page-break-after: avoid;
+  }
+
+  h1 {
+    font-size: 29pt;
+    line-height: 1.05;
+    margin: 0 0 5mm;
+    max-width: 175mm;
+  }
+
+  h2 {
+    font-size: 21pt;
+    line-height: 1.1;
+    margin-bottom: 5mm;
+  }
+
+  h3 {
+    font-size: 16pt;
+    line-height: 1.1;
+    margin: 4mm 0 2mm;
+  }
+
+  h1 em,
+  h2 em {
+    color: #111 !important;
+  }
+
+  .section-heading {
+    display: block;
+    margin-bottom: 7mm;
+  }
+
+  .section-note {
+    margin: 4mm 0 0;
+    max-width: 150mm;
+  }
+
+  .project-list {
+    display: block;
+  }
+
+  .project,
+  .project-wide {
+    background: #fff !important;
+    border: 1px solid #999;
+    display: block;
+    margin: 0 0 6mm;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .project.is-hidden { display: block !important; }
+  details::details-content { content-visibility: visible !important; }
+
+  .project-copy {
+    padding: 5mm;
+  }
+
+  .project-meta,
+  .tag-row span,
+  .principles span {
+    color: #333 !important;
+  }
+
+  .tag-row {
+    margin-top: 4mm;
+  }
+
+  details {
+    border-top: 1px solid #b8b8b8;
+    margin-top: 4mm;
+    padding-top: 2mm;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  details > summary {
+    display: none;
+  }
+
+  details:not([open]) > p,
+  details[open] > p {
+    display: block !important;
+    color: #333 !important;
+    margin: 2mm 0 0;
+  }
+
+  .about-copy,
+  .contact-side {
+    max-width: 170mm;
+  }
+
+  .about-copy p {
+    font-size: 11pt;
+  }
+
+  .principles {
+    gap: 9mm;
+    margin-top: 6mm;
+  }
+
+  .notes-link,
+  .contact-side .button,
+  a[href] {
+    color: #111 !important;
+    text-decoration: underline;
+  }
+
+  .notes-link::after {
+    content: " (" attr(href) ")";
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: .85em;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-side .button {
+    background: none !important;
+    border: 0;
+    display: inline;
+    font-size: inherit;
+    padding: 0;
+  }
+
+  footer {
+    border-top: 1px solid #999;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

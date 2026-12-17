@@ -1,0 +1,63 @@
+name: Deploy static site to GitHub Pages
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Rust demos
+        run: |
+          cargo fmt --manifest-path projects/pulse-core/Cargo.toml -- --check
+          cargo test --manifest-path projects/pulse-core/Cargo.toml
+          cargo fmt --manifest-path projects/watch-policy/Cargo.toml -- --check
+          cargo test --manifest-path projects/watch-policy/Cargo.toml
+      - name: Run release tool tests
+        run: node --test scripts/build-public.test.mjs scripts/check-public.test.mjs scripts/smoke-test.test.mjs
+      - name: Check public files for accidental data
+        run: node scripts/check-public.mjs
+      - name: Check local pages and scripts
+        run: node scripts/smoke-test.mjs
+      - name: Build the public allowlist
+        run: node scripts/build-public.mjs --strict
+      - name: Check the generated site
+        run: node scripts/smoke-test.mjs --site
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

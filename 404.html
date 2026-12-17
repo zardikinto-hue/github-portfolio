@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111416">
+  <meta name="robots" content="noindex">
+  <title>Signal lost — Signal / craft portfolio</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #111416;
+      --ink-soft: #1b2021;
+      --paper: #e9e4d9;
+      --paper-dim: #b7b7a9;
+      --line: rgba(233, 228, 217, .18);
+      --cyan: #79e0d3;
+      --amber: #f2b25b;
+      --muted: #9aa19b;
+      --display: Georgia, 'Times New Roman', serif;
+      --sans: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; background: var(--ink); color: var(--paper); font: 16px/1.55 var(--sans); }
+    a { color: inherit; }
+    .shell { display: flex; flex-direction: column; margin: 0 auto; max-width: 1440px; min-height: 100vh; padding: 0 5vw; }
+    header { align-items: center; border-bottom: 1px solid var(--line); display: flex; height: 76px; justify-content: space-between; }
+    .mark { font-size: 1.1rem; font-weight: 700; letter-spacing: -.08em; text-decoration: none; }
+    .mark span { color: var(--cyan); padding: 0 .12em; }
+    .status { color: var(--muted); font-size: .68rem; letter-spacing: .05em; }
+    .status::before { background: var(--amber); border-radius: 50%; content: ''; display: inline-block; height: 7px; margin: 0 9px 1px 0; width: 7px; }
+    main { align-items: center; display: grid; flex: 1; gap: 9vw; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); padding: 8rem 0; }
+    .kicker { color: var(--amber); font-size: .68rem; letter-spacing: .1em; margin: 0 0 1.3rem; text-transform: uppercase; }
+    h1 { font: 400 clamp(3.5rem, 7vw, 6.8rem)/.98 var(--display); letter-spacing: -.055em; margin: 0 0 1.5rem; max-width: 700px; }
+    h1 em { color: var(--cyan); }
+    .code { color: var(--muted); font: 400 clamp(1.2rem, 2vw, 1.6rem)/1.2 var(--display); letter-spacing: .02em; margin: 0 0 1rem; }
+    .message { color: var(--paper-dim); max-width: 430px; }
+    .button { background: var(--cyan); color: var(--ink); display: inline-block; font-size: .78rem; margin-top: 1.2rem; padding: .8rem 1.05rem; text-decoration: none; transition: background .2s ease; }
+    .button:hover, .button:focus-visible { background: var(--paper); }
+    .board { background: var(--ink-soft); border: 1px solid var(--line); min-height: 320px; overflow: hidden; padding: 1.2rem; position: relative; transform: rotate(2deg); }
+    .board::before { border: 1px solid rgba(242, 178, 91, .23); content: ''; inset: 12px; pointer-events: none; position: absolute; }
+    .board-head, .board-foot { color: var(--muted); display: flex; font-size: .63rem; justify-content: space-between; letter-spacing: .09em; position: relative; text-transform: uppercase; }
+    .wave { align-items: center; display: flex; gap: clamp(3px, .6vw, 7px); height: 180px; justify-content: center; margin: 2rem 0; position: relative; }
+    .wave i { background: var(--cyan); display: block; height: 30%; opacity: .75; width: 3px; }
+    .wave i:nth-child(3n) { background: var(--amber); height: 58%; }
+    .wave i:nth-child(4n) { height: 82%; }
+    .wave i:nth-child(5n) { height: 44%; }
+    .wave i:nth-child(7n) { height: 18%; opacity: .35; }
+    .board-foot { bottom: 1.8rem; left: 1.8rem; position: absolute; right: 1.8rem; }
+    .board-foot strong { color: var(--paper); font-size: .7rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+    footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .65rem; padding: 1.3rem 0; }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
+    @media (max-width: 800px) {
+      .shell { padding: 0 6vw; }
+      header { height: 68px; }
+      main { gap: 4rem; grid-template-columns: 1fr; padding: 6rem 0; }
+      .board { max-width: 500px; width: 100%; }
+    }
+    @media (max-width: 480px) {
+      .status { font-size: .6rem; }
+      main { padding: 4.5rem 0; }
+      .board { min-height: 270px; }
+      .wave { height: 145px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="mark" href="./" aria-label="Signal / craft portfolio home">S<span>/</span>C</a>
+      <span class="status">off channel</span>
+    </header>
+    <main>
+      <section aria-labelledby="page-title">
+        <p class="kicker">Connection interrupted</p>
+        <p class="code">Error 404</p>
+        <h1 id="page-title">This signal is <em>out of range.</em></h1>
+        <p class="message">That address doesn’t lead to a page here. Head back to the home signal and find your way from there.</p>
+        <a class="button" href="./">Return to the homepage</a>
+      </section>
+      <div class="board" aria-hidden="true">
+        <div class="board-head"><span>signal board</span><span>no lock</span></div>
+        <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="board-foot"><strong>awaiting a clear signal</strong><span>— / —</span></div>
+      </div>
+    </main>
+    <footer>Signal / craft portfolio</footer>
+  </div>
+</body>
+</html>

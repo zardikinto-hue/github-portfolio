@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A concept for a music workspace, accompanied by a small offline Rust queue library.">
+  <meta name="theme-color" content="#111416">
+  <title>Pulse — Signal / craft</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #111416;
+      --panel: #1b2021;
+      --paper: #e9e4d9;
+      --dim: #b7b7a9;
+      --muted: #89918d;
+      --line: rgba(233, 228, 217, .18);
+      --cyan: #79e0d3;
+      --amber: #f2b25b;
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: 'Segoe UI', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--ink); color: var(--paper); font: 16px/1.65 var(--sans); }
+    a { color: inherit; }
+    a:focus-visible, summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 5px; }
+    .skip-link { background: var(--cyan); color: var(--ink); left: 1rem; padding: .6rem .9rem; position: absolute; top: 1rem; transform: translateY(-160%); z-index: 2; }
+    .skip-link:focus { transform: translateY(0); }
+    .page { margin: 0 auto; max-width: 1180px; padding: 0 6vw; }
+    .masthead { align-items: center; border-bottom: 1px solid var(--line); display: flex; height: 76px; justify-content: space-between; }
+    .mark { font-size: 1rem; font-weight: 700; letter-spacing: -.08em; text-decoration: none; }
+    .mark span { color: var(--cyan); padding: 0 .12em; }
+    .back { color: var(--dim); font-size: .82rem; text-decoration-color: var(--line); text-underline-offset: .35em; }
+    .back:hover { color: var(--cyan); }
+    main { padding: 7rem 0 6rem; }
+    .opening { align-items: end; display: grid; gap: 4rem; grid-template-columns: minmax(0, 1.15fr) minmax(250px, .7fr); }
+    .kicker { color: var(--amber); font-size: .72rem; margin: 0 0 1.4rem; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
+    h1 { font-size: clamp(4rem, 9vw, 7.6rem); letter-spacing: -.06em; line-height: .9; margin-bottom: 1.7rem; }
+    h1 em { color: var(--cyan); font-weight: 400; }
+    .dek { color: var(--dim); font-size: 1.08rem; max-width: 540px; }
+    .signal { background: var(--panel); border: 1px solid var(--line); min-height: 245px; overflow: hidden; padding: 1.2rem; position: relative; }
+    .signal::before { border: 1px solid rgba(242, 178, 91, .28); content: ''; inset: 9px; pointer-events: none; position: absolute; }
+    .signal-head, .signal-foot { color: var(--muted); display: flex; font-size: .68rem; justify-content: space-between; position: relative; }
+    .signal-head span:last-child { color: var(--cyan); }
+    .wave { align-items: center; display: flex; gap: 5px; height: 125px; justify-content: center; margin: .7rem 0; position: relative; }
+    .wave::after { background: var(--amber); box-shadow: 0 0 18px rgba(242, 178, 91, .55); content: ''; height: 100%; left: 58%; opacity: .8; position: absolute; width: 1px; }
+    .wave i { background: var(--cyan); display: block; height: 16%; opacity: .8; width: 3px; }
+    .wave i:nth-child(3n) { height: 43%; }
+    .wave i:nth-child(4n) { height: 72%; }
+    .wave i:nth-child(5n) { background: var(--amber); height: 29%; }
+    .signal-foot strong { color: var(--paper); font-size: .73rem; font-weight: 500; }
+    .thesis { border-top: 1px solid var(--line); display: grid; gap: 2rem; grid-template-columns: .5fr 1fr; margin-top: 7rem; padding: 1.35rem 0 4.5rem; }
+    .thesis-label { color: var(--muted); font-size: .76rem; }
+    .thesis p { font-family: var(--serif); font-size: clamp(1.6rem, 3.2vw, 2.45rem); letter-spacing: -.025em; line-height: 1.25; margin: 0; max-width: 720px; }
+    .architecture { border-top: 1px solid var(--line); padding-top: 1.2rem; }
+    .section-head { align-items: end; display: flex; gap: 2rem; justify-content: space-between; margin-bottom: 2rem; }
+    .section-head h2 { font-size: clamp(2.2rem, 4.5vw, 3.6rem); letter-spacing: -.05em; line-height: 1; margin: 0; }
+    .section-head p { color: var(--dim); font-size: .86rem; margin: 0; max-width: 320px; }
+    .flow { display: grid; gap: 1px; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+    .flow li { background: var(--panel); min-height: 195px; padding: 1.3rem 1.1rem; position: relative; }
+    .flow li:not(:last-child)::after { border-right: 1px solid var(--amber); border-top: 1px solid var(--amber); content: ''; height: 8px; position: absolute; right: -4px; top: 1.75rem; transform: rotate(45deg); width: 8px; z-index: 1; }
+    .flow-kind { color: var(--cyan); display: block; font-size: .68rem; margin-bottom: 1.7rem; }
+    .flow h3 { font-size: 1.35rem; letter-spacing: -.025em; margin-bottom: .55rem; }
+    .flow p { color: var(--dim); font-size: .78rem; line-height: 1.5; margin: 0; }
+    .flow-note { color: var(--muted); font-size: .76rem; margin: 1rem 0 0; }
+    .notes { border-top: 1px solid var(--line); margin-top: 5.5rem; }
+    .note { border-bottom: 1px solid var(--line); display: grid; gap: 2rem; grid-template-columns: .5fr 1fr; padding: 2.2rem 0 2.6rem; }
+    .note-key { color: var(--cyan); font-family: var(--serif); font-size: 1.35rem; }
+    .note h2 { font-size: clamp(1.8rem, 3.5vw, 2.7rem); letter-spacing: -.04em; line-height: 1.08; margin-bottom: .85rem; }
+    .note p { color: var(--dim); margin-bottom: 0; max-width: 670px; }
+    .closing { align-items: start; display: grid; gap: 2rem; grid-template-columns: .5fr 1fr; padding: 4rem 0 0; }
+    .closing-label { color: var(--amber); font-size: .72rem; }
+    .closing p { color: var(--dim); max-width: 650px; }
+    .closing a { color: var(--cyan); text-underline-offset: .3em; }
+    footer { border-top: 1px solid var(--line); color: var(--muted); display: flex; font-size: .7rem; justify-content: space-between; padding: 1.2rem 0; }
+    @media (max-width: 760px) {
+      main { padding: 5rem 0 4.5rem; }
+      .opening { grid-template-columns: 1fr; gap: 2.5rem; }
+      .signal { max-width: 480px; width: 100%; }
+      .thesis { grid-template-columns: 1fr; gap: .8rem; margin-top: 5rem; padding-bottom: 3.5rem; }
+      .section-head { align-items: start; flex-direction: column; gap: .8rem; }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow li:nth-child(2)::after { display: none; }
+      .note, .closing { grid-template-columns: 1fr; gap: .8rem; }
+      .note { padding: 1.7rem 0 2rem; }
+      footer { flex-wrap: wrap; gap: .5rem 1.5rem; }
+    }
+    @media (max-width: 480px) {
+      .page { padding: 0 6vw; }
+      .masthead { height: 68px; }
+      .flow { grid-template-columns: 1fr; }
+      .flow li { min-height: auto; padding: 1.1rem; }
+      .flow li:not(:last-child)::after { border-bottom: 1px solid var(--amber); border-right: 0; border-top: 0; height: 7px; left: 1.3rem; right: auto; top: auto; transform: rotate(45deg); width: 7px; }
+      .flow-kind { margin-bottom: .6rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to concept study</a>
+  <div class="page">
+    <header class="masthead">
+      <a class="mark" href="index.html" aria-label="Signal / craft portfolio">S<span>/</span>C</a>
+      <a class="back" href="index.html">Back to the portfolio</a>
+    </header>
+
+    <main id="main-content">
+      <section class="opening" aria-labelledby="page-title">
+        <div>
+          <p class="kicker">Concept study / Rust music workspace</p>
+          <h1 id="page-title">Pulse keeps the music <em>close.</em></h1>
+          <p class="dek">A design concept for a music workspace. The included pulse-core Rust demo implements queue and favorites state in memory; the desktop interface, persistence and playback are proposed extensions.</p>
+        </div>
+        <aside class="signal" aria-label="A steady audio waveform with a marked playback position">
+          <div class="signal-head"><span>Illustrative interface</span><span>concept only</span></div>
+          <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="signal-foot"><strong>Queue remains yours</strong><span>design direction</span></div>
+        </aside>
+      </section>
+
+      <section class="thesis" aria-label="The central design idea">
+        <span class="thesis-label">The design idea</span>
+        <p>Keep catalog data replaceable. Keep listening choices under the workspace’s own care.</p>
+      </section>
+
+      <section class="architecture" aria-labelledby="architecture-title">
+        <div class="section-head">
+          <h2 id="architecture-title">A small, clear core.</h2>
+          <p>External data enters through a narrow boundary. The workspace owns its queue, saved items and playback intent.</p>
+        </div>
+        <ol class="flow" aria-label="Pulse architecture from catalog sources through the workspace to playback">
+          <li><span class="flow-kind">Input</span><h3>Catalog adapters</h3><p>Translate different library sources into a shared set of concepts.</p></li>
+          <li><span class="flow-kind">Mapping</span><h3>Library model</h3><p>Keep stable item references separate from refreshable details.</p></li>
+          <li><span class="flow-kind">Ownership</span><h3>Local workspace</h3><p>Store queue, favorites and preferences as user-authored state.</p></li>
+          <li><span class="flow-kind">Output</span><h3>Playback session</h3><p>Check available actions at the boundary and report their state clearly.</p></li>
+        </ol>
+        <p class="flow-note">Catalog details can refresh; local choices remain available to the workspace.</p>
+      </section>
+
+      <section class="notes" aria-label="Architecture decisions">
+        <article class="note">
+          <div class="note-key">State</div>
+          <div>
+            <h2>Let local intent lead.</h2>
+            <p>Keep imported metadata distinct from the queue and saved items a person creates. Persist those choices locally first, model changes as explicit transitions, and make recovery part of the normal path.</p>
+          </div>
+        </article>
+        <article class="note">
+          <div class="note-key">Connectivity</div>
+          <div>
+            <h2>Reconnect with care.</h2>
+            <p>When a source returns, refresh its descriptive data without silently replacing local choices. Track freshness and availability so stale information stays understandable and conflicts can be resolved deliberately.</p>
+          </div>
+        </article>
+        <article class="note">
+          <div class="note-key">Rust</div>
+          <div>
+            <h2>Give each boundary one job.</h2>
+            <p>Keep source adapters, workspace rules, persistence and playback orchestration separate. Explicit state and narrow interfaces make failures easier to contain while leaving room for new capabilities.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="closing" aria-label="Concept study summary">
+        <span class="closing-label">In practice</span>
+        <div>
+          <p>The architecture above is a design direction. The new pulse-core library demonstrates stable IDs, repeat modes, seeded shuffle and imported favorites with local overrides. Its 17 unit tests pass; it has no audio playback, GUI, network or persistent storage.</p>
+          <p><a href="rust-demos.html">Explore the Rust examples and run commands</a></p>
+          <a href="index.html#work">Explore the portfolio directions</a>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>Pulse / concept study</span><span>Plus a separate Rust library demo</span></footer>
+  </div>
+</body>
+</html>

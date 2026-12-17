@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A watcher design concept with a small Rust library for bounded backoff, logical time and observation changes.">
+  <meta name="theme-color" content="#111416">
+  <title>Shelf Signal — Signal / craft</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #111416;
+      --panel: #1b2021;
+      --panel-light: #202728;
+      --paper: #e9e4d9;
+      --dim: #b7b7a9;
+      --muted: #89918d;
+      --line: rgba(233, 228, 217, .18);
+      --cyan: #79e0d3;
+      --amber: #f2b25b;
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: 'Segoe UI', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--ink); color: var(--paper); font: 16px/1.6 var(--sans); }
+    a { color: inherit; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline-offset: 5px; }
+    .skip-link { position:absolute; top:1rem; left:1rem; z-index:2; padding:.65rem .9rem; transform:translateY(-180%); background:var(--cyan); color:var(--ink); }.skip-link:focus{transform:none;}
+    button { font: inherit; }
+    .page { margin: 0 auto; max-width: 1180px; padding: 0 6vw; }
+    .masthead { align-items: center; border-bottom: 1px solid var(--line); display: flex; height: 76px; justify-content: space-between; }
+    .mark { font-size: 1rem; font-weight: 700; letter-spacing: -.08em; text-decoration: none; }
+    .mark span { color: var(--cyan); padding: 0 .12em; }
+    .back { color: var(--dim); font-size: .82rem; text-decoration-color: var(--line); text-underline-offset: .35em; }
+    .back:hover { color: var(--cyan); }
+    main { padding: 7rem 0 6rem; }
+    .opening { align-items: end; display: grid; gap: 4rem; grid-template-columns: minmax(0, 1fr) minmax(300px, .72fr); }
+    .kicker { color: var(--amber); font-size: .72rem; letter-spacing: .1em; margin: 0 0 1.4rem; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.05em; }
+    h1 { font-size: clamp(3.7rem, 8vw, 7rem); line-height: .94; margin-bottom: 1.8rem; max-width: 770px; }
+    h1 em, h2 em { color: var(--cyan); font-style: italic; }
+    .dek { color: var(--dim); font-size: 1.08rem; max-width: 555px; }
+    .watcher { background: var(--panel); border: 1px solid var(--line); min-height: 290px; padding: 1.15rem; position: relative; }
+    .watcher::before { border: 1px solid rgba(242, 178, 91, .28); content: ''; inset: 10px; pointer-events: none; position: absolute; }
+    .watcher-top, .watcher-bottom { align-items: center; color: var(--muted); display: flex; font-size: .65rem; justify-content: space-between; letter-spacing: .09em; position: relative; text-transform: uppercase; }
+    .pause-control { background: none; border: 0; color: var(--cyan); cursor: pointer; font: inherit; font-size: .64rem; letter-spacing: .09em; padding: 0; text-transform: uppercase; }
+    .pause-control:hover { color: var(--paper); }
+    .watcher-graph { align-items: center; display: flex; gap: 6px; height: 158px; justify-content: center; margin: 1.2rem 0; position: relative; }
+    .watcher-graph::before, .watcher-graph::after { border-top: 1px solid rgba(233, 228, 217, .12); content: ''; left: 0; position: absolute; right: 0; }
+    .watcher-graph::before { top: 31%; }
+    .watcher-graph::after { top: 70%; }
+    .watcher-graph i { animation: settle 2.8s ease-in-out infinite alternate; background: var(--cyan); display: block; height: 18%; opacity: .82; position: relative; width: 4px; z-index: 1; }
+    .watcher-graph i:nth-child(2n) { animation-delay: -.9s; height: 29%; }
+    .watcher-graph i:nth-child(3n) { animation-delay: -1.6s; background: var(--amber); height: 52%; }
+    .watcher-graph i:nth-child(5n) { animation-delay: -.3s; height: 76%; }
+    .watcher-bottom strong { color: var(--paper); font-size: .72rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+    .watcher-bottom strong::before { background: var(--cyan); border-radius: 50%; box-shadow: 0 0 0 4px rgba(121, 224, 211, .1); content: ''; display: inline-block; height: 7px; margin-right: 7px; width: 7px; }
+    .watcher.is-paused .watcher-graph i { animation-play-state: paused; opacity: .34; }
+    .watcher.is-paused .watcher-bottom strong::before { background: var(--amber); box-shadow: 0 0 0 4px rgba(242, 178, 91, .1); }
+    @keyframes settle { from { transform: scaleY(.45); } to { transform: scaleY(1); } }
+
+    .thesis { border-top: 1px solid var(--line); display: grid; gap: 2rem; grid-template-columns: .5fr 1fr; margin-top: 7rem; padding: 1.35rem 0 5rem; }
+    .section-label { color: var(--muted); font-size: .76rem; }
+    .thesis p { color: var(--paper); font-family: var(--serif); font-size: clamp(1.55rem, 3vw, 2.35rem); letter-spacing: -.025em; line-height: 1.25; margin: 0; max-width: 740px; }
+    .section-intro { border-top: 1px solid var(--line); display: grid; gap: 2rem; grid-template-columns: .5fr 1fr; padding: 1.35rem 0 2.8rem; }
+    .section-intro h2 { font-size: clamp(2.2rem, 4vw, 3.8rem); line-height: 1; margin-bottom: 1rem; }
+    .section-intro p { color: var(--dim); margin-bottom: 0; max-width: 630px; }
+    .loop { border-bottom: 1px solid var(--line); display: grid; gap: 0; grid-template-columns: repeat(4, 1fr); margin-bottom: 6rem; }
+    .loop-step { border-left: 1px solid var(--line); min-height: 250px; padding: 1.5rem 1.25rem 1.7rem; }
+    .loop-step:last-child { border-right: 1px solid var(--line); }
+    .loop-step small { color: var(--amber); display: block; font-size: .68rem; letter-spacing: .1em; margin-bottom: 2.8rem; }
+    .loop-step h3 { font-size: 1.8rem; line-height: 1; margin-bottom: .8rem; }
+    .loop-step p { color: var(--dim); font-size: .84rem; margin-bottom: 0; }
+
+    .health-section { align-items: start; border-top: 1px solid var(--line); display: grid; gap: 5rem; grid-template-columns: .8fr 1.2fr; padding: 5rem 0; }
+    .health-section h2 { font-size: clamp(2.4rem, 5vw, 4.7rem); line-height: .96; margin-bottom: 1.2rem; }
+    .health-section .intro-copy { color: var(--dim); max-width: 360px; }
+    .health-board { background: var(--panel-light); border: 1px solid var(--line); padding: 1.25rem; }
+    .health-board header { align-items: center; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; padding-bottom: 1rem; }
+    .health-board header span { color: var(--muted); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; }
+    .health-board header strong { color: var(--cyan); font-size: .78rem; font-weight: 500; }
+    .health-rows { display: grid; gap: 1rem; padding: 1.4rem 0 .4rem; }
+    .health-row { align-items: center; display: grid; gap: 1rem; grid-template-columns: 110px 1fr 62px; }
+    .health-row label { color: var(--dim); font-size: .76rem; }
+    .health-bar { background: rgba(233, 228, 217, .1); height: 5px; }
+    .health-bar i { background: var(--cyan); display: block; height: 100%; width: 86%; }
+    .health-row:nth-child(2) .health-bar i { background: var(--amber); width: 61%; }
+    .health-row:nth-child(3) .health-bar i { width: 100%; }
+    .health-row strong { color: var(--paper); font-size: .7rem; font-weight: 400; text-align: right; }
+    .health-note { border-top: 1px solid var(--line); color: var(--muted); font-size: .7rem; margin: 1rem 0 0; padding-top: 1rem; }
+
+    .history-section { border-top: 1px solid var(--line); padding: 5rem 0 6rem; }
+    .history-heading { align-items: end; display: flex; gap: 2rem; justify-content: space-between; margin-bottom: 2.5rem; }
+    .history-heading h2 { font-size: clamp(2.5rem, 5vw, 5rem); line-height: .95; margin-bottom: 0; }
+    .history-heading p { color: var(--dim); font-size: .86rem; margin-bottom: .2rem; max-width: 310px; }
+    .history { border-top: 1px solid var(--line); }
+    .history-item { align-items: start; border-bottom: 1px solid var(--line); display: grid; gap: 1.5rem; grid-template-columns: 100px 1fr 170px; padding: 1.25rem 0; }
+    .history-item time, .history-item .history-kind { color: var(--muted); font-size: .72rem; }
+    .history-item strong { font-size: .88rem; font-weight: 400; }
+    .history-item .history-kind { text-align: right; }
+    .history-item.is-change strong { color: var(--cyan); }
+    .history-item.is-pause strong { color: var(--amber); }
+
+    .closing { align-items: start; border-top: 1px solid var(--line); display: grid; gap: 2rem; grid-template-columns: .5fr 1fr; padding: 4rem 0 0; }
+    .closing-label { color: var(--amber); font-size: .72rem; }
+    .closing h2 { font-size: clamp(2.2rem, 4vw, 4rem); line-height: 1; margin-bottom: 1rem; }
+    .closing p { color: var(--dim); max-width: 650px; }
+    .back-link { color: var(--cyan); text-underline-offset: .3em; }
+    footer { border-top: 1px solid var(--line); color: var(--muted); display: flex; font-size: .7rem; justify-content: space-between; margin-top: 6rem; padding: 1.2rem 0; }
+    @media (max-width: 760px) {
+      main { padding: 5rem 0 4.5rem; }
+      .opening { grid-template-columns: 1fr; gap: 2.5rem; }
+      .watcher { max-width: 500px; }
+      .thesis, .section-intro, .health-section, .closing { grid-template-columns: 1fr; gap: .8rem; }
+      .thesis { margin-top: 5rem; }
+      .loop { grid-template-columns: repeat(2, 1fr); }
+      .loop-step:nth-child(3) { border-top: 1px solid var(--line); }
+      .health-section { gap: 2.5rem; }
+      .history-heading { align-items: start; flex-direction: column; gap: 1rem; }
+      .history-item { grid-template-columns: 80px 1fr; }
+      .history-item .history-kind { grid-column: 2; text-align: left; }
+      footer { flex-wrap: wrap; gap: .5rem 1.5rem; }
+    }
+    @media (max-width: 480px) {
+      .loop { grid-template-columns: 1fr; }
+      .loop-step, .loop-step:nth-child(3) { border-bottom: 1px solid var(--line); border-left: 0; border-top: 0; min-height: auto; padding: 1.3rem 0 1.6rem; }
+      .loop-step:last-child { border-right: 0; border-bottom: 0; }
+      .loop-step small { margin-bottom: 1.1rem; }
+      .health-row { gap: .7rem; grid-template-columns: 92px 1fr 52px; }
+      .history-item { gap: .8rem; grid-template-columns: 68px 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to the concept study</a>
+  <div class="page">
+    <header class="masthead">
+      <a class="mark" href="index.html" aria-label="Signal / craft portfolio">S<span>/</span>C</a>
+      <a class="back" href="index.html">Back to the portfolio</a>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="opening" aria-labelledby="page-title">
+        <div>
+          <p class="kicker">Concept study / observation policy</p>
+          <h1 id="page-title">A watcher that knows when to <em>slow down.</em></h1>
+          <p class="dek">A service design concept for observing availability and price changes. The included watch-policy Rust demo implements scheduling state in memory. These readouts are illustrations; this page does not monitor any service.</p>
+        </div>
+        <aside class="watcher" id="watcher" aria-label="Illustrative watcher status">
+          <div class="watcher-top"><span>illustrative preview</span><button class="pause-control" id="pause-control" type="button" aria-pressed="false">pause preview</button></div>
+          <div class="watcher-graph" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="watcher-bottom"><strong id="watcher-status" aria-live="polite">preview running</strong><span>illustrative state</span></div>
+        </aside>
+      </section>
+
+      <section class="thesis" aria-label="The core problem">
+        <span class="section-label">The problem</span>
+        <p>Polling is easy to start and easy to leave running too hard. This direction treats watching as a conversation with attention: check carefully, report changes, and step back when nothing needs saying.</p>
+      </section>
+
+      <section aria-labelledby="loop-title">
+        <div class="section-intro">
+          <span class="section-label">The loop</span>
+          <div>
+            <h2 id="loop-title">Small work. Clear edges.</h2>
+            <p>The service is shaped around four decisions that keep a background process useful without making it loud. Each state has a visible reason and a deliberate next step.</p>
+          </div>
+        </div>
+        <ol class="loop">
+          <li class="loop-step"><small>01 / backoff</small><h3>Slow down</h3><p>Stable results settle into a slower rhythm. Failures use capped exponential backoff with jitter, so recovery does not create a second spike.</p></li>
+          <li class="loop-step"><small>02 / health</small><h3>Show the pulse</h3><p>Last success, next check and current state stay visible together. A quiet watcher can still explain what it is doing.</p></li>
+          <li class="loop-step"><small>03 / history</small><h3>Keep the change</h3><p>Useful transitions become a compact readable record. Repeated no-change checks do not bury the moments that matter.</p></li>
+          <li class="loop-step"><small>04 / control</small><h3>Make pause real</h3><p>Pause stops scheduling and says so plainly. Resume is an intentional action, with the current state kept in view.</p></li>
+        </ol>
+      </section>
+
+      <section class="health-section" aria-labelledby="health-title">
+        <div>
+          <p class="kicker">Visible health</p>
+          <h2 id="health-title">Quiet does not mean <em>opaque.</em></h2>
+          <p class="intro-copy">A low-load system still needs a useful status surface. The readout answers three questions quickly: did the last check work, what is scheduled next, and is the watcher currently active?</p>
+        </div>
+        <div class="health-board" aria-label="Illustrative health readout">
+          <header><span>service health</span><strong>within bounds</strong></header>
+          <div class="health-rows">
+            <div class="health-row"><label>last success</label><div class="health-bar"><i></i></div><strong>recent</strong></div>
+            <div class="health-row"><label>next check</label><div class="health-bar"><i></i></div><strong>settling</strong></div>
+            <div class="health-row"><label>scheduler</label><div class="health-bar"><i></i></div><strong>running</strong></div>
+          </div>
+          <p class="health-note">The numbers are illustrative. The design goal is a state that can be understood without reading logs.</p>
+        </div>
+      </section>
+
+      <section class="history-section" aria-labelledby="history-title">
+        <div class="history-heading">
+          <h2 id="history-title">History that earns its space.</h2>
+          <p>A compact sample of the events worth keeping. The record favors transitions, recovery and control.</p>
+        </div>
+        <div class="history" aria-label="Illustrative change history">
+          <div class="history-item is-change"><time>event 04</time><strong>Availability changed</strong><span class="history-kind">change recorded</span></div>
+          <div class="history-item"><time>event 03</time><strong>Check completed with no change</strong><span class="history-kind">quiet result</span></div>
+          <div class="history-item is-pause"><time>event 02</time><strong>Watcher paused</strong><span class="history-kind">control applied</span></div>
+          <div class="history-item"><time>event 01</time><strong>Watcher started within bounds</strong><span class="history-kind">initial health</span></div>
+        </div>
+      </section>
+
+      <section class="closing" aria-labelledby="closing-title">
+        <span class="closing-label">The direction</span>
+        <div>
+          <h2 id="closing-title">A service direction that leaves room to think.</h2>
+          <p>The new watch-policy Rust library demonstrates capped backoff, logical time, pause/resume and observation changes. Tests cover ordinary transitions and exhaustion of the logical clock. The service interface, persistent history and jitter shown in the design are future directions; the library performs no network or file I/O.</p>
+          <p><a class="back-link" href="rust-demos.html">Explore the Rust examples and run commands</a></p>
+          <a class="back-link" href="index.html#work">Return to selected work</a>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>Shelf Signal / concept study</span><span>Plain HTML and inline CSS</span></footer>
+  </div>
+  <script>
+    const watcher = document.querySelector('#watcher');
+    const control = document.querySelector('#pause-control');
+    const status = document.querySelector('#watcher-status');
+
+    control.addEventListener('click', () => {
+      const paused = watcher.classList.toggle('is-paused');
+      control.setAttribute('aria-pressed', String(paused));
+      control.textContent = paused ? 'resume preview' : 'pause preview';
+      status.textContent = paused ? 'preview paused' : 'preview running';
+    });
+  </script>
+</body>
+</html>

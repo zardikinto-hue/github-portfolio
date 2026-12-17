@@ -1,0 +1,9 @@
+[package]
+name = "pulse-core"
+version = "0.1.0"
+edition = "2021"
+description = "A small deterministic music queue and favorites library"
+
+[lib]
+name = "pulse_core"
+path = "src/lib.rs"

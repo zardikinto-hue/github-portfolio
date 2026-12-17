@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Field notes on building quiet, reliable tools: explicit state, patient background work and deliberate interaction.">
+  <meta name="theme-color" content="#111416">
+  <title>Field notes — Signal / craft</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #111416;
+      --panel: #1b2021;
+      --paper: #e9e4d9;
+      --dim: #b7b7a9;
+      --muted: #89918d;
+      --line: rgba(233, 228, 217, .18);
+      --cyan: #79e0d3;
+      --amber: #f2b25b;
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: 'Segoe UI', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--ink); color: var(--paper); font: 16px/1.65 var(--sans); }
+    a { color: inherit; }
+    a:focus-visible { outline: 2px solid var(--amber); outline-offset: 5px; }
+    .skip-link { position:absolute; top:1rem; left:1rem; z-index:2; padding:.65rem .9rem; transform:translateY(-180%); background:var(--cyan); color:var(--ink); }.skip-link:focus{transform:none;}
+    .page { margin: 0 auto; max-width: 1180px; padding: 0 6vw; }
+    .masthead { align-items: center; border-bottom: 1px solid var(--line); display: flex; height: 76px; justify-content: space-between; }
+    .mark { font-size: 1rem; font-weight: 700; letter-spacing: -.08em; text-decoration: none; }
+    .mark span { color: var(--cyan); padding: 0 .12em; }
+    .back { color: var(--dim); font-size: .82rem; text-decoration-color: var(--line); text-underline-offset: .35em; }
+    .back:hover { color: var(--cyan); }
+    main { padding: 7rem 0 6rem; }
+    .opening { display: grid; gap: 3rem; grid-template-columns: minmax(0, 1.15fr) minmax(210px, .55fr); align-items: end; }
+    .kicker { color: var(--amber); font-size: .72rem; margin: 0 0 1.4rem; }
+    h1, h2, p { margin-top: 0; }
+    h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.05em; }
+    h1 { font-size: clamp(3.7rem, 8vw, 7.4rem); line-height: .95; margin-bottom: 1.7rem; max-width: 760px; }
+    h1 em { color: var(--cyan); font-weight: 400; }
+    .dek { color: var(--dim); font-size: 1.08rem; max-width: 540px; }
+    .signal { background: var(--panel); border: 1px solid var(--line); min-height: 178px; padding: 1.1rem; position: relative; }
+    .signal::before { border: 1px solid rgba(242, 178, 91, .28); content: ''; inset: 9px; pointer-events: none; position: absolute; }
+    .signal-label { color: var(--muted); font-size: .68rem; position: relative; }
+    .trace { align-items: center; display: flex; gap: 6px; height: 90px; justify-content: center; position: relative; }
+    .trace i { background: var(--cyan); display: block; height: 17%; opacity: .85; width: 3px; }
+    .trace i:nth-child(3n) { background: var(--amber); height: 44%; }
+    .trace i:nth-child(4n) { height: 72%; }
+    .trace i:nth-child(7n) { height: 30%; }
+    .signal-note { bottom: 1.05rem; color: var(--dim); font-size: .7rem; position: absolute; right: 1.1rem; }
+    .thesis { border-top: 1px solid var(--line); display: grid; gap: 2rem; grid-template-columns: .5fr 1fr; margin-top: 7rem; padding: 1.35rem 0 4rem; }
+    .thesis-label { color: var(--muted); font-size: .76rem; }
+    .thesis p { color: var(--paper); font-family: var(--serif); font-size: clamp(1.55rem, 3vw, 2.35rem); letter-spacing: -.025em; line-height: 1.25; margin: 0; max-width: 720px; }
+    .notes { border-top: 1px solid var(--line); }
+    .note { border-bottom: 1px solid var(--line); display: grid; gap: 2rem; grid-template-columns: .5fr 1fr; padding: 2.2rem 0 2.6rem; }
+    .note-key { color: var(--cyan); font-family: var(--serif); font-size: 1.35rem; }
+    .note h2 { font-size: clamp(1.75rem, 3.5vw, 2.65rem); line-height: 1.08; margin-bottom: .85rem; }
+    .note p { color: var(--dim); margin-bottom: 0; max-width: 670px; }
+    .closing { align-items: start; display: grid; gap: 2rem; grid-template-columns: .5fr 1fr; padding: 4rem 0 0; }
+    .closing-label { color: var(--amber); font-size: .72rem; }
+    .closing p { color: var(--dim); max-width: 620px; }
+    .closing a { color: var(--cyan); text-underline-offset: .3em; }
+    footer { border-top: 1px solid var(--line); color: var(--muted); display: flex; font-size: .7rem; justify-content: space-between; padding: 1.2rem 0; }
+    @media (max-width: 680px) {
+      .page { padding: 0 6vw; }
+      main { padding: 5rem 0 4.5rem; }
+      .opening { grid-template-columns: 1fr; gap: 2rem; }
+      .signal { max-width: 390px; width: 100%; }
+      .thesis { grid-template-columns: 1fr; gap: .8rem; margin-top: 5rem; padding-bottom: 3rem; }
+      .note, .closing { grid-template-columns: 1fr; gap: .8rem; }
+      .note { padding: 1.7rem 0 2rem; }
+      footer { gap: .5rem 1.5rem; flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to the notes</a>
+  <div class="page">
+    <header class="masthead">
+      <a class="mark" href="index.html" aria-label="Signal / craft portfolio">S<span>/</span>C</a>
+      <a class="back" href="index.html">Back to the portfolio</a>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="opening" aria-labelledby="page-title">
+        <div>
+          <p class="kicker">Field notes / making things that last</p>
+          <h1 id="page-title">Quiet is a form of <em>care.</em></h1>
+          <p class="dek">A few working principles for tools that hold their state, do background work patiently, and make interaction feel considered.</p>
+        </div>
+        <aside class="signal" aria-label="A steady signal with a few measured changes">
+          <span class="signal-label">A system at rest</span>
+          <div class="trace" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="signal-note">ready when needed</span>
+        </aside>
+      </section>
+
+      <section class="thesis" aria-label="A shared principle">
+        <span class="thesis-label">The shared thread</span>
+        <p>Good tools keep their promises small: preserve what matters, show what changed, and know when to stop.</p>
+      </section>
+
+      <section class="notes" aria-label="Working principles">
+        <article class="note">
+          <div class="note-key">State</div>
+          <div>
+            <h2>Make change explicit.</h2>
+            <p>In Rust, clear ownership and narrow transitions make a system easier to reason about. Keep user intent distinct from refreshed input; represent meaningful states directly; make updates recoverable. When something goes wrong, return to a useful state and explain what can happen next.</p>
+          </div>
+        </article>
+        <article class="note">
+          <div class="note-key">Background work</div>
+          <div>
+            <h2>Let the watcher be patient.</h2>
+            <p>A background watcher should earn attention only when something useful changes. Bound its work, slow down when sources fail, and keep a legible record of observations. Show when it last succeeded and give people a clear way to pause it. Quiet operation still needs visible health.</p>
+          </div>
+        </article>
+        <article class="note">
+          <div class="note-key">Interaction</div>
+          <div>
+            <h2>Give every action an edge.</h2>
+            <p>In an interactive scene, motion and sound should have a clear beginning and end. Make input feel responsive, keep the important shape easy to read, and leave room for stillness. A scene feels more alive when it respects attention than when every element moves.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="closing" aria-label="Putting the principles together">
+        <span class="closing-label">In practice</span>
+        <div>
+          <p>These ideas meet in the same place: state people can trust, background work they can understand, and experiences that leave them in control.</p>
+          <a href="index.html#work">Explore the portfolio directions</a>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>Field notes</span><span>Plain HTML and CSS</span></footer>
+  </div>
+</body>
+</html>

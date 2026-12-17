@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Публичное портфолио концепций: инструменты на Rust, веб-интерфейсы, графика реального времени и 3D-сцены.">
+  <meta name="theme-color" content="#111416">
+  <title>Сигнал / практика — портфолио</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="print.css" media="print">
+  <style>
+    .skip-link { background: var(--cyan); color: var(--ink); left: 1rem; padding: .65rem .9rem; position: absolute; top: .75rem; transform: translateY(-180%); z-index: 2; }
+    .skip-link:focus { transform: none; }
+    .kicker, .art-label, .project-meta, .board-top, .board-readout, .motion-toggle { letter-spacing: .02em; text-transform: none; }
+    @media (max-width: 800px) {
+      .topbar { height: auto; min-height: 68px; padding: .8rem 0; }
+      nav { flex-wrap: wrap; gap: .45rem 1rem; justify-content: flex-end; max-width: calc(100% - 3.5rem); }
+    }
+    @media (max-width: 480px) {
+      nav { gap: .35rem .75rem; }
+      nav a { font-size: .72rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#top">К основному содержимому</a>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="mark" href="#top" aria-label="В начало страницы">S<span>/</span>C</a>
+      <nav aria-label="Основная навигация">
+        <a href="#work">Работа</a>
+        <a href="#about">Подход</a>
+        <a href="lab.html">Лаборатория</a>
+        <a href="field-notes.html">Заметки</a>
+        <a href="index.html" lang="en">English</a>
+      </nav>
+      <span class="availability"><i></i> публичные концепции</span>
+    </header>
+
+    <main id="top" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="kicker">Независимая разработка / системы и впечатления</p>
+          <h1 id="hero-title">Небольшие миры держатся на ясных <em>сигналах.</em></h1>
+          <p class="hero-lede">Инструменты на Rust, браузерные пространства и 3D-сцены, которыми спокойно пользоваться и интересно разбирать изнутри.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#work">Смотреть направления</a>
+            <a class="text-link" href="#about">Как устроен подход <span aria-hidden="true">↘</span></a>
+          </div>
+        </div>
+        <div class="signal-board" role="group" aria-label="Иллюстративная сигнальная панель">
+          <div class="board-top"><span>сигнальная панель</span><button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">приостановить движение</button></div>
+          <div class="waveform" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="board-readout"><strong>системы, удобные человеку</strong><span>rust · web · 3d</span></div>
+          <div class="board-grid" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+      </section>
+
+      <section class="work-section" id="work" aria-labelledby="work-title">
+        <div class="section-heading">
+          <div>
+            <p class="kicker">Выбранные направления</p>
+            <h2 id="work-title">Там, где логика встречается<br>с <em>атмосферой.</em></h2>
+          </div>
+          <p class="section-note">Здесь есть небольшие рабочие демо и концепции более крупных продуктов. Карточки и страницы объясняют, что уже реализовано.</p>
+        </div>
+
+        <div class="filters" role="group" aria-label="Фильтр направлений">
+          <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">Все направления</button>
+          <button class="filter" type="button" data-filter="rust" aria-pressed="false">Rust</button>
+          <button class="filter" type="button" data-filter="web" aria-pressed="false">Веб</button>
+          <button class="filter" type="button" data-filter="worlds" aria-pressed="false">3D и миры</button>
+        </div>
+        <p class="sr-only" id="filter-status" aria-live="polite">Показаны все 5 направлений.</p>
+
+        <div class="project-list">
+          <article class="project project-wide" data-category="rust">
+            <div class="project-art art-pulse"><span class="art-label">аудио / локальный режим</span><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="pulse-dot"></div></div>
+            <div class="project-copy">
+              <div class="project-meta"><span>01</span><span>Rust / десктоп</span></div>
+              <h3>Pulse</h3>
+              <p>Концепция музыкальной среды и новая Rust-библиотека: очередь, режимы повтора, перемешивание с заданным seed и избранное с локальными исключениями.</p>
+              <div class="tag-row"><span>состояния интерфейса</span><span>локальные данные</span><span>без привязки</span></div>
+              <details><summary>Посмотреть направление</summary><p>Здесь исследуется граница между импортированными данными и личным выбором. Каждое изменение локально, понятно и обратимо, а синхронизация остаётся отдельным решением.</p></details>
+              <a class="notes-link" href="pulse.html">Открыть страницу концепции</a>
+            </div>
+          </article>
+
+          <article class="project" data-category="rust">
+            <div class="project-art art-shelf"><span class="art-label">розница / сигнал</span><div class="shelf-lines"><i></i><i></i><i></i><i></i></div><b>тихий<br>наблюдатель</b></div>
+            <div class="project-copy">
+              <div class="project-meta"><span>02</span><span>Rust / операции</span></div>
+              <h3>Shelf Signal</h3>
+              <p>Концепция небольшого сервиса для розничной торговли: отслеживать изменения цены и наличия, не превращая простую проверку в шумный фоновый процесс.</p>
+              <div class="tag-row"><span>ограниченный опрос</span><span>журнал событий</span><span>низкая нагрузка</span></div>
+              <details><summary>Посмотреть направление</summary><p>В основе — паузы между проверками, видимое состояние и полезная история изменений. Это самостоятельная концепция без связи с конкретной сетью или закрытой интеграцией.</p></details>
+              <a class="notes-link" href="shelf-signal.html">Открыть страницу концепции</a>
+            </div>
+          </article>
+
+          <article class="project" data-category="web">
+            <div class="project-art art-home"><span class="art-label">личное / веб</span><div class="window"><span></span><span></span><span></span><div></div></div><div class="home-line"></div></div>
+            <div class="project-copy">
+              <div class="project-meta"><span>03</span><span>HTML / CSS / JS</span></div>
+              <h3>Home Layer</h3>
+              <p>Рабочий статический сайт с английской и русской версиями, фильтрами, полевыми заметками и интерактивными браузерными демо.</p>
+              <div class="tag-row"><span>доступная вёрстка</span><span>сначала статика</span><span>адаптивность</span></div>
+              <details><summary>Посмотреть направление</summary><p>Эта страница служит рабочим примером: обычные HTML, CSS и JavaScript, без аналитики и внешних ресурсов во время работы.</p></details>
+              <a class="case-link" href="lab.html">Попробовать лабораторию сигналов</a>
+            </div>
+          </article>
+
+          <article class="project project-wide" data-category="worlds">
+            <div class="project-art art-tide"><span class="art-label">3D / браузер</span><div class="water-glow"></div><div class="fish fish-one">◒</div><div class="fish fish-two">◓</div><div class="plant plant-one"></div><div class="plant plant-two"></div></div>
+            <div class="project-copy">
+              <div class="project-meta"><span>04</span><span>Canvas 2D / браузерное демо</span></div>
+              <h3>Tidepool</h3>
+              <p>Новый процедурный аквариум на Canvas 2D: три рыбы, растения, мягкий свет и ограниченное кормление. Геометрия рисуется кодом, внешние ассеты не нужны.</p>
+              <div class="tag-row"><span>процедурная графика</span><span>ограниченные частицы</span><span>мягкое движение</span></div>
+              <details><summary>Посмотреть направление</summary><p>Браузерная сцена воспринимается как небольшая комната: взгляду есть где остановиться, движение остаётся читаемым, а техническая конструкция растворяется в настроении.</p></details>
+              <a class="case-link" href="tidepool.html">Открыть аквариум</a>
+            </div>
+          </article>
+
+          <article class="project" data-category="web worlds">
+            <div class="project-art art-stage"><span class="art-label">офлайн / аудио</span><div class="stage-ring"></div><div class="stage-card"><span>удерживайте</span><strong>чтобы слушать</strong></div><div class="stage-note">сеть не требуется</div></div>
+            <div class="project-copy">
+              <div class="project-meta"><span>05</span><span>Web Audio / интерфейс</span></div>
+              <h3>Stagecraft</h3>
+              <p>Концепция аудиоинтерфейса и новое демо Web Audio с тремя синтезированными тембрами. Звук ограничен по времени и останавливается при отпускании кнопки.</p>
+              <div class="tag-row"><span>синтезированный звук</span><span>состояния указателя</span><span>браузерное демо</span></div>
+              <details><summary>Посмотреть направление</summary><p>Система небольшая, но точная: конечное воспроизведение звука, устойчивое управление указателем и сцена, читаемая при любом размере окна.</p></details>
+              <a class="case-link" href="tone-lab.html">Попробовать синтезированный звук</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="about-section" id="about" aria-labelledby="about-title">
+        <div class="about-title"><p class="kicker">Что связывает направления</p><h2 id="about-title">Сложное должно<br>ощущаться <em>близким.</em></h2></div>
+        <div class="about-copy"><p>Во всех этих направлениях техническая задача имеет человеческую форму: библиотека помнит выбор, наблюдатель знает, когда помолчать, а сцена даёт место для спокойного взгляда.</p><p>Идеи охватывают Rust, JavaScript, графику реального времени и 3D. В каждой сначала определяется небольшое полезное ядро, затем — видимые состояния, а после этого внимание переходит к ощущению от использования.</p><div class="principles"><span>небольшое ядро</span><span>ясные состояния</span><span>бережное движение</span></div><a class="notes-link" href="field-notes.html">Читать полевые заметки</a></div>
+      </section>
+
+      <section class="contact-section" id="contact" aria-labelledby="contact-title">
+        <div><p class="kicker">Вокруг концепций</p><h2 id="contact-title">Сначала идея,<br><em>затем ясная форма.</em></h2></div>
+        <div class="contact-side"><p>Две независимые Rust-библиотеки показывают работу очереди и планировщика. Исходники и команды запуска доступны в репозитории.</p><a class="button button-primary" href="rust-demos.html">Посмотреть Rust-демо</a></div>
+      </section>
+    </main>
+
+    <footer><span>Сигнал / практика</span><span>Обычные HTML, CSS и JavaScript</span><span id="year"></span></footer>
+  </div>
+  <script>
+    const filters = document.querySelectorAll('.filter');
+    const projects = document.querySelectorAll('.project');
+    const filterStatus = document.querySelector('#filter-status');
+    const motionToggle = document.querySelector('#motion-toggle');
+    const labels = { all: 'все направления', rust: 'Rust', web: 'веб', worlds: '3D и миры' };
+    const pluralize = (count) => count === 1 ? 'направление' : count >= 2 && count <= 4 ? 'направления' : 'направлений';
+
+    function updateFilter(filter) {
+      const value = filter.dataset.filter;
+      filters.forEach((item) => {
+        const active = item === filter;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      projects.forEach((project) => {
+        const visible = value === 'all' || project.dataset.category.split(' ').includes(value);
+        project.classList.toggle('is-hidden', !visible);
+      });
+      const count = [...projects].filter((project) => !project.classList.contains('is-hidden')).length;
+      filterStatus.textContent = `Фильтр: ${labels[value]}. Показано ${count} ${pluralize(count)}.`;
+    }
+
+    filters.forEach((filter) => filter.addEventListener('click', () => updateFilter(filter)));
+    motionToggle.addEventListener('click', () => {
+      const paused = document.body.classList.toggle('motion-paused');
+      motionToggle.setAttribute('aria-pressed', String(paused));
+      motionToggle.textContent = paused ? 'возобновить движение' : 'приостановить движение';
+    });
+    document.querySelector('#year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

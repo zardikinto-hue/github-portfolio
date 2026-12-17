@@ -1,0 +1,88 @@
+# Signal / craft portfolio
+
+A small, static portfolio for an independent developer working across Rust,
+web interfaces, real-time graphics and 3D production.
+
+The page is intentionally self-contained:
+
+- plain HTML, CSS and JavaScript
+- no framework, tracker or external runtime asset
+- responsive layout with keyboard focus states
+- reduced-motion support
+- project descriptions written as public directions, not private source code
+
+## Featured directions and demos
+
+| Direction | Focus |
+| --- | --- |
+| Pulse | Music workspace concept plus the [`pulse-core`](projects/pulse-core/) Rust demo |
+| Shelf Signal | Watcher concept plus the [`watch-policy`](projects/watch-policy/) Rust demo |
+| Home Layer | Static portfolio site and Signal lab |
+| Tidepool | Canvas 2D aquarium study |
+| Stagecraft | Procedural Web Audio study |
+
+The included browser demos are `lab.html`, `tidepool.html` and `tone-lab.html`.
+[`rust-demos.html`](rust-demos.html) gives run commands for the Rust crates under
+[`projects/`](projects/). The source privacy scan checks common text patterns;
+review public files before each commit and publication.
+
+Open `ru.html` for the Russian portfolio. Browser experiments are in `lab.html`,
+`tidepool.html` and `tone-lab.html`. See [`projects/`](projects/) for the Rust source.
+
+The pages distinguish small working demos from concept directions. The public
+Pages artifact is built from an allowlist and does not include private project
+directories or their assets.
+
+## Run locally
+
+Open `index.html` directly, or run a local server:
+
+```bash
+python -m http.server 8080
+```
+
+Then open `http://localhost:8080`.
+
+## Run release checks
+
+```bash
+node scripts/check-public.mjs
+node scripts/smoke-test.mjs
+```
+
+The first command scans this folder for common personal-data and secret patterns
+without printing matched values. The second checks local links, page basics and
+JavaScript syntax. The Pages workflow runs both checks, then builds the explicit
+public allowlist into `_site/`.
+
+## Publish with GitHub Pages
+
+1. Create an empty public repository.
+2. Use this folder as its root, including `.github/workflows/pages.yml`. Review
+   `git status` and the files to be committed; keep `_site/`, `target/` and local
+   configuration out of the commit.
+3. Push the default branch.
+4. In **Settings → Pages**, select **GitHub Actions**. The workflow checks the
+   repository and deploys only the files copied into `_site/`.
+
+To inspect the deployable files locally, run `node scripts/build-public.mjs --strict`
+and then `node scripts/smoke-test.mjs --site`. Generated `_site/` and Rust `target/`
+directories are ignored by Git. The source privacy scan excludes `.git`, `_site`,
+`target` and `node_modules`; it does not inspect binaries or guarantee that every
+possible form of personal information will be detected.
+
+Before publishing, add only the public identity and contact link you actually
+want to use. No personal contact information is required for the page to work.
+
+## Optional browser checks
+
+The normal checks have no npm dependencies. For real browser regression checks,
+install the pinned development dependency with `npm install`, build with
+`npm run build`, and run `npm run test:browser`. Chrome must already be installed;
+`BROWSER_EXECUTABLE_PATH` can select another compatible Chromium browser.
+
+The browser suite serves only the generated allowlist on a temporary loopback
+port. It checks five pages at 360, 768 and 1440 pixels, keyboard controls, filter
+counts, particle limits, and native audio start/stop behavior. It closes its own
+browser and server when finished. Captures are disabled unless an external
+temporary `PORTFOLIO_CAPTURE_DIR` is explicitly supplied.

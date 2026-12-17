@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Independent developer portfolio: Rust systems, interactive web experiences and 3D worlds.">
+  <meta name="theme-color" content="#111416">
+  <title>Signal / craft portfolio</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="print.css" media="print">
+</head>
+<body>
+  <a class="skip-link" href="#top">Skip to main content</a>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="mark" href="#top" aria-label="Back to the top">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="#work">Work</a>
+        <a href="lab.html">Lab</a>
+        <a href="field-notes.html">Notes</a>
+        <a href="ru.html" lang="ru" hreflang="ru" aria-label="Открыть портфолио на русском">Русский</a>
+      </nav>
+      <span class="availability">Independent maker</span>
+    </header>
+
+    <main id="top" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="kicker">Independent developer / systems + experience</p>
+          <h1 id="hero-title">I build small worlds with reliable <em>signals.</em></h1>
+          <p class="hero-lede">Rust tools, browser spaces and 3D scenes that feel calm to use and deliberate under the hood.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#work">See selected work</a>
+            <a class="text-link" href="#about">How I work <span aria-hidden="true">↘</span></a>
+          </div>
+        </div>
+        <div class="signal-board" role="group" aria-label="Illustrative signal board">
+          <div class="board-top"><span>signal board</span><button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">pause motion</button></div>
+          <div class="waveform" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="board-readout"><strong>systems that stay human</strong><span>rust · web · 3d</span></div>
+          <div class="board-grid" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+      </section>
+
+      <section class="work-section" id="work" aria-labelledby="work-title">
+        <div class="section-heading">
+          <div>
+            <p class="kicker">Selected directions</p>
+            <h2 id="work-title">Work that moves between<br><em>logic and atmosphere.</em></h2>
+          </div>
+          <p class="section-note">Concept directions and small interactive demos. Select a card to see whether it is a working demo or an architectural study.</p>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter projects">
+          <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">All work</button>
+          <button class="filter" type="button" data-filter="rust" aria-pressed="false">Rust</button>
+          <button class="filter" type="button" data-filter="web" aria-pressed="false">Web</button>
+          <button class="filter" type="button" data-filter="worlds" aria-pressed="false">3D + worlds</button>
+        </div>
+        <p class="sr-only" id="filter-status" aria-live="polite"></p>
+
+        <div class="project-list">
+          <article class="project project-wide" data-category="rust">
+            <div class="project-art art-pulse"><span class="art-label">audio / local first</span><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="pulse-dot"></div></div>
+            <div class="project-copy">
+              <div class="project-meta"><span>01</span><span>Concept / Rust desktop</span></div>
+              <h3>Pulse</h3>
+              <p>A concept for a music workspace, with a new Rust library demonstrating queue transitions, repeat modes, seeded shuffle and imported favorites with local overrides.</p>
+              <div class="tag-row"><span>Rust library demo</span><span>in-memory state</span><span>no dependencies</span></div>
+              <details><summary>Read the direction</summary><p>The interesting part is the boundary between imported data and personal intent. Every local change is explicit, reversible and safe to merge with a later sync.</p></details>
+              <a class="case-link" href="pulse.html">Open the concept study</a>
+              <a class="case-link" href="rust-demos.html">Explore the Rust examples</a>
+            </div>
+          </article>
+
+          <article class="project" data-category="rust">
+            <div class="project-art art-shelf"><span class="art-label">retail / signal</span><div class="shelf-lines"><i></i><i></i><i></i><i></i></div><b>quiet<br>watcher</b></div>
+            <div class="project-copy">
+              <div class="project-meta"><span>02</span><span>Concept / Rust operations</span></div>
+              <h3>Shelf Signal</h3>
+              <p>A small service concept for grocery retail: watch price and availability changes without turning a simple check into a noisy background process.</p>
+              <div class="tag-row"><span>bounded polling</span><span>event log</span><span>low overhead</span></div>
+              <details><summary>Read the direction</summary><p>The design favors backoff, visible health and a useful change history. It is a concept with no retailer affiliation or private integration.</p></details>
+              <a class="case-link" href="shelf-signal.html">Open the concept study</a>
+            </div>
+          </article>
+
+          <article class="project" data-category="web">
+            <div class="project-art art-home"><span class="art-label">personal / web</span><div class="window"><span></span><span></span><span></span><div></div></div><div class="home-line"></div></div>
+            <div class="project-copy">
+              <div class="project-meta"><span>03</span><span>Working site / HTML</span></div>
+              <h3>Home Layer</h3>
+              <p>A personal site that explains what I make through clear artifacts, short notes and a visual language that can grow without becoming a template.</p>
+              <div class="tag-row"><span>accessible layout</span><span>static first</span><span>responsive</span></div>
+              <details><summary>Read the direction</summary><p>This portfolio is the working example: a responsive static site with local demos, no analytics and no runtime dependencies.</p></details>
+              <a class="case-link" href="lab.html">Try the signal lab</a>
+            </div>
+          </article>
+
+          <article class="project project-wide" data-category="worlds">
+            <div class="project-art art-tide"><span class="art-label">3d / browser</span><div class="water-glow"></div><div class="fish fish-one">◒</div><div class="fish fish-two">◓</div><div class="plant plant-one"></div><div class="plant plant-two"></div></div>
+            <div class="project-copy">
+              <div class="project-meta"><span>04</span><span>Working demo / Canvas 2D</span></div>
+              <h3>Tidepool</h3>
+              <p>A new procedural aquarium study with three drawn fish, plants, soft light and bounded feeding. Everything is generated in Canvas 2D.</p>
+              <div class="tag-row"><span>procedural drawing</span><span>bounded particles</span><span>soft motion</span></div>
+              <details><summary>Read the direction</summary><p>It treats a browser scene like a small room: give the eye a place to rest, keep motion legible and make the technical construction disappear into the mood.</p></details>
+              <a class="case-link" href="tidepool.html">Try the Canvas 2D demo</a>
+            </div>
+          </article>
+
+          <article class="project" data-category="web worlds">
+            <div class="project-art art-stage"><span class="art-label">offline / audio</span><div class="stage-ring"></div><div class="stage-card"><span>hold</span><strong>to listen</strong></div><div class="stage-note">no network required</div></div>
+            <div class="project-copy">
+              <div class="project-meta"><span>05</span><span>Concept / Web Audio</span></div>
+              <h3>Stagecraft</h3>
+              <p>An audio interface direction with a working synthesized sound demo: three timbres, adjustable pitch and volume, and short tones that stop when released.</p>
+              <div class="tag-row"><span>Web Audio demo</span><span>pointer states</span><span>procedural sound</span></div>
+              <details><summary>Read the direction</summary><p>The system is small but exact: finite audio playback, resilient pointer handling and a visual stage that stays readable across window sizes.</p></details>
+              <a class="case-link" href="tone-lab.html">Try the generated audio demo</a>
+            </div>
+          </article>
+        </div>
+        <p class="section-note demo-note">Try the browser demos or read the concept studies. The Rust examples in the repository demonstrate small parts of those designs.</p>
+      </section>
+
+      <section class="about-section" id="about" aria-labelledby="about-title">
+        <div class="about-title"><p class="kicker">The through line</p><h2 id="about-title">Make the <em>complex</em><br>feel close.</h2></div>
+        <div class="about-copy"><p>I like projects where the technical problem has a visible human shape: a library that remembers your choices, a watcher that knows when to stay quiet, or a scene that gives someone a place to breathe.</p><p>This portfolio combines small working browser demos with clearly labelled product concepts. I start with a useful core, make its states visible, and pay attention to how it feels to use.</p><div class="principles"><span>small core</span><span>clear states</span><span>careful motion</span></div><a class="notes-link" href="field-notes.html">Read the field notes</a></div>
+      </section>
+
+      <section class="contact-section" id="contact" aria-labelledby="contact-title">
+        <div><p class="kicker">Continue exploring</p><h2 id="contact-title">Try a small <em>experiment.</em></h2></div>
+        <div class="contact-side"><p>Change the rhythm and intensity of a generated signal, then pause it when you are ready.</p><a class="button button-primary" href="lab.html">Open Signal lab</a></div>
+      </section>
+    </main>
+
+    <footer><span>Signal / craft portfolio</span><span>Built with plain HTML, CSS and JS</span><span id="year"></span></footer>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
