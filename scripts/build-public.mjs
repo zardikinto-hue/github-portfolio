@@ -8,9 +8,9 @@ import { dirname, isAbsolute, join, parse, relative, resolve, sep } from "node:p
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const PUBLIC_FILES = Object.freeze([
-  "index.html", "404.html", "field-notes.html", "lab.html", "pulse.html",
+  "index.html", "404.html", "brief-builder.html", "field-notes.html", "lab.html", "pulse.html",
   "shelf-signal.html", "tidepool.html", "tone-lab.html", "rust-demos.html", "ru.html",
-  "styles.css", "print.css", "script.js", "lab.js", "tidepool.js", "tone-lab.js",
+  "styles.css", "print.css", "brief-builder.css", "script.js", "brief-builder.js", "lab.js", "tidepool.js", "tone-lab.js",
   "favicon.svg", "site.webmanifest",
 ]);
 export const REQUIRED_FILES = Object.freeze(["index.html", "styles.css", "script.js"]);

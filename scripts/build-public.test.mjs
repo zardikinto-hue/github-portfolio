@@ -11,9 +11,9 @@ import { buildPublic, GENERATED_MARKER, PUBLIC_FILES, REQUIRED_FILES } from "./b
 const exec = promisify(execFile);
 const builder = fileURLToPath(new URL("./build-public.mjs", import.meta.url));
 const allowlist = [
-  "index.html", "404.html", "field-notes.html", "lab.html", "pulse.html",
+  "index.html", "404.html", "brief-builder.html", "field-notes.html", "lab.html", "pulse.html",
   "shelf-signal.html", "tidepool.html", "tone-lab.html", "rust-demos.html", "ru.html",
-  "styles.css", "print.css", "script.js", "lab.js", "tidepool.js", "tone-lab.js",
+  "styles.css", "print.css", "brief-builder.css", "script.js", "brief-builder.js", "lab.js", "tidepool.js", "tone-lab.js",
   "favicon.svg", "site.webmanifest",
 ];
 

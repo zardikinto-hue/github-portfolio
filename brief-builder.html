@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A local-only project brief builder that exports a clear Markdown brief.">
+  <meta name="theme-color" content="#111416">
+  <title>Briefline — local project brief builder</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="print.css" media="print">
+  <link rel="stylesheet" href="brief-builder.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to brief builder</a>
+  <div class="site-shell brief-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="lab.html">Lab</a>
+        <a href="field-notes.html">Notes</a>
+        <a href="brief-builder.html" aria-current="page">Briefline</a>
+      </nav>
+      <span class="availability">local tool</span>
+    </header>
+
+    <main id="main-content">
+      <section class="brief-hero" aria-labelledby="brief-title">
+        <div>
+          <p class="kicker">Local tool / project clarity</p>
+          <h1 id="brief-title">Give the loose idea a <em>shape.</em></h1>
+          <p class="brief-lede">Turn a few honest answers into a project brief you can read, refine and share.</p>
+          <p class="privacy-note"><span aria-hidden="true">◌</span> Everything stays in this tab. Nothing is uploaded or saved.</p>
+        </div>
+        <div class="brief-index" aria-label="The three steps of the tool">
+          <div><span>01</span><strong>Describe</strong><small>the signal</small></div>
+          <div><span>02</span><strong>Read</strong><small>the shape</small></div>
+          <div><span>03</span><strong>Take</strong><small>the Markdown</small></div>
+        </div>
+      </section>
+
+      <section class="brief-workspace" aria-label="Project brief builder">
+        <form class="brief-form" id="brief-form">
+          <div class="form-intro">
+            <p class="kicker">The working page</p>
+            <h2>Start with the signal.</h2>
+            <p>Short answers keep the brief useful. You can always add detail later.</p>
+          </div>
+
+          <label class="brief-field" for="project-title">
+            <span>Project name</span>
+            <input id="project-title" name="title" type="text" maxlength="80" placeholder="A name people can remember" autocomplete="off">
+          </label>
+          <label class="brief-field" for="audience">
+            <span>Who is it for?</span>
+            <input id="audience" name="audience" type="text" maxlength="120" placeholder="The person who needs this" autocomplete="off">
+          </label>
+          <label class="brief-field" for="problem">
+            <span>What is difficult today?</span>
+            <textarea id="problem" name="problem" maxlength="500" rows="4" placeholder="Name the friction in plain language"></textarea>
+          </label>
+          <label class="brief-field" for="approach">
+            <span>What will you make?</span>
+            <textarea id="approach" name="approach" maxlength="500" rows="4" placeholder="Describe the smallest useful shape"></textarea>
+          </label>
+          <label class="brief-field" for="outcome">
+            <span>What should change?</span>
+            <textarea id="outcome" name="outcome" maxlength="400" rows="3" placeholder="Name a visible sign of progress"></textarea>
+          </label>
+          <label class="brief-field" for="constraints">
+            <span>What must stay true?</span>
+            <textarea id="constraints" name="constraints" maxlength="400" rows="3" placeholder="Time, tools, boundaries or a promise to keep"></textarea>
+          </label>
+
+          <div class="form-actions">
+            <button class="button button-primary" id="load-example" type="button">Load an example</button>
+            <button class="quiet-button" id="clear-form" type="button">Clear</button>
+          </div>
+          <p class="form-status" id="form-status" role="status" aria-live="polite">Your answers stay on this page.</p>
+        </form>
+
+        <section class="preview-column" aria-labelledby="preview-heading">
+          <div class="preview-toolbar">
+            <div>
+              <p class="kicker">Live document</p>
+              <h2 id="preview-heading">Project brief</h2>
+            </div>
+            <div class="preview-actions" aria-label="Brief actions">
+              <button class="quiet-button" id="copy-markdown" type="button">Copy Markdown</button>
+              <button class="quiet-button" id="download-markdown" type="button">Download .md</button>
+              <button class="quiet-button" id="print-brief" type="button">Print</button>
+            </div>
+          </div>
+
+          <article class="brief-paper" id="brief-preview" aria-label="Project brief preview">
+            <header class="paper-header">
+              <p class="paper-type">PROJECT BRIEF / LOCAL DRAFT</p>
+              <h3 id="preview-title-text">Untitled project</h3>
+              <p class="paper-audience" id="preview-audience">An audience will give the idea a useful edge.</p>
+            </header>
+            <div class="paper-sections">
+              <section class="paper-section"><h4>Problem</h4><p id="preview-problem">Start by naming the friction in plain language.</p></section>
+              <section class="paper-section"><h4>Approach</h4><p id="preview-approach">Describe the smallest useful shape you can make.</p></section>
+              <section class="paper-section"><h4>Outcome</h4><p id="preview-outcome">Choose a visible sign that the work helped.</p></section>
+              <section class="paper-section"><h4>Constraints</h4><p id="preview-constraints">Keep the boundaries visible while the idea grows.</p></section>
+            </div>
+            <footer class="paper-footer"><span id="preview-stamp">Draft / local only</span><span>Briefline</span></footer>
+          </article>
+        </section>
+      </section>
+
+      <section class="brief-note" aria-labelledby="brief-note-title">
+        <p class="kicker">A small boundary</p>
+        <h2 id="brief-note-title">Good briefs leave room for the work.</h2>
+        <p>This tool keeps the first pass short on purpose. Export the Markdown, then let the next conversation add the detail.</p>
+        <a class="notes-link" href="index.html">Return to the portfolio</a>
+      </section>
+    </main>
+
+    <footer><span>Briefline / local project brief</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="brief-builder.js"></script>
+</body>
+</html>

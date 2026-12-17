@@ -20,8 +20,11 @@ The page is intentionally self-contained:
 | Home Layer | Static portfolio site and Signal lab |
 | Tidepool | Canvas 2D aquarium study |
 | Stagecraft | Procedural Web Audio study |
+| Briefline | Local project brief builder with Markdown export |
 
-The included browser demos are `lab.html`, `tidepool.html` and `tone-lab.html`.
+The included browser demos are `lab.html`, `tidepool.html`, `tone-lab.html` and
+[`brief-builder.html`](brief-builder.html). Briefline builds a short project
+brief entirely in the browser and exports Markdown without network or storage.
 [`rust-demos.html`](rust-demos.html) gives run commands for the Rust crates under
 [`projects/`](projects/). The source privacy scan checks common text patterns;
 review public files before each commit and publication.

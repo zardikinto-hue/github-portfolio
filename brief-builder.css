@@ -1,0 +1,50 @@
+.brief-site { max-width: 1440px; }
+.brief-hero { align-items: end; border-bottom: 1px solid var(--line); display: grid; gap: 8vw; grid-template-columns: minmax(0, 1fr) minmax(260px, .7fr); padding: 7rem 0 6rem; }
+.brief-hero h1 { font-size: clamp(3.4rem, 6vw, 6.3rem); margin-bottom: 1.7rem; max-width: 760px; }
+.brief-lede { color: var(--paper-dim); font-size: 1.1rem; max-width: 470px; }
+.privacy-note { color: var(--muted); font-size: .72rem; margin: 2.2rem 0 0; }
+.privacy-note span { color: var(--cyan); font-size: 1.1rem; padding-right: .35rem; }
+.brief-index { border-left: 1px solid var(--line); display: grid; gap: 1.25rem; padding-left: 1.5rem; }
+.brief-index div { display: grid; grid-template-columns: 2.5rem 1fr; }
+.brief-index span { color: var(--amber); font-size: .65rem; grid-row: span 2; letter-spacing: .08em; }
+.brief-index strong { color: var(--paper); font-family: var(--display); font-size: 1.35rem; font-weight: 400; }
+.brief-index small { color: var(--muted); font-size: .68rem; }
+.brief-workspace { align-items: start; display: grid; gap: 5vw; grid-template-columns: minmax(250px, .72fr) minmax(0, 1.28fr); padding: 7rem 0 8rem; }
+.brief-form { border-top: 1px solid var(--line); }
+.form-intro { padding: 2.2rem 0 1.8rem; }
+.form-intro h2, .preview-toolbar h2, .brief-note h2 { font-family: var(--display); font-size: clamp(2rem, 3vw, 3.5rem); font-weight: 400; letter-spacing: -.045em; line-height: 1; margin: 0 0 .9rem; }
+.form-intro p:last-child { color: var(--paper-dim); font-size: .84rem; margin: 0; max-width: 320px; }
+.brief-field { border-top: 1px solid var(--line); display: block; padding: 1.1rem 0; }
+.brief-field span { color: var(--paper); display: block; font-size: .74rem; margin-bottom: .55rem; }
+.brief-field input, .brief-field textarea { background: var(--ink-soft); border: 1px solid transparent; border-bottom-color: var(--line); border-radius: 0; color: var(--paper); display: block; font: inherit; font-size: .84rem; line-height: 1.5; padding: .7rem .75rem; resize: vertical; width: 100%; }
+.brief-field input::placeholder, .brief-field textarea::placeholder { color: #7f8a87; }
+.brief-field input:focus, .brief-field textarea:focus { border-color: var(--cyan); outline: 0; }
+.form-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; }
+.brief-site .button { cursor: pointer; font: inherit; }
+.quiet-button { background: transparent; border: 1px solid var(--line); color: var(--paper-dim); cursor: pointer; font: inherit; font-size: .7rem; padding: .65rem .75rem; transition: border-color .2s ease, color .2s ease, background .2s ease; }
+.quiet-button:hover, .quiet-button:focus-visible { background: var(--ink-soft); border-color: var(--cyan); color: var(--paper); }
+.form-status { color: var(--muted); font-size: .68rem; min-height: 1.5em; }
+.preview-column { min-width: 0; position: sticky; top: 2rem; }
+.preview-toolbar { align-items: end; display: flex; gap: 1rem; justify-content: space-between; margin-bottom: 1.3rem; }
+.preview-toolbar .kicker { margin-bottom: .75rem; }
+.preview-toolbar h2 { font-size: 2.2rem; margin: 0; }
+.preview-actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: end; }
+.brief-paper { background: var(--paper); color: var(--ink); min-height: 630px; padding: clamp(2rem, 5vw, 4.8rem); position: relative; }
+.brief-paper::before { border: 1px solid rgba(17, 20, 22, .16); content: ''; inset: 1.2rem; pointer-events: none; position: absolute; }
+.paper-header, .paper-sections, .paper-footer { position: relative; }
+.paper-type { color: #65706d; font-size: .64rem; letter-spacing: .12em; margin: 0 0 2.7rem; }
+.paper-header h3 { font-family: var(--display); font-size: clamp(2.4rem, 5vw, 5.3rem); font-weight: 400; letter-spacing: -.06em; line-height: .95; margin: 0 0 1rem; max-width: 700px; overflow-wrap: anywhere; }
+.paper-audience { color: #52605d; font-size: .9rem; margin: 0; max-width: 520px; }
+.paper-sections { display: grid; gap: 0 2.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 5rem; }
+.paper-section { border-top: 1px solid rgba(17, 20, 22, .22); padding: 1.1rem 0 1.7rem; }
+.paper-section h4 { color: #53615e; font-size: .64rem; font-weight: 600; letter-spacing: .1em; margin: 0 0 .75rem; text-transform: uppercase; }
+.paper-section p { font-size: .88rem; line-height: 1.6; margin: 0; overflow-wrap: anywhere; }
+.paper-footer { border-top: 1px solid rgba(17, 20, 22, .22); color: #65706d; display: flex; font-size: .62rem; justify-content: space-between; letter-spacing: .08em; margin-top: 2rem; padding-top: .8rem; text-transform: uppercase; }
+.brief-note { border-top: 1px solid var(--line); max-width: 760px; padding: 7rem 0 8rem; }
+.brief-note h2 { color: var(--paper); max-width: 560px; }
+.brief-note p:not(.kicker) { color: var(--paper-dim); max-width: 460px; }
+.brief-note .notes-link { color: var(--paper-dim); display: inline-block; font-size: .8rem; margin-top: 1.3rem; text-decoration-color: var(--line); text-underline-offset: .35em; }
+.brief-note .notes-link:hover, .brief-note .notes-link:focus-visible { color: var(--cyan); }
+@media (max-width: 900px) { .brief-hero, .brief-workspace { gap: 3rem; grid-template-columns: 1fr; }.brief-index { border-left: 0; border-top: 1px solid var(--line); grid-template-columns: repeat(3, 1fr); padding: 1.5rem 0 0; }.preview-column { position: static; } }
+@media (max-width: 560px) { .brief-hero { padding: 5rem 0 4rem; }.brief-workspace { padding: 5rem 0 6rem; }.brief-index { gap: .7rem; grid-template-columns: 1fr; }.brief-paper { min-height: 0; padding: 2rem 1.3rem; }.brief-paper::before { inset: .65rem; }.paper-sections { display: block; margin-top: 3.5rem; }.preview-toolbar { align-items: start; flex-direction: column; }.preview-actions { justify-content: start; }.brief-note { padding: 5rem 0 6rem; } }
+@media print { body { background: #fff !important; }.brief-site .topbar, .brief-hero, .brief-form, .preview-toolbar, .brief-note, .brief-site > footer { display: none !important; }.brief-workspace { display: block; padding: 0; }.preview-column { position: static; }.brief-paper { background: #fff; min-height: 0; padding: 0; }.brief-paper::before { display: none; }.paper-header h3, .paper-section p, .paper-audience { color: #111 !important; }.paper-section, .paper-footer { border-color: #999; } }

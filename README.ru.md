@@ -20,8 +20,11 @@
 | Home Layer | Статический сайт и лаборатория сигналов |
 | Tidepool | Этюд аквариума на Canvas 2D |
 | Stagecraft | Этюд процедурного Web Audio |
+| Briefline | Локальный генератор проектного брифа с экспортом Markdown |
 
-Браузерные демо: `lab.html`, `tidepool.html` и `tone-lab.html`.
+Браузерные демо: `lab.html`, `tidepool.html`, `tone-lab.html` и
+[`brief-builder.html`](brief-builder.html). Briefline собирает короткий бриф
+целиком в браузере и экспортирует Markdown без сети и хранения данных.
 Страница [`rust-demos.html`](rust-demos.html) содержит команды запуска Rust-крейтов
 из [`projects/`](projects/). Сканер ищет известные текстовые шаблоны; перед
 коммитом и публикацией всё равно просматривайте публичные файлы.
