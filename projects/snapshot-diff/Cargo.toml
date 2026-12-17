@@ -1,0 +1,6 @@
+[package]
+name = "snapshot-diff"
+version = "0.1.0"
+edition = "2021"
+description = "Deterministic diffs for keyed in-memory snapshots"
+license = "MIT"

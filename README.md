@@ -85,7 +85,7 @@ install the pinned development dependency with `npm install`, build with
 `BROWSER_EXECUTABLE_PATH` can select another compatible Chromium browser.
 
 The browser suite serves only the generated allowlist on a temporary loopback
-port. It checks five pages at 360, 768 and 1440 pixels, keyboard controls, filter
+port. It checks six pages at 360, 768 and 1440 pixels, keyboard controls, filter
 counts, particle limits, and native audio start/stop behavior. It closes its own
 browser and server when finished. Captures are disabled unless an external
 temporary `PORTFOLIO_CAPTURE_DIR` is explicitly supplied.

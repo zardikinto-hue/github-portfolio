@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Two small offline Rust libraries: deterministic music queue state and a bounded observation scheduler.">
+  <meta name="description" content="Four small offline Rust libraries for queue state, observation scheduling, snapshot diffs and undo/redo history.">
   <meta name="theme-color" content="#111416">
   <title>Rust demos — Signal / craft</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -50,7 +50,7 @@
     <main id="main" tabindex="-1">
       <p class="kicker">Rust / standard library only</p>
       <h1>Small cores for <em>clear behavior.</em></h1>
-      <p class="lede">Two standalone crates model useful parts of larger ideas: a music queue that preserves user intent, and a watcher policy that knows when to wait.</p>
+       <p class="lede">Four standalone crates model useful parts of larger ideas: preserve intent, wait carefully, explain changes and keep revisions reversible.</p>
       <section class="demos" aria-label="Rust demos">
         <article>
           <div class="kind">pulse-core<br>Queue state</div>
@@ -61,6 +61,28 @@
             <p>Run from the repository root:</p>
             <pre><code>cargo test --manifest-path projects/pulse-core/Cargo.toml
 cargo run --manifest-path projects/pulse-core/Cargo.toml --example demo</code></pre>
+          </div>
+        </article>
+        <article>
+          <div class="kind">snapshot-diff<br>Change state</div>
+          <div>
+            <h2>Explain what changed.</h2>
+            <p>A deterministic keyed snapshot comparison library for catalogs, inventory, settings and watcher results. Stable keys make every added, removed and updated entry easy to inspect.</p>
+            <div class="tags"><span>stable key order</span><span>explicit changes</span><span>no dependencies</span></div>
+            <p>Run from the repository root:</p>
+            <pre><code>cargo test --manifest-path projects/snapshot-diff/Cargo.toml
+cargo run --manifest-path projects/snapshot-diff/Cargo.toml --example demo</code></pre>
+          </div>
+        </article>
+        <article>
+          <div class="kind">edit-history<br>Revision state</div>
+          <div>
+            <h2>Keep revisions reversible.</h2>
+            <p>A bounded undo/redo container for editors, forms and local tools. It shows branch behavior and capacity limits while accepting arbitrary owned state.</p>
+            <div class="tags"><span>bounded history</span><span>undo / redo</span><span>owned state</span></div>
+            <p>Run from the repository root:</p>
+            <pre><code>cargo test --manifest-path projects/edit-history/Cargo.toml
+cargo run --manifest-path projects/edit-history/Cargo.toml --example demo</code></pre>
           </div>
         </article>
         <article>

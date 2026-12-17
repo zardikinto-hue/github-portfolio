@@ -2,6 +2,7 @@ name: Deploy static site to GitHub Pages
 
 on:
   push:
+  pull_request:
   workflow_dispatch:
 
 permissions: {}
@@ -12,7 +13,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.event_name == 'pull_request' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -28,8 +29,16 @@ jobs:
         run: |
           cargo fmt --manifest-path projects/pulse-core/Cargo.toml -- --check
           cargo test --manifest-path projects/pulse-core/Cargo.toml
+          cargo clippy --manifest-path projects/pulse-core/Cargo.toml --all-targets -- -D warnings
           cargo fmt --manifest-path projects/watch-policy/Cargo.toml -- --check
           cargo test --manifest-path projects/watch-policy/Cargo.toml
+          cargo clippy --manifest-path projects/watch-policy/Cargo.toml --all-targets -- -D warnings
+          cargo fmt --manifest-path projects/snapshot-diff/Cargo.toml -- --check
+          cargo test --manifest-path projects/snapshot-diff/Cargo.toml
+          cargo clippy --manifest-path projects/snapshot-diff/Cargo.toml --all-targets -- -D warnings
+          cargo fmt --manifest-path projects/edit-history/Cargo.toml -- --check
+          cargo test --manifest-path projects/edit-history/Cargo.toml
+          cargo clippy --manifest-path projects/edit-history/Cargo.toml --all-targets -- -D warnings
       - name: Run release tool tests
         run: node --test scripts/build-public.test.mjs scripts/check-public.test.mjs scripts/smoke-test.test.mjs
       - name: Check public files for accidental data
@@ -49,7 +58,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     permissions:
       pages: write

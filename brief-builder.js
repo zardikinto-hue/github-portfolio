@@ -71,6 +71,7 @@ function downloadMarkdown() {
 }
 
 fields.forEach((id) => document.querySelector(`#${id}`).addEventListener('input', render));
+fields.forEach((id) => document.querySelector(`#${id}`).addEventListener('blur', () => setStatus('Preview updated.')));
 document.querySelector('#load-example').addEventListener('click', () => { loadValues(example); setStatus('Example loaded. Edit any line to make it yours.'); });
 document.querySelector('#clear-form').addEventListener('click', () => { document.querySelector('#brief-form').reset(); render(); setStatus('The draft is clear. Start with one sentence.'); });
 document.querySelector('#copy-markdown').addEventListener('click', copyMarkdown);

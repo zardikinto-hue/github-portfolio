@@ -1,0 +1,6 @@
+[package]
+name = "edit-history"
+version = "0.1.0"
+edition = "2021"
+description = "Bounded undo and redo history for owned in-memory state"
+license = "MIT"

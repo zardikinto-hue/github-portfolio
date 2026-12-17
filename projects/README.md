@@ -28,6 +28,24 @@ It does not perform network or file I/O, sleep, spawn tasks, read a system
 clock, persist state, fetch data, or retry an operation by itself. The caller
 supplies logical ticks and records observation results.
 
+### [`snapshot-diff`](./snapshot-diff/)
+
+A deterministic keyed snapshot comparison library. It reports added, removed
+and updated values in stable key order, with explicit duplicate-key errors.
+`watch-policy` answers when to check; `snapshot-diff` answers what changed.
+
+It does not perform I/O, serialize values, retain history, apply patches, or
+fetch data. The caller supplies stable keys and in-memory values.
+
+### [`edit-history`](./edit-history/)
+
+A bounded undo/redo container for editors, forms and local tools. It makes
+branching, capacity and current state visible without requiring `Clone` or
+`Eq` on the stored type.
+
+It does not execute commands, calculate diffs, persist revisions or decide when
+to commit a state.
+
 ## Run a demo
 
 Run these commands from this directory:
@@ -35,11 +53,13 @@ Run these commands from this directory:
 ```sh
 cargo run --manifest-path pulse-core/Cargo.toml --example demo
 cargo run --manifest-path watch-policy/Cargo.toml --example demo
+cargo run --manifest-path snapshot-diff/Cargo.toml --example demo
+cargo run --manifest-path edit-history/Cargo.toml --example demo
 ```
 
 ## Format, check, and test
 
-The current layout contains two standalone crates and no workspace manifest.
+The current layout contains four standalone crates and no workspace manifest.
 For a Cargo workspace, the corresponding workspace-level commands are:
 
 ```sh
@@ -58,4 +78,12 @@ cargo test --manifest-path pulse-core/Cargo.toml --all-targets
 cargo fmt --manifest-path watch-policy/Cargo.toml -- --check
 cargo check --manifest-path watch-policy/Cargo.toml --all-targets
 cargo test --manifest-path watch-policy/Cargo.toml --all-targets
+
+cargo fmt --manifest-path snapshot-diff/Cargo.toml -- --check
+cargo check --manifest-path snapshot-diff/Cargo.toml --all-targets
+cargo test --manifest-path snapshot-diff/Cargo.toml --all-targets
+
+cargo fmt --manifest-path edit-history/Cargo.toml -- --check
+cargo check --manifest-path edit-history/Cargo.toml --all-targets
+cargo test --manifest-path edit-history/Cargo.toml --all-targets
 ```
