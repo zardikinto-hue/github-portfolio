@@ -16,7 +16,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "_site");
 const markerText = "github-portfolio/scripts/build-public.mjs generated directory v1\n";
 const widths = [360, 768, 1440];
-const pages = ["index.html", "ru.html", "brief-builder.html", "statefold.html", "lab.html", "tidepool.html", "tone-lab.html"];
+const pages = ["index.html", "ru.html", "brief-builder.html", "statefold.html", "watch-policy-lab.html", "lab.html", "tidepool.html", "tone-lab.html"];
 const mime = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml",
@@ -207,7 +207,7 @@ async function menus(page, publicPaths) {
 }
 
 async function filters(page) {
-  for (const [value, count] of [["all", 7], ["rust", 2], ["web", 4], ["worlds", 2]]) {
+  for (const [value, count] of [["all", 8], ["rust", 3], ["web", 4], ["worlds", 2]]) {
     await page.click(`.filter[data-filter="${value}"]`);
     check(await page.evaluate(({ value, count }) => {
       const visible = [...document.querySelectorAll(".project")].filter((node) => getComputedStyle(node).display !== "none");
@@ -306,6 +306,24 @@ async function statefold(page) {
   await page.click('#clear-form');
   check(await page.$eval('#preview-title', (node) => node.textContent === 'Capture one observation'), 'statefold-clear-placeholder');
   check(await page.$eval('#form-status', (node) => node.textContent.includes('Start with one moment')), 'statefold-clear-status');
+}
+
+async function policyLab(page) {
+  await page.click('#failure');
+  check(await page.$eval('#next-due', (node) => node.textContent === '3'), 'policy-failure-backoff');
+  check(await page.$eval('#health', (node) => node.textContent === 'unhealthy'), 'policy-failure-health');
+  await page.click('#failure');
+  check(await page.$eval('#next-due', (node) => node.textContent === '3'), 'policy-not-due-state');
+  await page.click('#advance-due');
+  await page.click('#success-ready');
+  check(await page.$eval('#health', (node) => node.textContent === 'healthy'), 'policy-success-health');
+  await page.click('#pause');
+  check(await page.$eval('#schedule', (node) => node.textContent === 'paused'), 'policy-paused');
+  await page.click('#advance');
+  await page.click('#resume');
+  check(await page.$eval('#schedule', (node) => node.textContent !== 'paused'), 'policy-resumed');
+  await page.click('#reset');
+  check(await page.$eval('#tick', (node) => node.textContent === '0' && document.querySelector('#event-list').textContent.includes('No transitions')), 'policy-reset');
 }
 
 async function audio(page, context) {
@@ -478,7 +496,7 @@ async function main() {
                 try { await fn(); } catch (error) { localFailures.push(`${label}:${safeReason(error)}`); }
               }
               await group("menu", () => menus(page, [...files.keys()]));
-               await group("interactions", () => name === "index.html" || name === "ru.html" ? filters(page) : name === "brief-builder.html" ? briefBuilder(page) : name === "statefold.html" ? statefold(page) : name === "lab.html" ? signal(page) : name === "tidepool.html" ? tidepool(page) : audio(page, context));
+               await group("interactions", () => name === "index.html" || name === "ru.html" ? filters(page) : name === "brief-builder.html" ? briefBuilder(page) : name === "statefold.html" ? statefold(page) : name === "watch-policy-lab.html" ? policyLab(page) : name === "lab.html" ? signal(page) : name === "tidepool.html" ? tidepool(page) : audio(page, context));
               await group("layout", () => layout(page));
               await group("diagnostics", async () => {
                 const issues = [];

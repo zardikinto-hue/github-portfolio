@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A browser companion for the watch-policy Rust demo: logical time, backoff, pause and observation changes.">
+  <meta name="theme-color" content="#111416">
+  <title>Watch Policy Lab — Signal / craft</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="print.css" media="print">
+  <link rel="stylesheet" href="watch-policy-lab.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to policy lab</a>
+  <div class="site-shell policy-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="rust-demos.html">Rust demos</a>
+        <a href="shelf-signal.html">Shelf Signal</a>
+        <a href="watch-policy-lab.html" aria-current="page">Policy lab</a>
+      </nav>
+      <span class="availability">browser companion</span>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="policy-hero" aria-labelledby="policy-title">
+        <div>
+          <p class="kicker">Watch Policy Lab / browser companion</p>
+          <h1 id="policy-title">Let the watcher <em>wait.</em></h1>
+          <p class="policy-lede">Move a logical clock through success, failure and recovery. The Rust crate is the canonical implementation; this page makes its state visible.</p>
+        </div>
+        <div class="policy-signal" aria-label="Illustrative schedule signal">
+          <span class="signal-label">backoff / bounded</span>
+          <strong>3 → 6 → 12</strong>
+          <small>ticks between attempts</small>
+        </div>
+      </section>
+
+      <section class="policy-console" aria-label="Watch policy simulator">
+        <div class="policy-controls">
+          <div class="console-heading"><p class="kicker">Simulator</p><h2>Change one state.</h2></div>
+          <div class="tick-control"><span>Logical time</span><strong id="tick">0</strong></div>
+          <div class="control-row"><button class="policy-button primary" id="advance" type="button">Advance one tick</button><button class="policy-button" id="advance-due" type="button">Advance to due</button></div>
+          <div class="control-group" aria-labelledby="observation-heading">
+            <span class="control-label" id="observation-heading">Record an observation</span>
+            <div class="control-row"><button class="policy-button" id="success-ready" type="button">Success / ready</button><button class="policy-button" id="success-changed" type="button">Success / changed</button></div>
+            <button class="policy-button warning" id="failure" type="button">Record failure</button>
+          </div>
+          <div class="control-group" aria-label="Pause and reset controls">
+            <span class="control-label">Schedule controls</span>
+            <div class="control-row"><button class="policy-button" id="pause" type="button">Pause</button><button class="policy-button" id="resume" type="button">Resume</button><button class="policy-button" id="reset" type="button">Reset</button></div>
+          </div>
+          <p class="policy-status" id="policy-status" role="status" aria-live="polite">Ready at tick 0.</p>
+        </div>
+
+        <div class="policy-state">
+          <div class="state-grid" aria-label="Current policy state">
+            <div><span>Next due</span><strong id="next-due">0</strong></div>
+            <div><span>Health</span><strong id="health">unknown</strong></div>
+            <div><span>Failures</span><strong id="failures">0</strong></div>
+            <div><span>Observation</span><strong id="observation">—</strong></div>
+            <div><span>Last success</span><strong id="last-success">—</strong></div>
+            <div><span>Schedule</span><strong id="schedule">due now</strong></div>
+          </div>
+          <section class="event-log" aria-labelledby="event-log-title">
+            <div class="log-heading"><h2 id="event-log-title">Event history</h2><span id="event-count">0 events</span></div>
+            <ol id="event-list"><li class="empty-event">No transitions yet. Try a failure at tick 0.</li></ol>
+          </section>
+        </div>
+      </section>
+
+      <section class="policy-boundary" aria-labelledby="boundary-title">
+        <div><p class="kicker">The boundary</p><h2 id="boundary-title">A policy is useful when its limits are visible.</h2></div>
+        <div><p>This simulator uses in-memory state and caller-controlled logical time. It does not fetch data, sleep, retry a request or represent the network. Run the complete Rust implementation from <a href="rust-demos.html">the Rust demos page</a>.</p><a class="notes-link" href="shelf-signal.html">Read the Shelf Signal concept</a></div>
+      </section>
+    </main>
+
+    <footer><span>Watch Policy Lab / browser companion</span><span>Local state only</span></footer>
+  </div>
+  <script src="watch-policy-lab.js"></script>
+</body>
+</html>
