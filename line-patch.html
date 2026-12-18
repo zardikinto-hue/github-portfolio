@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare old and new text line by line in your browser. Read added and removed lines with +/- markers and export a plain unified diff.">
+  <meta name="theme-color" content="#111416">
+  <title>Line Patch — local unified diff for two versions of text</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="line-patch.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to Line Patch</a>
+  <div class="site-shell lp-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+        <a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a>
+      </nav>
+      <span class="availability">local tool</span>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="lp-intro" aria-labelledby="page-title">
+        <div>
+          <p class="kicker">Old text / new text / unified diff</p>
+          <h1 id="page-title">Line Patch</h1>
+        </div>
+        <p class="lp-lede">Compare two versions of a text line by line. Added lines carry a <strong>+</strong> and removed lines carry a <strong>-</strong>; unchanged lines stay as context. Copy or download the result as plain unified diff text.</p>
+      </section>
+
+      <div class="lp-workspace">
+        <form class="lp-panel lp-form" id="lp-form" novalidate aria-labelledby="lp-editors-title">
+          <h2 class="sr-only" id="lp-editors-title">Compare two versions</h2>
+          <div class="lp-editors">
+            <div class="lp-field">
+              <div class="lp-field-head">
+                <label for="lp-old">Old text</label>
+                <span class="lp-count" id="lp-old-count">0 lines · 0 characters</span>
+              </div>
+              <textarea class="lp-editor" id="lp-old" name="old" rows="9" cols="40" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste the original text here." aria-describedby="lp-limits"></textarea>
+            </div>
+            <div class="lp-field">
+              <div class="lp-field-head">
+                <label for="lp-new">New text</label>
+                <span class="lp-count" id="lp-new-count">0 lines · 0 characters</span>
+              </div>
+              <textarea class="lp-editor" id="lp-new" name="new" rows="9" cols="40" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste the changed text here." aria-describedby="lp-limits"></textarea>
+            </div>
+          </div>
+          <div class="lp-actions">
+            <div class="lp-action-buttons">
+              <button class="lp-button lp-button-primary" id="lp-compare" type="submit">Compare</button>
+              <button class="lp-button" id="lp-example" type="button">Load example</button>
+              <button class="lp-button" id="lp-clear" type="button">Clear</button>
+            </div>
+            <label class="lp-check" for="lp-ignore-ws"><input type="checkbox" id="lp-ignore-ws" name="ignore-trailing-whitespace"><span>Ignore trailing spaces and tabs</span></label>
+          </div>
+          <p class="lp-status" id="lp-status" role="status" aria-live="polite">Paste an old and a new version, then choose Compare. Everything stays in this browser tab.</p>
+          <p class="lp-hint" id="lp-limits">Limit: 200,000 characters and 5,000 lines per side, checked after line-ending normalization. CRLF and CR become LF; a final line break ends the last line instead of adding an empty one, and a missing final break counts as a change to that line. Press Ctrl+Enter in either editor to compare.</p>
+        </form>
+
+        <section class="lp-panel lp-results" aria-labelledby="lp-diff-title">
+          <div class="lp-results-head">
+            <div>
+              <p class="lp-eyebrow">Unified line diff · 3 lines of context</p>
+              <h2 id="lp-diff-title">Line-by-line changes</h2>
+            </div>
+            <dl class="lp-stats" aria-label="Diff summary">
+              <div class="lp-stat lp-stat-add"><dt>Added</dt><dd id="lp-added">—</dd></div>
+              <div class="lp-stat lp-stat-del"><dt>Removed</dt><dd id="lp-removed">—</dd></div>
+              <div class="lp-stat"><dt>Unchanged</dt><dd id="lp-unchanged">—</dd></div>
+            </dl>
+          </div>
+          <p class="lp-empty" id="lp-empty">Nothing compared yet. Paste two versions and choose Compare.</p>
+          <div class="lp-diff" id="lp-diff">
+            <table class="lp-table" id="lp-table" hidden>
+              <caption class="sr-only">Line diff. A plus marker means the line was added, a minus marker means it was removed, and an unmarked row is unchanged context. Old and new line numbers sit before the line text.</caption>
+              <colgroup><col class="lp-col-mark"><col class="lp-col-num"><col class="lp-col-num"><col></colgroup>
+              <thead>
+                <tr>
+                  <th scope="col"><span aria-hidden="true">±</span><span class="sr-only">Change marker</span></th>
+                  <th scope="col">Old</th>
+                  <th scope="col">New</th>
+                  <th scope="col">Text</th>
+                </tr>
+              </thead>
+              <tbody id="lp-diff-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="lp-panel lp-export" aria-labelledby="lp-export-title">
+          <div class="lp-export-head">
+            <div>
+              <h2 id="lp-export-title">Unified diff export</h2>
+              <p class="lp-export-note" id="lp-export-help">Plain text with <code>--- old</code> and <code>+++ new</code> headers, 3 lines of context, LF line endings and <code>\ No newline at end of file</code> markers where needed. Export unlocks only for a current comparison that has changes.</p>
+            </div>
+            <div class="lp-action-buttons">
+              <button class="lp-button" id="lp-copy" type="button" disabled>Copy diff</button>
+              <button class="lp-button" id="lp-download" type="button" disabled>Download .diff</button>
+            </div>
+          </div>
+          <label class="lp-export-label" for="lp-export">Unified diff text</label>
+          <textarea class="lp-export-box" id="lp-export" rows="8" cols="40" wrap="off" readonly spellcheck="false" aria-describedby="lp-export-help" placeholder="Compare two versions to generate a unified diff."></textarea>
+        </section>
+      </div>
+
+      <p class="lp-boundary">Line Patch compares text only in this tab using a bounded line diff. Nothing is uploaded, saved or sent over the network, all pasted markup stays literal text, and reloading clears the work.</p>
+    </main>
+    <footer><span>Line Patch / local unified diff utility</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="line-patch.js"></script>
+</body>
+</html>

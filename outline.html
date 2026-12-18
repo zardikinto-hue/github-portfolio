@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn local Markdown headings into a GitHub-style table of contents and heading structure with stable #anchor links. Nothing leaves the page.">
+  <meta name="theme-color" content="#111416">
+  <title>Outline — Markdown table of contents</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="outline.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to outline builder</a>
+  <div class="site-shell outline-shell">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+        <a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a>
+      </nav>
+      <span class="availability">local outline</span>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="outline-intro" aria-labelledby="page-title">
+        <div>
+          <p class="kicker">Markdown / headings / anchors</p>
+          <h1 id="page-title">Outline</h1>
+        </div>
+        <p class="outline-lede">Paste local Markdown to get a nested table of contents with relative <code>#anchor</code> links and a plain view of the heading hierarchy. Nothing is uploaded or saved.</p>
+      </section>
+
+      <div class="outline-grid">
+        <section class="outline-panel outline-source" aria-labelledby="source-title">
+          <div class="panel-head">
+            <h2 id="source-title">Markdown source</h2>
+            <div class="panel-actions">
+              <button class="quiet-button" id="load-example" type="button">Load example</button>
+              <button class="quiet-button" id="clear-input" type="button">Clear</button>
+            </div>
+          </div>
+          <label class="sr-only" for="markdown-input">Markdown source</label>
+          <textarea id="markdown-input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="# Field notes&#10;&#10;## First section&#10;### Details" aria-describedby="input-help"></textarea>
+          <p class="field-help" id="input-help">Up to 200,000 characters and 5,000 lines. ATX headings only: one to six <code>#</code> marks at the start of a line, followed by a space or tab. Fenced code blocks at column 0 are skipped.</p>
+        </section>
+
+        <section class="outline-panel outline-result" aria-labelledby="toc-title">
+          <div class="panel-head">
+            <h2 id="toc-title">Table of contents</h2>
+            <p class="panel-meta" id="toc-meta">No headings</p>
+          </div>
+          <div class="outline-notices" id="outline-notices" hidden>
+            <p class="notices-title">Outline notes</p>
+            <ul id="notices-list"></ul>
+          </div>
+          <pre class="toc-code" id="toc-output" role="region" tabindex="0" aria-labelledby="toc-title" hidden></pre>
+          <p class="empty-note" id="toc-empty">Paste Markdown with headings to build a table of contents.</p>
+          <div class="export-bar">
+            <button class="quiet-button export-primary" id="copy-toc" type="button" disabled>Copy Markdown</button>
+            <button class="quiet-button" id="download-toc" type="button" disabled>Download .md</button>
+            <span class="export-note" id="export-note">Exports unlock when there is at least one heading.</span>
+          </div>
+          <div class="structure-block">
+            <div class="panel-head panel-head-sub">
+              <h3 id="structure-title">Heading structure</h3>
+              <p class="panel-meta" id="structure-meta"></p>
+            </div>
+            <div class="structure-scroll" id="structure-scroll" tabindex="0" role="region" aria-labelledby="structure-title" hidden>
+              <ol class="structure-list" id="structure-list"></ol>
+            </div>
+            <p class="empty-note" id="structure-empty">Headings appear here with their level, text and anchor.</p>
+          </div>
+        </section>
+
+        <p class="outline-status" id="outline-status" role="status" aria-live="polite" data-state="empty">Paste Markdown to build an outline.</p>
+      </div>
+
+      <section class="outline-rules" aria-labelledby="rules-title">
+        <h2 class="rules-title" id="rules-title">How the outline is built</h2>
+        <div class="rule-grid">
+          <div class="rule">
+            <h3>Headings</h3>
+            <p>ATX headings only: one to six <code>#</code> marks at the start of a line, followed by a space or tab, or the end of the line. An optional closing run of <code>#</code> marks is removed.</p>
+            <p>Indented headings, <code>#hashtags</code> and Setext underlines are ignored. A fence of three or more backticks or tildes at column 0 hides lines until a closing fence with the same character and at least the same length; an unclosed fence runs to the end.</p>
+          </div>
+          <div class="rule">
+            <h3>Slugs</h3>
+            <ol>
+              <li>Collapse whitespace to single spaces, trim and lowercase.</li>
+              <li>Remove punctuation and symbols, keeping only Unicode letters, marks, numbers, <code>-</code>, <code>_</code> and spaces; trim again.</li>
+              <li>Turn each remaining space into a hyphen. If nothing is left, the slug is <code>section</code>.</li>
+              <li>Repeated slugs get <code>-1</code>, <code>-2</code>, … in order, skipping any suffix already used by an earlier heading.</li>
+            </ol>
+            <p>No transliteration or Unicode normalization is applied. In link labels, <code>\ ` * _ ~ [ ] &lt; &gt; &amp;</code> are escaped with a backslash.</p>
+          </div>
+          <div class="rule">
+            <h3>Hierarchy and notes</h3>
+            <p>Each heading becomes one item, <code>- [text](#slug)</code>, indented one step (two spaces) for each open parent heading. A jump of several levels adds only one step and gets a note. Text before the first heading is skipped.</p>
+            <p>Duplicate slugs and level jumps are marked in the structure list. More than one H1, or a jump of more than one level such as H2 to H4, adds an informational note. Notes never block copying or downloading.</p>
+          </div>
+        </div>
+      </section>
+      <p class="outline-boundary">Everything runs in this page: no uploads, no storage and no network requests. Reloading clears the text. Heading text is shown as plain text and is never rendered as HTML.</p>
+    </main>
+    <footer><span>Outline / Markdown table of contents</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="outline.js"></script>
+</body>
+</html>

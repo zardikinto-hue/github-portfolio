@@ -23,6 +23,9 @@
     'url-works.html': 'ссылки ссылка адрес разбор параметры запрос кодирование',
     'bytewise.html': 'размер файла скорость передачи трафик биты байты загрузка',
     'regex-lens.html': 'регулярные выражения шаблон совпадения захваты проверка',
+    'line-patch.html': 'текст строки сравнение различия unified diff',
+    'outline.html': 'оглавление содержание заголовки markdown ссылки якоря',
+    'amortize.html': 'кредит ипотека платёж проценты график досрочное погашение',
   };
   if (russian) for (const entry of entries) {
     const link = entry.querySelector('h2 a');

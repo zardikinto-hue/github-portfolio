@@ -34,7 +34,7 @@ async function main() {
   console.log(`PASS workflow ${run.html_url}`);
   for (const [name, text] of expected) {
     let matched = false;
-    for (let attempt = 0; attempt < 5; attempt += 1) {
+    for (let attempt = 0; attempt < 10; attempt += 1) {
       const response = await fetch(`${site}${name}?release=${sha}`, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
       matched = response.status === 200 && normalize(await response.text()) === text;
       if (matched) break;

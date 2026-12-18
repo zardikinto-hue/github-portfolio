@@ -21,6 +21,9 @@ import textLoom from "./text-loom.browser.mjs";
 import urlWorks from "./url-works.browser.mjs";
 import bytewise from "./bytewise.browser.mjs";
 import regexLens from "./regex-lens.browser.mjs";
+import linePatch from "./line-patch.browser.mjs";
+import outline from "./outline.browser.mjs";
+import amortize from "./amortize.browser.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "_site");
@@ -32,6 +35,7 @@ const applications = new Map([
   ["contrast-bench.html", contrastBench], ["scopepad.html", scopepad],
   ["text-loom.html", textLoom], ["url-works.html", urlWorks],
   ["bytewise.html", bytewise], ["regex-lens.html", regexLens],
+  ["line-patch.html", linePatch], ["outline.html", outline], ["amortize.html", amortize],
 ]);
 const pages = ["index.html", "ru.html", "brief-builder.html", "pulse-queue-lab.html", "statefold.html", "watch-policy-lab.html", "lab.html", "tidepool.html", "tone-lab.html", ...applications.keys()];
 const mime = {

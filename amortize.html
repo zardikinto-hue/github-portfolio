@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Estimate a fixed-rate loan payment, see each month's interest and principal, and test extra payments in a local ledger.">
+  <meta name="theme-color" content="#111416">
+  <title>Amortize — local loan payment ledger</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="amortize.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the amortization calculator</a>
+  <div class="site-shell am-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a><a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a></nav>
+      <span class="availability">local tool</span>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="am-intro" aria-labelledby="page-title">
+        <div><p class="kicker">Principal / rate / term / extra</p><h1 id="page-title">Amortize</h1></div>
+        <p class="am-lede">Turn a fixed-rate loan into a month-by-month ledger. See the scheduled payment, what interest costs, and how much an extra monthly payment saves. The example loan is fictional, amounts are currency-agnostic, and everything is calculated in this browser.</p>
+      </section>
+
+      <section class="am-workspace" aria-label="Amortization calculator">
+        <form class="am-controls" id="amortize-form" novalidate>
+          <div class="control-heading"><h2>Loan terms</h2><button class="am-example" id="load-example" type="button">Load example</button></div>
+          <div class="field">
+            <label for="principal">Principal</label>
+            <input id="principal" name="principal" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="120000" aria-describedby="principal-help">
+            <span class="field-help" id="principal-help">Greater than 0, up to 1,000,000,000. At most two decimals.</span>
+          </div>
+          <div class="field">
+            <label for="annual-rate">Annual interest rate</label>
+            <div class="input-suffix"><input id="annual-rate" name="annualRate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="6" aria-describedby="annual-rate-help"><span aria-hidden="true">%</span></div>
+            <span class="field-help" id="annual-rate-help">From 0 to 100, at most four decimals. Enter 0 for an interest-free loan.</span>
+          </div>
+          <div class="field">
+            <label for="term-mode">Term format</label>
+            <select id="term-mode" name="termMode"><option value="ym" selected>Years + months</option><option value="months">Months only</option></select>
+          </div>
+          <div class="term-grid">
+            <div class="field" id="term-years-field">
+              <label for="term-years">Years</label>
+              <input id="term-years" name="termYears" type="text" inputmode="numeric" autocomplete="off" value="20" aria-describedby="term-help">
+            </div>
+            <div class="field">
+              <label for="term-months" id="term-months-label">Additional months</label>
+              <input id="term-months" name="termMonths" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="term-help">
+            </div>
+          </div>
+          <span class="field-help term-help" id="term-help">Years plus additional months (0 to 11); 1 to 600 months in total.</span>
+          <div class="field">
+            <label for="extra-payment">Extra monthly payment <span class="optional">optional</span></label>
+            <input id="extra-payment" name="extra" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100" aria-describedby="extra-help">
+            <span class="field-help" id="extra-help">Applied to principal every month. Leave blank or enter 0 for none.</span>
+          </div>
+          <p class="am-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <section class="am-results" id="results" aria-labelledby="results-title" data-state="valid">
+          <h2 class="sr-only" id="results-title">Payoff summary and payment schedule</h2>
+          <dl class="summary-grid">
+            <div class="summary-card summary-card-lead">
+              <dt>Monthly payment</dt>
+              <dd><span id="out-payment">—</span><span class="summary-note" id="out-payment-note">Scheduled fixed payment</span></dd>
+            </div>
+            <div class="summary-card">
+              <dt>Total interest</dt>
+              <dd id="out-interest">—</dd>
+            </div>
+            <div class="summary-card">
+              <dt>Total paid</dt>
+              <dd id="out-total">—</dd>
+            </div>
+            <div class="summary-card">
+              <dt>Months to payoff</dt>
+              <dd><span id="out-months">—</span><span class="summary-note" id="out-months-note">Months until the balance reaches zero</span></dd>
+            </div>
+          </dl>
+
+          <div class="insight-panel">
+            <p class="savings-note" id="savings-note">Fix the highlighted field to calculate a schedule.</p>
+            <p class="baseline-note" id="baseline-note"></p>
+          </div>
+
+          <section class="schedule-panel" aria-labelledby="schedule-title">
+            <div class="schedule-heading">
+              <div><h2 id="schedule-title">Payment schedule</h2><p id="schedule-count">No valid schedule to show.</p></div>
+              <button class="am-button" id="toggle-rows" type="button" aria-expanded="false" aria-controls="schedule-body" disabled hidden>Show all months</button>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Payment schedule table; scroll horizontally to see every column">
+              <table class="ledger" id="schedule-table">
+                <caption>Payment includes any extra amount. Principal is the part of the payment that reduces the balance, and extra is the portion paid beyond the scheduled payment.</caption>
+                <thead>
+                  <tr><th scope="col">Month</th><th scope="col">Payment</th><th scope="col">Principal</th><th scope="col">Interest</th><th scope="col">Extra</th><th scope="col">Balance</th></tr>
+                </thead>
+                <tbody id="schedule-body"></tbody>
+                <tfoot id="schedule-totals"></tfoot>
+              </table>
+            </div>
+          </section>
+
+          <section class="export-panel" aria-labelledby="export-title">
+            <div class="export-heading">
+              <div><h2 id="export-title">Export the ledger</h2><p>Files are built in this browser from the current valid schedule.</p></div>
+              <div class="export-actions">
+                <button class="am-button" id="download-csv" type="button" disabled>Download CSV</button>
+                <button class="am-button" id="download-json" type="button" disabled>Download JSON summary</button>
+              </div>
+            </div>
+          </section>
+        </section>
+      </section>
+
+      <section class="am-method" aria-labelledby="method-title">
+        <h2 id="method-title">How the ledger rounds</h2>
+        <p>Amounts are integer cents and currency-agnostic. The scheduled payment comes from the standard amortized formula <span class="formula">P = L × r ÷ (1 − (1 + r)<sup>−n</sup>)</span>, rounded half-up to the nearest cent with exact rational arithmetic. Each month, interest on the opening balance is rounded half-up to the cent, the rest of the payment reduces principal, and any extra payment reduces principal too. At 0% the principal is split equally, with leftover cents cleared by the adjusted final payment. The last payment always closes the balance to exactly zero; if cent rounding leaves a small residual in the final scheduled month, that month's payment absorbs it.</p>
+        <p class="boundary">Runs entirely in this browser: no network requests, no storage, no dependencies. Reloading resets the form. This estimate is for planning, not a loan offer.</p>
+      </section>
+    </main>
+    <footer><span>Amortize / local loan ledger</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="amortize.js"></script>
+</body>
+</html>
