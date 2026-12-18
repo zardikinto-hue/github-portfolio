@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Estimate file transfer time with explicit bit, byte, decimal and binary units."><meta name="theme-color" content="#111416">
+  <title>Bytewise — file transfer estimate</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="bytewise.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to transfer estimate</a><div class="site-shell bytewise-site">
+    <header class="topbar"><a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a><nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a><a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a></nav><span class="availability">local estimate</span></header>
+    <main id="main" tabindex="-1">
+      <section class="bytewise-intro" aria-labelledby="page-title"><div><p class="kicker">File size / transfer rate / time</p><h1 id="page-title">Bytewise</h1></div><p class="bytewise-lede">Estimate how long a transfer might take. Choose the units you know, account for a share of the rated throughput, and see the math in bytes and seconds.</p></section>
+      <section class="bytewise-workspace" aria-label="Transfer time estimator">
+        <form class="bytewise-controls" id="bytewise-form"><div class="control-heading"><h2>Set the estimate</h2><button class="example-button" id="load-bytewise-example" type="button">Load example</button></div>
+          <div class="field"><label for="file-size">File size</label><div class="input-pair"><input id="file-size" type="number" min="0" step="any" value="700" inputmode="decimal" aria-describedby="size-help"><select id="size-unit" aria-label="File size unit"><option>B</option><option>KB</option><option selected>MB</option><option>GB</option><option>KiB</option><option>MiB</option><option>GiB</option></select></div><span class="field-help" id="size-help">Decimal KB, MB and GB use powers of 1,000. KiB, MiB and GiB use powers of 1,024.</span></div>
+          <fieldset class="mode-fieldset"><legend>Rate unit type</legend><div class="mode-options"><label><input type="radio" name="rate-mode" value="bits" checked> Bits per second</label><label><input type="radio" name="rate-mode" value="bytes"> Bytes per second</label></div></fieldset>
+          <div class="field"><label for="rate-value">Transfer rate</label><div class="input-pair"><input id="rate-value" type="number" min="0" step="any" value="100" inputmode="decimal" aria-describedby="rate-help"><select id="rate-unit" aria-label="Transfer rate unit"></select></div><span class="field-help" id="rate-help">1 byte/s = 8 bits/s. Select whether the rate label uses bits or bytes.</span></div>
+          <div class="field"><label for="efficiency">Available rate for this transfer (%)</label><input id="efficiency" type="number" min="0.001" max="100" step="any" value="85" inputmode="decimal" aria-describedby="efficiency-help"><span class="field-help" id="efficiency-help">Use a value above 0 and up to 100 to model competing traffic or overhead.</span></div>
+          <div class="button-row"><button class="button button-primary" type="submit">Update estimate</button></div><p class="bytewise-status" id="bytewise-status" role="status" aria-live="polite"></p>
+        </form>
+        <section class="bytewise-results" aria-labelledby="results-title"><div class="results-heading"><h2 id="results-title">Estimated time</h2><p id="efficiency-readout">85%</p></div><div id="estimate-output"><div class="duration-panel"><span class="duration-label">Transfer duration</span><div class="duration-value" id="duration-value">—</div></div><dl class="metric-list"><div><dt>File size in bytes</dt><dd id="byte-count">—</dd></div><div><dt>Effective throughput</dt><dd id="effective-rate">—</dd></div></dl><p class="assumption">Estimate omits latency, protocol overhead, server limits and rate variation.</p><section class="export-panel" aria-labelledby="export-title"><div class="export-heading"><div><h2 id="export-title">Keep this estimate</h2><p>Copy or download the input values and calculation as JSON.</p></div><div class="export-actions"><button class="quiet-button" id="copy-estimate" type="button" disabled>Copy JSON</button><button class="quiet-button" id="download-estimate" type="button" disabled>Download JSON</button></div></div></section></div></section>
+      </section><p class="boundary">A transfer estimate is a model, not a speed test. Actual time changes with network conditions, protocol overhead, server capacity and other traffic. No transfer is started and no data leaves this page.</p>
+    </main><footer><span>Bytewise / local transfer estimate</span><span>No network, no storage</span></footer>
+  </div><script src="bytewise.js"></script>
+</body>
+</html>

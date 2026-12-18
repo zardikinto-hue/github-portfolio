@@ -18,6 +18,9 @@ import epochDesk from "./epoch-desk.browser.mjs";
 import contrastBench from "./contrast-bench.browser.mjs";
 import scopepad from "./scopepad.browser.mjs";
 import textLoom from "./text-loom.browser.mjs";
+import urlWorks from "./url-works.browser.mjs";
+import bytewise from "./bytewise.browser.mjs";
+import regexLens from "./regex-lens.browser.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "_site");
@@ -27,7 +30,8 @@ const applications = new Map([
   ["tools.html", tools], ["tools-ru.html", tools], ["tablecraft.html", tablecraft],
   ["diffdesk.html", diffdesk], ["epoch-desk.html", epochDesk],
   ["contrast-bench.html", contrastBench], ["scopepad.html", scopepad],
-  ["text-loom.html", textLoom],
+  ["text-loom.html", textLoom], ["url-works.html", urlWorks],
+  ["bytewise.html", bytewise], ["regex-lens.html", regexLens],
 ]);
 const pages = ["index.html", "ru.html", "brief-builder.html", "pulse-queue-lab.html", "statefold.html", "watch-policy-lab.html", "lab.html", "tidepool.html", "tone-lab.html", ...applications.keys()];
 const mime = {

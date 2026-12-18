@@ -28,6 +28,9 @@ The page is intentionally self-contained:
 | Contrast Bench | WCAG contrast checking and CSS export |
 | Scopepad | Weighted decision matrix and local export |
 | Text Loom | Line cleanup, deduplication, sorting and Markdown lists |
+| URL Works | Local URL inspection and query parameter editing |
+| Bytewise | File size, transfer rate and duration estimates |
+| Regex Lens | Time-limited regular expression checks in a Web Worker |
 
 Browse the searchable [tools collection](tools.html), also available
 [in Russian](tools-ru.html). Application interfaces are in English. Inputs stay
@@ -102,13 +105,13 @@ install the pinned development dependency with `npm install`, build with
 `BROWSER_EXECUTABLE_PATH` can select another compatible Chromium browser.
 
 The browser suite serves only the generated allowlist on a temporary loopback
-port. It checks seventeen pages at 360, 768 and 1440 pixels, keyboard controls, filter
-counts, particle limits, and native audio start/stop behavior. It closes its own
+port. It checks twenty pages at 360, 768 and 1440 pixels, keyboard controls, filter
+counts, particle limits, worker limits, and native audio start/stop behavior. It closes its own
 browser and server when finished. Captures are disabled unless an external
 temporary `PORTFOLIO_CAPTURE_DIR` is explicitly supplied.
 
 `npm test` runs the release tooling tests and the application edge-case tests.
-The browser checks cover both tool catalogues and all six data, time, design
+The browser checks cover both tool catalogues and all nine data, time, design
 and decision utilities. The CI workflow runs the same dependency-free Node tests.
 
 After pushing an already checked build, `npm run verify:pages` checks the current

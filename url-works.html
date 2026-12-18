@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inspect and edit an absolute web URL locally without visiting it."><meta name="theme-color" content="#111416">
+  <title>URL Works — inspect a URL locally</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="url-works.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to URL workbench</a><div class="site-shell url-site">
+    <header class="topbar"><a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a><nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a><a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a></nav><span class="availability">local tool</span></header>
+    <main id="main" tabindex="-1">
+      <section class="url-intro" aria-labelledby="page-title"><div><p class="kicker">Host / path / query / fragment</p><h1 id="page-title">URL Works</h1></div><p class="url-lede">Inspect a web address, make a safe query edit and export the result as plain text or structured JSON. The address is parsed locally and never visited.</p></section>
+      <section class="url-workspace" aria-label="URL workbench">
+        <form class="url-controls" id="url-form"><div class="control-heading"><h2>Inspect a URL</h2><button class="example-button" id="load-url-example" type="button">Load example</button></div><div class="field"><label for="url-input">Absolute http or https URL</label><input id="url-input" type="text" maxlength="4096" autocomplete="off" spellcheck="false" value="https://example.test/search?q=red+fox&amp;q=blue%20bird&amp;tag=one#results" aria-describedby="url-help"><span class="field-help" id="url-help">Up to 4,096 characters. URLs containing a username or password are rejected.</span></div><p class="url-status" id="url-status" role="status" aria-live="polite"></p></form>
+        <section class="url-results" aria-labelledby="details-title"><div class="url-panel"><div class="panel-heading"><h2 id="details-title">Parsed address</h2><p>Output remains inert text.</p></div><pre class="url-output" id="url-output" aria-label="Serialized URL"></pre><dl class="url-facts" id="url-facts"></dl></div><section aria-labelledby="query-title"><div class="query-heading"><h2 id="query-title">Query parameters</h2><button class="quiet-button" id="add-query" type="button">Add parameter</button></div><table class="query-table"><caption class="sr-only">Editable query parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Value</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead><tbody id="query-rows"></tbody></table><p class="empty-query" id="empty-query">No query parameters. Add one to create a query string.</p></section><section class="export-panel" aria-labelledby="export-title"><div class="export-heading"><div><h2 id="export-title">Export this edit</h2><p>Exports are enabled only for a valid current URL.</p></div><div class="export-actions"><button class="quiet-button" id="copy-url-text" type="button" disabled>Copy text</button><button class="quiet-button" id="copy-url-json" type="button" disabled>Copy JSON</button><button class="quiet-button" id="download-url-text" type="button" disabled>Download text</button><button class="quiet-button" id="download-url-json" type="button" disabled>Download JSON</button></div></div></section></section>
+      </section><p class="boundary">URL Works uses the browser URL and URLSearchParams parsers. It does not fetch, preview, resolve or otherwise contact the address you enter. Reloading clears the work.</p>
+    </main><footer><span>URL Works / local URL inspector</span><span>No network, no storage</span></footer>
+  </div><script src="url-works.js"></script>
+</body>
+</html>

@@ -18,6 +18,9 @@ export const PUBLIC_FILES = Object.freeze([
   "contrast-bench.html", "contrast-bench.css", "contrast-bench.js",
   "scopepad.html", "scopepad.css", "scopepad.js",
   "text-loom.html", "text-loom.css", "text-loom.js",
+  "url-works.html", "url-works.css", "url-works.js",
+  "bytewise.html", "bytewise.css", "bytewise.js",
+  "regex-lens.html", "regex-lens.css", "regex-lens.js", "regex-lens-worker.js",
   "favicon.svg", "site.webmanifest",
 ]);
 export const REQUIRED_FILES = Object.freeze(["index.html", "styles.css", "script.js"]);

@@ -1,14 +1,16 @@
 export default async function tools(page, { check }) {
   const visible = () => page.$$eval('.tool-entry', (nodes) => nodes.filter((node) => !node.hidden).length);
-  check(await visible() === 13, 'tools-initial-count');
+  check(await visible() === 16, 'tools-initial-count');
+  await page.select('#tool-category', 'time');
+  check(await visible() === 2, 'tools-time-filter');
   await page.select('#tool-category', 'data');
-  check(await visible() === 3, 'tools-data-filter');
+  check(await visible() === 5, 'tools-data-filter');
   await page.type('#tool-query', 'CSV');
   check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node) => node.getAttribute('href') === 'tablecraft.html'), 'tools-search-intersection');
   await page.type('#tool-query', ' nonexistent');
   check(await visible() === 0 && await page.$eval('#tool-empty', (node) => !node.hidden), 'tools-empty-state');
   await page.click('#tool-clear');
-  check(await visible() === 13 && await page.$eval('#tool-query', (node) => node === document.activeElement), 'tools-clear-focus');
+  check(await visible() === 16 && await page.$eval('#tool-query', (node) => node === document.activeElement), 'tools-clear-focus');
   await page.select('#tool-category', 'planning');
   check(await visible() === 3, 'tools-planning-filter');
   await page.click('#tool-clear');

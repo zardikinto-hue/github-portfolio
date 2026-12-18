@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Run bounded regular expression checks in a worker and inspect captures locally.">
+  <meta name="theme-color" content="#111416">
+  <title>Regex Lens — local regex workbench</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="regex-lens.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to regex workbench</a>
+  <div class="site-shell regex-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a><a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a></nav>
+      <span class="availability">local worker</span>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="regex-intro" aria-labelledby="page-title">
+        <div><p class="kicker">Pattern / sample / captures</p><h1 id="page-title">Regex Lens</h1></div>
+        <p class="regex-lede">A small workbench for checking a pattern against sample text. Every run happens in a fresh Web Worker, with a short timeout and a bounded result.</p>
+      </section>
+      <section class="regex-workspace" aria-label="Regular expression workbench">
+        <form class="regex-controls" id="regex-form">
+          <div class="control-heading"><h2>Build a check</h2><button class="example-button" id="load-example" type="button">Load example</button></div>
+          <div class="field"><label for="regex-pattern">Pattern</label><input id="regex-pattern" type="text" maxlength="2048" autocomplete="off" spellcheck="false" aria-describedby="pattern-help"><span class="field-help" id="pattern-help">Up to 2,048 characters. No JavaScript is evaluated on this page.</span></div>
+          <div class="field"><label for="regex-flags">Flags</label><input id="regex-flags" type="text" value="g" maxlength="8" autocomplete="off" spellcheck="false" aria-describedby="flags-help"><span class="field-help" id="flags-help">Supported by this browser: <span id="supported-flags"></span>. Use each flag once.</span></div>
+          <div class="field"><label for="regex-sample">Sample text</label><textarea id="regex-sample" maxlength="100000" aria-describedby="sample-help"></textarea><span class="field-help" id="sample-help">Up to 100,000 characters. The page does not send or save your sample.</span></div>
+          <div class="button-row"><button class="button button-primary" id="run-regex" type="submit">Run check</button><button class="quiet-button" id="clear-regex" type="button">Clear</button></div>
+          <p class="regex-status" id="regex-status" role="status" aria-live="polite">Add a pattern and sample, then run a check.</p>
+        </form>
+        <section class="regex-results" aria-labelledby="results-title">
+          <div class="results-heading"><h2 id="results-title">Matches</h2><p id="result-summary">No completed run yet.</p></div>
+          <div class="result-output" id="regex-result" hidden>
+            <div class="match-list" id="match-list"></div>
+            <section class="export-panel" aria-labelledby="export-title">
+              <div class="export-heading"><div><h2 id="export-title">Export this run</h2><p>Text and JSON are prepared only after a successful run.</p></div><div class="export-actions"><button class="quiet-button" id="copy-result-text" type="button" disabled>Copy text</button><button class="quiet-button" id="copy-result-json" type="button" disabled>Copy JSON</button><button class="quiet-button" id="download-result-text" type="button" disabled>Download text</button><button class="quiet-button" id="download-result-json" type="button" disabled>Download JSON</button></div></div>
+            </section>
+          </div>
+          <p class="result-empty" id="result-empty">Matches and captures will appear here as inert text.</p>
+        </section>
+      </section>
+      <p class="boundary">This is a local estimate of browser regex behavior. It makes no network requests and stores nothing. Use an HTTP server when opening the page; Web Workers are blocked by many <code>file://</code> contexts. Runs stop after 450 ms. Results stop at 1,000 matches, 200,000 total text characters or 20,000 capture values.</p>
+    </main>
+    <footer><span>Regex Lens / local workbench</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="regex-lens.js"></script>
+</body>
+</html>
