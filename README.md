@@ -34,6 +34,9 @@ The page is intentionally self-contained:
 | Line Patch | Line-by-line text comparison with unified diff export |
 | Outline | Markdown headings to a duplicate-safe nested table of contents |
 | Amortize | Loan payments, extra principal and an amortization schedule |
+| Split Ledger | Exact bill sharing with tax, tip and custom weights |
+| Daymark | Calendar and business-day counts with optional holidays |
+| Codepoint | UTF-8 hex, Base64, URL, JSON and Unicode code-point inspection |
 
 Browse the searchable [tools collection](tools.html), also available
 [in Russian](tools-ru.html). Application interfaces are in English. Inputs stay
@@ -108,13 +111,13 @@ install the pinned development dependency with `npm install`, build with
 `BROWSER_EXECUTABLE_PATH` can select another compatible Chromium browser.
 
 The browser suite serves only the generated allowlist on a temporary loopback
-port. It checks twenty-three pages at 360, 768 and 1440 pixels, keyboard controls, filter
+port. It checks twenty-six pages at 360, 768 and 1440 pixels, keyboard controls, filter
 counts, particle limits, worker limits, and native audio start/stop behavior. It closes its own
 browser and server when finished. Captures are disabled unless an external
 temporary `PORTFOLIO_CAPTURE_DIR` is explicitly supplied.
 
 `npm test` runs the release tooling tests and the application edge-case tests.
-The browser checks cover both tool catalogues and all twelve data, time, design
+The browser checks cover both tool catalogues and all fifteen data, time, design
 and decision utilities. The CI workflow runs the same dependency-free Node tests.
 
 After pushing an already checked build, `npm run verify:pages` checks the current

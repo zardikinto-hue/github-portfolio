@@ -1,0 +1,352 @@
+.daymark-site {
+  --day-line: rgba(233, 228, 217, .2);
+  --day-soft: #171d1e;
+  --day-cyan-soft: rgba(121, 224, 211, .08);
+  --day-amber-soft: rgba(242, 178, 91, .09);
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.daymark-site [hidden] { display: none !important; }
+.daymark-site code { color: var(--cyan); font-family: var(--mono); font-size: .86em; }
+.daymark-site fieldset { min-width: 0; }
+.daymark-site legend { padding: 0; }
+.daymark-site .topbar nav a[aria-current="page"] { color: var(--cyan); }
+
+/* Hero */
+.daymark-hero {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 3.5rem 7vw;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
+  padding: 4.6rem 0 4rem;
+}
+.daymark-hero .kicker { margin-bottom: 1.1rem; }
+.daymark-hero h1 { font-size: clamp(4rem, 9.5vw, 8.4rem); line-height: .9; margin-bottom: 1.6rem; }
+.daymark-hero h1 em { color: var(--cyan); font-style: italic; }
+.daymark-lede { color: var(--paper-dim); font-size: clamp(1rem, 1.25vw, 1.12rem); line-height: 1.6; margin-bottom: 1.3rem; max-width: 540px; }
+.privacy-note { color: var(--muted); font-size: .73rem; line-height: 1.55; margin: 0; max-width: 520px; }
+.privacy-note span { color: var(--cyan); margin-right: .35rem; }
+
+.week-rule {
+  background: var(--ink-soft);
+  border: 1px solid var(--day-line);
+  border-top: 2px solid var(--amber);
+  justify-self: end;
+  max-width: 520px;
+  padding: 1.05rem 1.15rem 1.15rem;
+  width: 100%;
+}
+.week-rule-head {
+  align-items: center;
+  color: var(--muted);
+  display: flex;
+  font-family: var(--mono);
+  font-size: .6rem;
+  gap: .75rem;
+  justify-content: space-between;
+  letter-spacing: .1em;
+  margin-bottom: .85rem;
+  text-transform: uppercase;
+}
+.week-rule-head span:first-child { color: var(--amber); }
+.week-rule ol { display: grid; gap: 5px; grid-template-columns: repeat(7, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+.week-rule li {
+  align-items: center;
+  aspect-ratio: 1 / .92;
+  background: var(--ink);
+  border: 1px solid var(--day-line);
+  color: var(--paper);
+  display: flex;
+  font-family: var(--display);
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  justify-content: center;
+  line-height: 1;
+}
+.week-rule li.is-weekend { background: var(--day-amber-soft); border-color: rgba(242, 178, 91, .48); color: var(--amber); }
+.week-rule p { color: var(--paper-dim); font-size: .82rem; line-height: 1.55; margin: .9rem 0 0; }
+.week-rule p strong { color: var(--paper); font-weight: 600; }
+.week-rule .week-rule-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .85rem; }
+.week-rule-tags code { border: 1px solid var(--day-line); color: var(--cyan); font-size: .64rem; padding: .3rem .45rem; white-space: nowrap; }
+
+/* Workspace */
+.daymark-workspace {
+  display: grid;
+  gap: 3.2rem 4.5vw;
+  grid-template-columns: minmax(300px, .86fr) minmax(0, 1.14fr);
+  padding: 3.6rem 0 4.2rem;
+}
+.daymark-form {
+  background: var(--ink-soft);
+  border: 1px solid var(--day-line);
+  border-top: 2px solid var(--cyan);
+  min-width: 0;
+  padding: 1.55rem;
+}
+.panel-heading { align-items: start; display: flex; gap: 1rem; justify-content: space-between; margin-bottom: 1.3rem; }
+.panel-heading .kicker { margin-bottom: .5rem; }
+.panel-heading h2 { font-size: clamp(1.75rem, 2.4vw, 2.3rem); letter-spacing: -.045em; line-height: 1.02; margin-bottom: 0; }
+.panel-mark {
+  border: 1px solid var(--day-line);
+  color: var(--muted);
+  flex: none;
+  font-family: var(--mono);
+  font-size: .58rem;
+  letter-spacing: .12em;
+  margin-top: .1rem;
+  padding: .28rem .42rem;
+}
+
+/* Mode and operation choices */
+.mode-picker, .operation-picker { border: 0; margin: 0; min-width: 0; padding: 0; }
+.mode-picker { margin-bottom: 1.25rem; }
+.mode-picker > legend, .operation-picker > legend { color: var(--paper); font-family: var(--sans); font-size: .78rem; font-weight: 600; line-height: 1.4; }
+.mode-options { display: grid; gap: .55rem; margin-top: .55rem; }
+.operation-picker { margin-bottom: 1.1rem; }
+.operation-picker > legend { color: var(--muted); font-size: .7rem; font-weight: 400; }
+.operation-options { display: grid; gap: .5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .45rem; }
+.choice-card {
+  align-items: center;
+  background: var(--ink);
+  border: 1px solid var(--day-line);
+  color: var(--paper-dim);
+  cursor: pointer;
+  display: flex;
+  gap: .7rem;
+  min-width: 0;
+  padding: .72rem .78rem;
+  transition: border-color .18s ease, background-color .18s ease;
+}
+.choice-card:hover { border-color: rgba(121, 224, 211, .55); }
+.choice-card.is-active { background: var(--day-cyan-soft); border-color: var(--cyan); color: var(--paper); }
+.choice-card input { accent-color: var(--cyan); flex: none; height: 1.05rem; margin: 0; width: 1.05rem; }
+.choice-card input:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+.choice-card > span { display: grid; gap: .15rem; min-width: 0; }
+.choice-card strong { color: var(--paper); font-size: .85rem; font-weight: 600; line-height: 1.35; }
+.choice-card small { color: var(--muted); font-size: .7rem; line-height: 1.4; }
+.choice-card.is-active small { color: var(--paper-dim); }
+.op-option { gap: .5rem; padding: .58rem .62rem; }
+.op-option > span { color: var(--paper); display: block; font-size: .77rem; font-weight: 600; line-height: 1.3; }
+.op-option:not(.is-active) > span { color: var(--paper-dim); }
+
+/* Date fields */
+.date-group {
+  border: 0;
+  border-top: 1px solid var(--day-line);
+  margin: 0 0 1.1rem;
+  min-width: 0;
+  padding: .9rem 0 0;
+}
+.date-group > legend {
+  background: var(--ink-soft);
+  color: var(--paper);
+  font-family: var(--sans);
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 0 .5rem 0 0;
+}
+.date-group > legend span { color: var(--muted); font-family: var(--mono); font-size: .64rem; font-weight: 400; margin-left: .35rem; }
+.date-row { display: grid; gap: .85rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .85rem; }
+.field { min-width: 0; }
+.field label, .holidays-field > label { color: var(--paper); display: block; font-size: .78rem; font-weight: 600; line-height: 1.4; margin-bottom: .45rem; }
+.field-tag {
+  border: 1px solid var(--day-line);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .58rem;
+  font-weight: 400;
+  letter-spacing: .02em;
+  margin-left: .25rem;
+  padding: .1rem .3rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.field-tag.optional { border-color: rgba(242, 178, 91, .42); color: var(--amber); }
+.daymark-site input[type="text"], .daymark-site textarea {
+  background: var(--ink);
+  border: 1px solid var(--day-line);
+  border-radius: 0;
+  color: var(--paper);
+  display: block;
+  font-family: var(--mono);
+  font-size: .9rem;
+  letter-spacing: .02em;
+  min-height: 44px;
+  padding: .66rem .72rem;
+  width: 100%;
+}
+.daymark-site textarea { line-height: 1.55; min-height: 76px; resize: vertical; }
+.daymark-site input[type="text"]::placeholder, .daymark-site textarea::placeholder { color: #7f8b86; letter-spacing: 0; }
+.daymark-site input[type="text"]:hover, .daymark-site textarea:hover { border-color: rgba(233, 228, 217, .4); }
+.daymark-site input[type="text"]:focus-visible, .daymark-site textarea:focus-visible { border-color: var(--cyan); outline: 2px solid var(--cyan); outline-offset: 2px; }
+.daymark-site input[aria-invalid="true"], .daymark-site textarea[aria-invalid="true"] { border-color: var(--amber); box-shadow: inset 3px 0 0 var(--amber); }
+.daymark-site input[aria-invalid="true"]:focus-visible, .daymark-site textarea[aria-invalid="true"]:focus-visible { border-color: var(--amber); }
+.field-help { color: var(--muted); font-size: .71rem; line-height: 1.55; margin: .6rem 0 0; overflow-wrap: anywhere; }
+.holidays-field { border-top: 1px solid var(--day-line); padding-top: .95rem; }
+.swap-button { margin-top: .8rem; }
+
+/* Buttons and status */
+.quiet-button {
+  background: transparent;
+  border: 1px solid var(--day-line);
+  color: var(--paper-dim);
+  cursor: pointer;
+  font: inherit;
+  font-size: .74rem;
+  line-height: 1.3;
+  padding: .65rem .78rem;
+  transition: border-color .18s ease, color .18s ease;
+}
+.quiet-button:hover:not(:disabled), .quiet-button:focus-visible { border-color: var(--cyan); color: var(--cyan); }
+.quiet-button:disabled { cursor: not-allowed; opacity: .38; }
+.daymark-site .button-primary {
+  background: var(--cyan);
+  border: 1px solid var(--cyan);
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .015em;
+  padding: .72rem 1.2rem;
+}
+.daymark-site .button-primary:hover, .daymark-site .button-primary:focus-visible { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+.form-actions { align-items: center; display: flex; flex-wrap: wrap; gap: .6rem .7rem; margin-top: 1.35rem; }
+.form-status {
+  border-left: 2px solid var(--day-line);
+  color: var(--paper-dim);
+  font-size: .77rem;
+  line-height: 1.5;
+  margin: 1.05rem 0 0;
+  min-height: 2.8rem;
+  overflow-wrap: anywhere;
+  padding: .45rem .72rem;
+}
+.form-status[data-state="ready"] { border-left-color: var(--cyan); color: var(--paper); }
+.form-status[data-state="stale"] { border-left-color: var(--amber); color: var(--paper-dim); }
+.form-status[data-state="error"], .form-status.is-error { border-left-color: var(--amber); color: var(--amber); }
+
+/* Output column */
+.daymark-output { display: flex; flex-direction: column; min-width: 0; }
+.empty-ledger {
+  background: var(--ink-soft);
+  border: 1px dashed rgba(233, 228, 217, .28);
+  flex: 1;
+  min-height: 0;
+  padding: 1.6rem 1.55rem;
+}
+.empty-ledger .kicker { color: var(--muted); margin-bottom: 1.6rem; }
+.empty-sheet {
+  align-items: center;
+  border: 1px solid var(--day-line);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-bottom: 1.6rem;
+  max-width: 170px;
+  padding: 1rem 0 1.05rem;
+  position: relative;
+}
+.empty-sheet::before { background: var(--amber); content: ''; height: 2px; left: 0; position: absolute; right: 0; top: 0; }
+.empty-sheet span { color: var(--muted); font-family: var(--mono); font-size: .56rem; letter-spacing: .15em; }
+.empty-sheet strong { color: var(--paper-dim); font-family: var(--display); font-size: 3.6rem; font-weight: 400; line-height: .95; margin-top: .3rem; }
+.empty-ledger h2 { font-size: clamp(2rem, 3.2vw, 3.1rem); letter-spacing: -.045em; margin-bottom: .85rem; }
+.empty-ledger p:last-child { color: var(--paper-dim); font-size: .85rem; line-height: 1.6; margin-bottom: 0; max-width: 440px; }
+
+.daymark-result {
+  background: var(--ink-soft);
+  border: 1px solid var(--day-line);
+  border-top: 2px solid var(--amber);
+  padding: 1.55rem;
+}
+.daymark-result .kicker { margin-bottom: .65rem; }
+.result-title { color: var(--paper); font-size: clamp(2.2rem, 3.8vw, 3.6rem); letter-spacing: -.05em; line-height: 1.02; margin-bottom: .75rem; overflow-wrap: anywhere; }
+.result-title-date { align-items: baseline; display: flex; flex-wrap: wrap; gap: .2rem .85rem; }
+.result-big-date { color: var(--cyan); font-family: var(--display); font-size: clamp(2.6rem, 4.8vw, 4.5rem); font-weight: 400; letter-spacing: -.055em; line-height: 1; }
+.title-weekday { color: var(--paper-dim); font-family: var(--sans); font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.result-range { color: var(--paper-dim); font-family: var(--mono); font-size: .78rem; line-height: 1.5; margin: 0 0 1rem; overflow-wrap: anywhere; }
+.result-rule {
+  align-items: center;
+  border-bottom: 1px solid var(--day-line);
+  border-top: 1px solid var(--day-line);
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: .71rem;
+  gap: .45rem .75rem;
+  line-height: 1.45;
+  margin: 0 0 1rem;
+  padding: .6rem 0;
+}
+.rule-chip { border: 1px solid rgba(121, 224, 211, .5); color: var(--cyan); font-family: var(--mono); font-size: .64rem; padding: .22rem .42rem; white-space: nowrap; }
+.result-grid { background: var(--day-line); border: 1px solid var(--day-line); display: grid; gap: 1px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+.result-grid > div { background: var(--ink); min-width: 0; padding: .9rem .8rem .95rem; }
+.result-grid dt { color: var(--muted); font-size: .62rem; font-weight: 500; letter-spacing: .06em; line-height: 1.4; text-transform: uppercase; }
+.result-grid dd { display: flex; flex-direction: column; gap: .3rem; margin: .45rem 0 0; min-width: 0; }
+.stat-number { color: var(--paper); font-family: var(--display); font-size: clamp(2rem, 3vw, 2.8rem); font-variant-numeric: lining-nums tabular-nums; font-weight: 400; letter-spacing: -.03em; line-height: .95; }
+.stat-key { color: var(--cyan); }
+.stat-warm { color: var(--amber); }
+.tile-note { color: var(--muted); font-size: .68rem; line-height: 1.4; overflow-wrap: anywhere; }
+.result-formula {
+  border-left: 2px solid var(--cyan);
+  color: var(--paper-dim);
+  font-family: var(--mono);
+  font-size: .68rem;
+  line-height: 1.65;
+  margin: 1rem 0 0;
+  overflow-wrap: anywhere;
+  padding: .15rem 0 .15rem .72rem;
+}
+.result-actions { border-top: 1px solid var(--day-line); display: flex; flex-wrap: wrap; gap: .6rem; justify-content: flex-end; margin-top: 1.35rem; padding-top: 1.15rem; }
+.export-note { color: var(--muted); font-size: .67rem; line-height: 1.55; margin: .8rem 0 0; }
+
+/* Counting rules */
+.daymark-notes { border-top: 1px solid var(--line); padding: 2.1rem 0 4.2rem; }
+.notes-head { margin-bottom: 1.7rem; max-width: 780px; }
+.notes-head .kicker { margin-bottom: .65rem; }
+.notes-head h2 { font-size: clamp(2rem, 3.3vw, 3.3rem); letter-spacing: -.05em; line-height: 1.02; margin-bottom: 0; }
+.notes-grid { display: grid; gap: 1.5rem 2rem; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+.notes-grid li { border-top: 1px solid var(--day-line); min-width: 0; padding-top: .8rem; }
+.notes-grid li > span { color: var(--cyan); display: block; font-family: var(--mono); font-size: .64rem; letter-spacing: .08em; margin-bottom: .65rem; }
+.notes-grid h3 { color: var(--paper); font-family: var(--display); font-size: 1.38rem; font-weight: 400; letter-spacing: -.025em; line-height: 1.12; margin-bottom: .5rem; }
+.notes-grid p { color: var(--paper-dim); font-size: .78rem; line-height: 1.62; margin: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 960px) {
+  .daymark-hero { gap: 2.6rem; grid-template-columns: 1fr; padding: 4rem 0 3.4rem; }
+  .week-rule { justify-self: start; max-width: 560px; }
+  .daymark-workspace { gap: 2rem; grid-template-columns: 1fr; padding: 3rem 0 3.5rem; }
+  .daymark-form, .daymark-result { padding: 1.4rem; }
+  .empty-ledger { flex: none; min-height: 0; padding: 1.4rem; }
+  .notes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .daymark-site .topbar { flex-wrap: wrap; gap: .55rem 1rem; height: auto; min-height: 68px; padding: .75rem 0; }
+  .daymark-site .topbar nav { flex-wrap: wrap; gap: .4rem .9rem; justify-content: flex-end; margin-left: auto; margin-right: 0; }
+  .daymark-site .topbar nav a { font-size: .74rem; }
+}
+@media (max-width: 640px) {
+  .date-row { grid-template-columns: 1fr; }
+  .result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .notes-grid { grid-template-columns: 1fr; gap: 1.3rem; }
+}
+@media (max-width: 480px) {
+  .daymark-hero { gap: 2rem; padding: 3.1rem 0 2.7rem; }
+  .daymark-hero h1 { font-size: clamp(3.6rem, 19vw, 5.2rem); margin-bottom: 1.2rem; }
+  .week-rule { padding: .95rem .9rem 1rem; }
+  .week-rule li { font-size: 1.05rem; }
+  .daymark-workspace { padding: 2.5rem 0 3rem; }
+  .daymark-form, .daymark-result { padding: 1.05rem; }
+  .panel-heading h2 { font-size: 1.8rem; }
+  .panel-mark { display: none; }
+  .form-actions { align-items: stretch; flex-direction: column; }
+  .form-actions .button, .form-actions .quiet-button { width: 100%; }
+  .result-actions { justify-content: flex-start; }
+  .result-actions .quiet-button { flex: 1 1 auto; }
+  .result-title { font-size: clamp(2rem, 11vw, 2.7rem); }
+  .result-big-date { font-size: clamp(2.6rem, 14vw, 3.5rem); }
+  .empty-ledger { padding: 1.1rem; }
+  .notes-head { margin-bottom: 1.4rem; }
+  .daymark-notes { padding-bottom: 3.2rem; }
+  .daymark-site .topbar nav { gap: .35rem .7rem; }
+  .daymark-site .topbar nav a { font-size: .7rem; }
+}

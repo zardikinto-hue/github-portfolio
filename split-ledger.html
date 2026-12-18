@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Split a bill to the exact cent among 2 to 12 people with equal or custom weights. Tax and tip are both calculated on the pre-tax bill, and every cent is accounted for in this browser.">
+  <meta name="theme-color" content="#111416">
+  <title>Split Ledger — exact bill split by weight</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="split-ledger.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the bill splitter</a>
+  <div class="site-shell sl-shell">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+        <a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a>
+      </nav>
+      <span class="availability">local ledger</span>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="sl-intro" aria-labelledby="page-title">
+        <div>
+          <p class="kicker">Bill / tax / tip / weights</p>
+          <h1 id="page-title">Split Ledger</h1>
+        </div>
+        <p class="sl-lede">Split a bill to the exact cent among 2 to 12 people with equal or custom weights. Tax and tip are both calculated on the pre-tax bill, then the total is allocated by weight using largest remainders so every cent lands somewhere. The example is fictional, amounts are currency-agnostic, and everything runs in this browser.</p>
+      </section>
+
+      <div class="sl-workspace">
+        <form class="sl-controls" id="split-form" novalidate>
+          <div class="panel-head">
+            <h2>Bill and participants</h2>
+            <div class="panel-actions">
+              <button class="quiet-button" id="load-example" type="button">Load example</button>
+              <button class="quiet-button" id="clear-form" type="button">Clear</button>
+            </div>
+          </div>
+
+          <div class="amount-grid">
+            <div class="field field-bill">
+              <label for="bill">Bill amount</label>
+              <input id="bill" name="bill" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="240.00" aria-describedby="bill-help">
+              <span class="field-help" id="bill-help">Pre-tax, greater than 0, up to 1,000,000,000. At most two decimals.</span>
+            </div>
+            <div class="field">
+              <label for="tax-rate">Tax</label>
+              <div class="input-suffix">
+                <input id="tax-rate" name="taxRate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="8.25" aria-describedby="tax-help rate-note">
+                <span aria-hidden="true">%</span>
+              </div>
+              <span class="field-help" id="tax-help">0 to 100, up to four decimals.</span>
+            </div>
+            <div class="field">
+              <label for="tip-rate">Tip</label>
+              <div class="input-suffix">
+                <input id="tip-rate" name="tipRate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="15" aria-describedby="tip-help rate-note">
+                <span aria-hidden="true">%</span>
+              </div>
+              <span class="field-help" id="tip-help">0 to 100, up to four decimals.</span>
+            </div>
+          </div>
+          <p class="rate-note" id="rate-note">Tax and tip are both percentages of the pre-tax bill, each rounded half-up to the cent before the total is split.</p>
+
+          <fieldset class="participants" aria-describedby="participants-help">
+            <legend>Participants <span class="legend-meta" id="participants-count">4 of 12</span></legend>
+            <div class="participant-head" aria-hidden="true"><span>Name</span><span>Weight</span><span></span></div>
+            <div class="participant-list" id="participants"></div>
+            <div class="participant-actions">
+              <button class="quiet-button" id="add-participant" type="button">Add participant</button>
+              <span class="field-help" id="participants-help">2 to 12 people. Weight is a positive whole number from 1 to 100000, and shares follow weight. Blank names become Person 1, Person 2, and so on; duplicate names are allowed.</span>
+            </div>
+          </fieldset>
+
+          <div class="sl-warnings" id="split-warnings" role="status" hidden>
+            <p class="warnings-title">Name check</p>
+            <ul id="warnings-list"></ul>
+          </div>
+
+          <p class="sl-status" id="form-status" role="status" aria-live="polite" data-state="valid"></p>
+        </form>
+
+        <section class="sl-results" id="results" aria-labelledby="results-title" data-state="valid">
+          <div class="panel-head">
+            <h2 id="results-title">Split ledger</h2>
+            <p class="panel-meta" id="split-count">No valid split to show.</p>
+          </div>
+
+          <dl class="summary-grid">
+            <div class="summary-card summary-card-lead">
+              <dt>Total to pay</dt>
+              <dd><span id="out-total">—</span><span class="summary-note" id="out-total-note">Bill plus tax and tip</span></dd>
+            </div>
+            <div class="summary-card summary-card-bill">
+              <dt>Bill</dt>
+              <dd><span id="out-bill">—</span><span class="summary-note">Pre-tax amount</span></dd>
+            </div>
+            <div class="summary-card">
+              <dt>Tax</dt>
+              <dd><span id="out-tax">—</span><span class="summary-note" id="out-tax-note">Computed on the pre-tax bill</span></dd>
+            </div>
+            <div class="summary-card">
+              <dt>Tip</dt>
+              <dd><span id="out-tip">—</span><span class="summary-note" id="out-tip-note">Computed on the pre-tax bill</span></dd>
+            </div>
+          </dl>
+
+          <section class="shares-panel" aria-labelledby="shares-title">
+            <div class="shares-heading">
+              <h3 id="shares-title">Per-person shares</h3>
+              <p>Allocated by weight, rounded to the cent</p>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Per-person shares table; scroll horizontally to see every column">
+              <table class="ledger" id="shares-table">
+                <caption>Tax and tip are calculated on the pre-tax bill, then the total is split by weight. Share % is each amount as a share of the total, rounded to two decimals, so the displayed percentages may not add up to exactly 100.00%.</caption>
+                <thead>
+                  <tr><th scope="col">Person</th><th scope="col">Weight</th><th scope="col">Share %</th><th scope="col">Amount</th></tr>
+                </thead>
+                <tbody id="shares-body"></tbody>
+                <tfoot id="shares-totals"></tfoot>
+              </table>
+            </div>
+            <p class="reconcile-note" id="reconcile-note">Fix the highlighted fields to split the bill.</p>
+          </section>
+
+          <section class="export-panel" aria-labelledby="export-title">
+            <div class="export-heading">
+              <div>
+                <h3 id="export-title">Export the ledger</h3>
+                <p>Plain text or CSV, built in this browser from the current valid split. CSV prefixes formula-like names with an apostrophe to reduce spreadsheet formula execution risk.</p>
+              </div>
+              <div class="export-actions">
+                <button class="quiet-button" id="download-txt" type="button" disabled>Download text</button>
+                <button class="quiet-button export-primary" id="download-csv" type="button" disabled>Download CSV</button>
+              </div>
+            </div>
+            <p class="export-note" id="export-note" role="status" aria-live="polite">Exports unlock when the inputs are valid.</p>
+          </section>
+        </section>
+      </div>
+
+      <section class="sl-method" aria-labelledby="method-title">
+        <h2 id="method-title">How the split stays exact</h2>
+        <div class="method-copy">
+          <p><strong>Amounts.</strong> The bill is parsed as integer cents and each percentage as integer units of 0.0001%. Tax and tip are both percentages of the pre-tax bill, each rounded half-up to the cent from an exact BigInt fraction, never from binary floating point. The total is the bill plus the rounded tax plus the rounded tip.</p>
+          <p><strong>Shares.</strong> With total <span class="formula">T</span> cents and weights <span class="formula">w₁ … wₙ</span>, each person first gets <span class="formula">⌊T × wᵢ ÷ Σw⌋</span> whole cents. The few cents left over (always fewer than the number of people) go one each to the largest remainders; ties go to the earlier row, so the same input always produces the same split and equal weights give equal shares up to one cent.</p>
+          <p><strong>Check.</strong> Every amount is whole cents and the shares always add up to the total: nothing is lost or invented by rounding. Share percentages are rounded for display only, so they may not add up to exactly 100.00%.</p>
+        </div>
+        <p class="boundary">Runs entirely in this browser: no network requests, no storage, no dependencies. Reloading resets the form. Amounts are currency-agnostic, and names are only ever inserted as plain text.</p>
+      </section>
+    </main>
+    <footer><span>Split Ledger / exact bill split</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="split-ledger.js"></script>
+</body>
+</html>

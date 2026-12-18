@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inspect text encodings locally: Unicode code points, UTF-16 units, unpaired surrogates, UTF-8 bytes, Base64, percent-encoding and JSON escapes."><meta name="theme-color" content="#111416">
+  <title>Codepoint — inspect text encodings locally</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="codepoint.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to Codepoint inspector</a><div class="site-shell cp-site">
+    <header class="topbar"><a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a><nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a><a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a></nav><span class="availability">local inspector</span></header>
+    <main id="main" tabindex="-1">
+      <section class="cp-intro" aria-labelledby="page-title">
+        <div><p class="kicker">UTF-8 / UTF-16 / Base64 / percent / JSON</p><h1 id="page-title">Code<em>point</em></h1></div>
+        <div class="cp-intro-side">
+          <p class="cp-lede">Inspect text encoding without sending it anywhere. Codepoint counts Unicode code points and UTF-16 code units, exposes unpaired surrogates before they can turn into U+FFFD, and prepares exact UTF-8 bytes, Base64, percent-encoding and JSON-escaped text.</p>
+          <div class="cp-specimen" aria-hidden="true">
+            <div class="cp-specimen-cell"><span class="cp-specimen-glyph">A</span><span class="cp-specimen-code">U+0041</span><span class="cp-specimen-bytes">41</span></div>
+            <div class="cp-specimen-cell"><span class="cp-specimen-glyph cp-specimen-accent">Ж</span><span class="cp-specimen-code">U+0416</span><span class="cp-specimen-bytes">D0 96</span></div>
+            <div class="cp-specimen-cell"><span class="cp-specimen-glyph cp-specimen-emoji">🌍</span><span class="cp-specimen-code">U+1F30D</span><span class="cp-specimen-bytes">F0 9F 8C 8D</span></div>
+          </div>
+        </div>
+      </section>
+      <section class="cp-workspace" aria-label="Codepoint workbench">
+        <form class="cp-controls" id="text-form" novalidate>
+          <div class="cp-panel-heading"><h2>Source text</h2><button class="cp-example" id="load-example" type="button">Load example</button></div>
+          <div class="cp-label-row"><label for="text-input">Text to inspect</label><span class="cp-counter" id="input-counter">0 / 5,000 code units</span></div>
+          <textarea id="text-input" name="text" rows="7" maxlength="5000" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="input-help">Hello, мир! 🌍
+Café — 42 €</textarea>
+          <p class="cp-help" id="input-help">Up to 5,000 UTF-16 code units. Text is scanned live as code points, not grapheme clusters; combining marks stay separate.</p>
+          <div class="cp-button-row"><button class="cp-button" id="inspect-text" type="submit">Inspect text</button><button class="cp-quiet" id="clear-text" type="button">Clear</button></div>
+          <p class="cp-status" id="codepoint-status" role="status" aria-live="polite"></p>
+        </form>
+        <section class="cp-results" aria-label="Inspection results">
+          <div class="cp-alert" id="unicode-alert" role="alert" aria-atomic="true" hidden></div>
+          <dl class="cp-metrics" id="metrics" data-state="empty" aria-label="Input summary">
+            <div class="cp-metric"><dt>Code points</dt><dd id="metric-codepoints">—</dd></div>
+            <div class="cp-metric"><dt>UTF-16 units</dt><dd id="metric-utf16">—</dd></div>
+            <div class="cp-metric"><dt>UTF-8 bytes</dt><dd id="metric-utf8">—</dd></div>
+            <div class="cp-metric"><dt>Unicode</dt><dd class="cp-metric-text" id="metric-status">—</dd></div>
+          </dl>
+          <section class="cp-output-section" aria-labelledby="output-title">
+            <div class="cp-panel-heading"><h2 id="output-title">Encoded output</h2><p class="cp-output-size" id="output-size">No output</p></div>
+            <div class="cp-field">
+              <label for="format-select">Output format</label>
+              <div class="cp-select-wrap"><select id="format-select" aria-describedby="format-hint"><option value="utf8" selected>UTF-8 hex bytes</option><option value="base64">Base64</option><option value="url">URL percent-encoding</option><option value="json">JSON escaped string</option><option value="points">Code point list (TSV)</option></select></div>
+              <p class="cp-help" id="format-hint">Lowercase hex byte pairs separated by single spaces. No byte-order mark is added.</p>
+            </div>
+            <p class="cp-output-label" id="output-format-label">UTF-8 hex bytes</p>
+            <textarea id="output-text" rows="10" readonly wrap="off" spellcheck="false" aria-label="UTF-8 hex bytes output" disabled></textarea>
+            <div class="cp-actions"><button class="cp-quiet" id="copy-output" type="button" disabled>Copy output</button><button class="cp-quiet" id="download-output" type="button" disabled>Download</button></div>
+          </section>
+          <section class="cp-table-section" aria-labelledby="table-title">
+            <div class="cp-panel-heading"><h2 id="table-title">Code points</h2><p class="cp-table-note" id="table-note"></p></div>
+            <p class="cp-table-empty" id="table-empty" hidden>No code points yet. Enter or load text to inspect.</p>
+            <div class="cp-table-wrap" id="table-wrap" role="region" aria-label="Code point table, scrollable" tabindex="0">
+              <table class="cp-table">
+                <caption class="sr-only">Code points, UTF-8 bytes and UTF-16 code units for the inspected text</caption>
+                <thead><tr><th scope="col">#</th><th scope="col">Glyph</th><th scope="col">Code point</th><th scope="col">UTF-8 hex</th><th scope="col">UTF-16 units</th></tr></thead>
+                <tbody id="codepoint-rows"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </section>
+      <p class="boundary">Codepoint works entirely in this tab. It does not normalize text, split grapheme clusters, fetch fonts, use the network or save what you type. Unpaired surrogates are reported as U+D800–U+DFFF code units and never passed through an encoder that would replace them with U+FFFD. Reloading clears the work.</p>
+    </main>
+    <footer><span>Codepoint / local text encoding inspector</span><span>No network, no storage</span></footer>
+  </div><script src="codepoint.js"></script>
+</body>
+</html>

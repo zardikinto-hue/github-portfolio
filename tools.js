@@ -26,6 +26,9 @@
     'line-patch.html': 'текст строки сравнение различия unified diff',
     'outline.html': 'оглавление содержание заголовки markdown ссылки якоря',
     'amortize.html': 'кредит ипотека платёж проценты график досрочное погашение',
+    'split-ledger.html': 'счёт счет разделить разделение чаевые налог веса доля оплата',
+    'daymark.html': 'рабочие дни календарь праздники даты срок выходные',
+    'codepoint.html': 'кодировка юникод байты base64 hex текст utf-8 utf8',
   };
   if (russian) for (const entry of entries) {
     const link = entry.querySelector('h2 a');

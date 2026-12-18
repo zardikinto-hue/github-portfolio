@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Daymark counts calendar days, business days and weekend days between two dates, or adds and subtracts business days, using date-only UTC calendar arithmetic in YYYY-MM-DD with no time zone ambiguity.">
+  <meta name="theme-color" content="#111416">
+  <title>Daymark — business-day &amp; date difference calculator</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="daymark.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to Daymark</a>
+  <div class="site-shell daymark-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Local pages">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+        <a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a>
+        <a href="daymark.html" aria-current="page">Daymark</a>
+      </nav>
+      <span class="availability">local utility</span>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="daymark-hero" aria-labelledby="daymark-title">
+        <div class="hero-copy">
+          <p class="kicker">Local utility / calendar arithmetic</p>
+          <h1 id="daymark-title">Day<em>mark</em></h1>
+          <p class="daymark-lede">Count the days between two dates, or step forward and back by business days — without a clock, a time zone or daylight saving getting in the way.</p>
+          <p class="privacy-note"><span aria-hidden="true">◌</span> Date-only arithmetic in this tab. No network requests, no accounts, nothing saved.</p>
+        </div>
+        <div class="week-rule" role="group" aria-label="Daymark counting rule">
+          <div class="week-rule-head"><span>The week rule</span><span aria-hidden="true">Mon–Fri / Sat–Sun</span></div>
+          <ol aria-hidden="true">
+            <li><span>M</span></li>
+            <li><span>T</span></li>
+            <li><span>W</span></li>
+            <li><span>T</span></li>
+            <li><span>F</span></li>
+            <li class="is-weekend"><span>S</span></li>
+            <li class="is-weekend"><span>S</span></li>
+          </ol>
+          <p><strong>Mon–Fri count.</strong> <span>Sat–Sun rest. A holiday removes a weekday only.</span></p>
+          <p class="week-rule-tags"><code>YYYY-MM-DD</code><code>[start, end)</code><code>N = 0 stays put</code></p>
+        </div>
+      </section>
+
+      <section class="daymark-workspace" aria-label="Daymark calculator">
+        <form class="daymark-form" id="daymark-form" novalidate>
+          <div class="panel-heading">
+            <div>
+              <p class="kicker">01 / set the dates</p>
+              <h2>What are we counting?</h2>
+            </div>
+            <span class="panel-mark" aria-hidden="true">INPUT</span>
+          </div>
+
+          <fieldset class="mode-picker" aria-describedby="mode-help">
+            <legend>Calculation mode</legend>
+            <div class="mode-options">
+              <label class="choice-card mode-option">
+                <input id="mode-difference" type="radio" name="mode" value="difference" checked>
+                <span><strong>Difference</strong><small>Count calendar, business and weekend days between two dates</small></span>
+              </label>
+              <label class="choice-card mode-option">
+                <input id="mode-shift" type="radio" name="mode" value="shift">
+                <span><strong>Add or subtract business days</strong><small>Move a start date by N working days</small></span>
+              </label>
+            </div>
+            <p class="sr-only" id="mode-help">Choose one calculation. Switching mode clears the current result.</p>
+          </fieldset>
+
+          <fieldset class="date-group" id="difference-fields">
+            <legend>Date range <span>half-open [start, end)</span></legend>
+            <div class="date-row">
+              <div class="field">
+                <label for="start-date">Start date <span class="field-tag">included</span></label>
+                <input id="start-date" name="start" type="text" autocomplete="off" spellcheck="false" placeholder="YYYY-MM-DD" aria-describedby="difference-help">
+              </div>
+              <div class="field">
+                <label for="end-date">End date <span class="field-tag">excluded</span></label>
+                <input id="end-date" name="end" type="text" autocomplete="off" spellcheck="false" placeholder="YYYY-MM-DD" aria-describedby="difference-help">
+              </div>
+            </div>
+            <p class="field-help" id="difference-help">Real Gregorian dates in YYYY-MM-DD. Start counts; end is the stopping line. An earlier end is rejected — swap the dates instead.</p>
+            <button class="quiet-button swap-button" id="swap-dates" type="button">Swap dates</button>
+          </fieldset>
+
+          <fieldset class="date-group" id="shift-fields" hidden disabled>
+            <legend>Business-day move <span>one date, N working days</span></legend>
+            <fieldset class="operation-picker">
+              <legend>Direction</legend>
+              <div class="operation-options">
+                <label class="choice-card op-option"><input id="op-add" type="radio" name="operation" value="add" checked disabled><span>Add business days</span></label>
+                <label class="choice-card op-option"><input id="op-subtract" type="radio" name="operation" value="subtract" disabled><span>Subtract business days</span></label>
+              </div>
+            </fieldset>
+            <div class="date-row">
+              <div class="field">
+                <label for="shift-start">Start date</label>
+                <input id="shift-start" name="shift-start" type="text" autocomplete="off" spellcheck="false" placeholder="YYYY-MM-DD" aria-describedby="shift-help" disabled>
+              </div>
+              <div class="field">
+                <label for="business-days">Business days <span class="field-tag">0–100000</span></label>
+                <input id="business-days" name="business-days" type="text" inputmode="numeric" autocomplete="off" placeholder="5" aria-describedby="shift-help" disabled>
+              </div>
+            </div>
+            <p class="field-help" id="shift-help">Counts whole business days away from the start date; the start date itself is not counted. N = 0 returns it unchanged, even on a weekend or holiday. Saturdays, Sundays and listed weekday holidays are skipped.</p>
+          </fieldset>
+
+          <div class="field holidays-field">
+            <label for="holidays">Excluded holidays <span class="field-tag optional">optional</span></label>
+            <textarea id="holidays" name="holidays" rows="2" spellcheck="false" placeholder="2025-01-06, 2025-01-11" aria-describedby="holidays-help"></textarea>
+            <p class="field-help" id="holidays-help">Comma- or newline-separated YYYY-MM-DD dates, up to 500 entries. Duplicates are merged and sorted. A weekend holiday counts in the holiday total but is never skipped twice.</p>
+          </div>
+
+          <div class="form-actions">
+            <button class="button button-primary" id="calculate" type="submit">Calculate</button>
+            <button class="quiet-button" id="load-example" type="button">Load fictional example</button>
+            <button class="quiet-button" id="clear" type="button">Clear</button>
+          </div>
+          <p class="form-status" id="form-status" role="status" aria-live="polite" aria-atomic="true" data-state="idle">Enter a start and end date in YYYY-MM-DD, then press Calculate. The end date is excluded.</p>
+        </form>
+
+        <div class="daymark-output">
+          <div class="empty-ledger" id="result-empty">
+            <p class="kicker">02 / result</p>
+            <div class="empty-sheet" aria-hidden="true"><span>DAYMARK / LEDGER</span><strong>—</strong></div>
+            <h2>The ledger is empty.</h2>
+            <p>Choose a mode, enter dates in YYYY-MM-DD, then press Calculate. Editing any input clears the previous result and disables its exports.</p>
+          </div>
+
+          <section class="daymark-result" id="result-panel" aria-labelledby="difference-title" hidden>
+            <div id="difference-result">
+              <p class="kicker">02 / result · difference</p>
+              <h2 class="result-title" id="difference-title">0 business days.</h2>
+              <p class="result-range" id="difference-range"></p>
+              <p class="result-rule"><span class="rule-chip">[start, end)</span><span>Start included · end excluded · end − start</span></p>
+              <dl class="result-grid">
+                <div><dt>Calendar days</dt><dd><span class="stat-number" id="diff-calendar">0</span><span class="tile-note">end − start</span></dd></div>
+                <div><dt>Business days</dt><dd><span class="stat-number stat-key" id="diff-business">0</span><span class="tile-note">Mon–Fri, less weekday holidays</span></dd></div>
+                <div><dt>Weekend days</dt><dd><span class="stat-number" id="diff-weekend">0</span><span class="tile-note">Saturday + Sunday</span></dd></div>
+                <div><dt>Holidays in range</dt><dd><span class="stat-number stat-warm" id="diff-holidays">0</span><span class="tile-note" id="diff-holidays-note">0 weekday · 0 weekend</span></dd></div>
+              </dl>
+              <p class="result-formula" id="difference-formula"></p>
+            </div>
+            <div id="shift-result-panel" hidden>
+              <p class="kicker">02 / result · business-day move</p>
+              <h2 class="result-title result-title-date" id="shift-title"><span class="result-big-date" id="shift-result-date"></span><span class="title-weekday" id="shift-result-weekday"></span></h2>
+              <p class="result-range" id="shift-range"></p>
+              <p class="result-rule"><span class="rule-chip">N counts away</span><span>Start date is not counted · N = 0 returns it unchanged</span></p>
+              <dl class="result-grid">
+                <div><dt>Calendar days moved</dt><dd><span class="stat-number" id="shift-calendar">0</span><span class="tile-note" id="shift-direction-note">forward</span></dd></div>
+                <div><dt>Business days moved</dt><dd><span class="stat-number stat-key" id="shift-business">0</span><span class="tile-note">as requested</span></dd></div>
+                <div><dt>Weekend days skipped</dt><dd><span class="stat-number" id="shift-weekend">0</span><span class="tile-note">Sat + Sun</span></dd></div>
+                <div><dt>Holidays skipped</dt><dd><span class="stat-number stat-warm" id="shift-holidays">0</span><span class="tile-note">weekday holidays only</span></dd></div>
+              </dl>
+              <p class="result-formula" id="shift-formula"></p>
+            </div>
+            <div class="result-actions" role="group" aria-label="Export this result">
+              <button class="quiet-button" id="copy-text" type="button" disabled>Copy text</button>
+              <button class="quiet-button" id="download-text" type="button" disabled>Download text</button>
+              <button class="quiet-button" id="download-json" type="button" disabled>Download JSON</button>
+            </div>
+            <p class="export-note">Exports work only while this result is current. Editing any input clears the result and disables them.</p>
+          </section>
+        </div>
+      </section>
+
+      <aside class="daymark-notes" aria-labelledby="notes-heading">
+        <div class="notes-head">
+          <p class="kicker">Counting rules</p>
+          <h2 id="notes-heading">What counts, and what does not.</h2>
+        </div>
+        <ol class="notes-grid">
+          <li>
+            <span aria-hidden="true">01</span>
+            <h3>Dates, not instants</h3>
+            <p>Every value is a date-only UTC calendar label in YYYY-MM-DD: there is no time of day to shift. Daymark validates the Gregorian calendar directly — leap years included, so 2024-02-29 is valid and 2023-02-29 is not — and never consults your local clock, time zone or daylight saving rules. Years run from 0000 to 9999.</p>
+          </li>
+          <li>
+            <span aria-hidden="true">02</span>
+            <h3>Difference is half-open</h3>
+            <p>The range is <code>[start, end)</code>: the start date is included and the end date is excluded, so 2025-01-02 to 2025-01-03 is one calendar day. Calendar days equal end minus start. An end date before the start is rejected; use Swap dates to reverse the range.</p>
+          </li>
+          <li>
+            <span aria-hidden="true">03</span>
+            <h3>Holidays remove weekdays only</h3>
+            <p>Business days are Monday to Friday; weekend days are Saturday and Sunday. A listed holiday removes a business day only when it falls on a weekday inside the counted range. A holiday on a weekend still appears in the holiday total, but it never reduces business days a second time. In a move, weekends are skipped first, so a weekend holiday is not counted twice.</p>
+          </li>
+          <li>
+            <span aria-hidden="true">04</span>
+            <h3>Moving by N business days</h3>
+            <p>N is the number of business days to move away from the start date; the start date itself is never counted. N = 0 returns the start date unchanged, even if it is a weekend or a holiday. N must be a whole number from 0 to 100,000, and the result must stay within years 0000 to 9999.</p>
+          </li>
+        </ol>
+      </aside>
+    </main>
+
+    <footer><span>Daymark / local calendar utility</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="daymark.js"></script>
+</body>
+</html>
