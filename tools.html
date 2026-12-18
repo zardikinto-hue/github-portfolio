@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Useful local browser tools for data, decisions, time and design. No accounts, uploads or automatic storage.">
+  <meta name="theme-color" content="#111416">
+  <title>Small tools — Signal / craft</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="print.css" media="print">
+  <link rel="stylesheet" href="tools.css">
+  <link rel="alternate" hreflang="ru" href="tools-ru.html">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to tools</a>
+  <div class="site-shell tools-shell">
+    <header class="topbar"><a class="mark" href="index.html" aria-label="Portfolio">S<span>/</span>C</a><nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html" aria-current="page">Tools</a><a href="rust-demos.html">Rust</a><a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a></nav></header>
+    <main id="main" tabindex="-1">
+      <section class="tools-intro" aria-labelledby="tools-title"><h1 id="tools-title">A small job, done here.</h1><p>Clean a table, compare snapshots, check a color pair or make a decision. These tools run in your browser. Work stays in memory until you choose to copy or download it.</p></section>
+      <div class="tool-search"><label for="tool-query">Find a tool<input id="tool-query" type="search" placeholder="Try CSV, contrast or planning" maxlength="100" autocomplete="off"></label><label for="tool-category">Category<select id="tool-category"><option value="all">All tools</option><option value="data">Data</option><option value="planning">Planning</option><option value="time">Time</option><option value="design">Design</option><option value="state">State simulators</option><option value="experiment">Experiments</option></select></label></div>
+      <p class="tool-count" id="tool-count" role="status">13 tools.</p>
+      <ul class="tool-list" aria-label="Available tools">
+        <li class="tool-entry" data-kind="data" data-search="text lines clean sort deduplicate lowercase uppercase markdown"><h2><a href="text-loom.html">Text Loom</a></h2><p>Trim a list, remove blanks and duplicates, change case and export text or Markdown.</p><small>Data · local line cleanup</small></li>
+        <li class="tool-entry" data-kind="data" data-search="csv tsv json table clean deduplicate"><h2><a href="tablecraft.html">Tablecraft</a></h2><p>Clean CSV or TSV, remove duplicate rows and export a table as CSV or JSON.</p><small>Data · local import and export</small></li>
+        <li class="tool-entry" data-kind="data" data-search="json diff snapshot comparison changes"><h2><a href="diffdesk.html">Diffdesk</a></h2><p>Compare JSON snapshots by a stable key. See additions, removals and changed records.</p><small>Data · JavaScript companion to snapshot-diff</small></li>
+        <li class="tool-entry" data-kind="time" data-search="unix timestamp epoch utc iso timezone date"><h2><a href="epoch-desk.html">Epoch Desk</a></h2><p>Convert Unix timestamps and zoned ISO dates. Read the same instant across time zones.</p><small>Time · explicit units and zones</small></li>
+        <li class="tool-entry" data-kind="design" data-search="color colour hex accessibility wcag ratio"><h2><a href="contrast-bench.html">Contrast Bench</a></h2><p>Check foreground and background colors against WCAG contrast thresholds.</p><small>Design · live specimen and CSS export</small></li>
+        <li class="tool-entry" data-kind="planning" data-search="decision matrix weights ranking criteria"><h2><a href="scopepad.html">Scopepad</a></h2><p>Compare options against weighted criteria. Keep scores, assumptions and ties visible.</p><small>Planning · weighted decision matrix</small></li>
+        <li class="tool-entry" data-kind="planning" data-search="brief project markdown idea"><h2><a href="brief-builder.html">Briefline</a></h2><p>Turn a project idea into a compact brief with a problem, outcome and constraints.</p><small>Planning · Markdown export</small></li>
+        <li class="tool-entry" data-kind="planning" data-search="interaction flow states contract markdown"><h2><a href="statefold.html">Statefold</a></h2><p>Map before, working, blocked and done states. Bring a Briefline draft into the next step.</p><small>Planning · Markdown import and export</small></li>
+        <li class="tool-entry" data-kind="state" data-search="queue repeat shuffle favorites rust"><h2><a href="pulse-queue-lab.html">Pulse Queue Lab</a></h2><p>Explore repeat modes, seeded shuffle and favorites with local overrides.</p><small>Simulator · JavaScript companion to pulse-core</small></li>
+        <li class="tool-entry" data-kind="state" data-search="backoff schedule health time rust policy"><h2><a href="watch-policy-lab.html">Watch Policy Lab</a></h2><p>Advance logical time and inspect bounded backoff, health and observation changes.</p><small>Simulator · JavaScript companion to watch-policy</small></li>
+        <li class="tool-entry" data-kind="experiment" data-search="svg signal waveform animation"><h2><a href="lab.html">Signal Lab</a></h2><p>Shape an SVG waveform with adjustable intensity, modes and pause controls.</p><small>Experiment · generated graphics</small></li>
+        <li class="tool-entry" data-kind="experiment" data-search="canvas fish aquarium particles"><h2><a href="tidepool.html">Tidepool</a></h2><p>Feed a procedural aquarium with bounded particles and keyboard controls.</p><small>Experiment · Canvas 2D</small></li>
+        <li class="tool-entry" data-kind="experiment" data-search="audio sound synth frequency timbre"><h2><a href="tone-lab.html">Tone Lab</a></h2><p>Hold to hear three synthesized timbres. Adjust frequency and volume.</p><small>Experiment · short generated audio</small></li>
+      </ul>
+      <p class="tool-empty" id="tool-empty" hidden>No tools match. Try another word or category.</p>
+      <button class="filter" id="tool-clear" type="button">Clear search and category</button>
+      <p class="tools-boundary">No accounts, analytics or automatic saving. Reloading clears your work. Export anything you want to keep. All processing happens in the page; the website host serves the page files.</p>
+    </main>
+    <footer><span>Signal / craft</span><span>Small tools for everyday work</span></footer>
+  </div>
+  <script src="tools.js"></script>
+</body>
+</html>

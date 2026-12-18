@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const { transform, LIMIT } = createRequire(import.meta.url)('../text-loom.js');
+test('line endings normalize without merging lines', () => assert.equal(transform('a\r\nb\rc\n').text, 'a\nb\nc\n'));
+test('case and trim run before duplicate matching', () => assert.deepEqual(transform(' A \na\nB\n \n', {trim:true, case:'lower', blank:true, unique:true}), {text:'a\nb',lines:2,removed:1}));
+test('duplicates preserve first-seen order without sorting', () => assert.equal(transform('z\na\nz\nB', {unique:true}).text, 'z\na\nB'));
+test('sort is deterministic and precedes Markdown numbering', () => assert.equal(transform('z\nb\na', {sort:true,format:'numbered'}).text, '1. a\n2. b\n3. z'));
+test('sort compares code points across supplementary Unicode planes', () => assert.equal(transform('\u{10000}\n\uE000\na\naa', {sort:true}).text, 'a\naa\n\uE000\n\u{10000}'));
+test('blank lines remain when requested', () => assert.equal(transform(' a \n\n b ', {trim:true}).text, 'a\n\nb'));
+test('Unicode and markup stay as plain data', () => assert.equal(transform('<img>\n\u{1F30A}\nпривет', {format:'bullet'}).text, '- <img>\n- \u{1F30A}\n- привет'));
+test('empty input produces no numbered placeholder', () => assert.deepEqual(transform('', {format:'numbered'}), {text:'',lines:0,removed:0}));
+test('bounds reject oversized text and excessive lines', () => { assert.throws(() => transform('a'.repeat(LIMIT + 1))); assert.throws(() => transform('\n'.repeat(20000))); });
+test('exactly the documented limits are accepted', () => { assert.equal(transform('a'.repeat(LIMIT)).text.length, LIMIT); assert.equal(transform(Array(20000).fill('a').join('\n')).lines, 20000); });

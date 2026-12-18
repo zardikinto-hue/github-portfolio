@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Clean a list locally: trim lines, remove blanks and duplicates, change case and export plain text or Markdown.">
+  <meta name="theme-color" content="#111416">
+  <title>Text Loom — clean a list locally</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="text-loom.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to line cleaner</a>
+  <div class="site-shell loom-shell">
+    <header class="topbar"><a class="mark" href="index.html" aria-label="Portfolio">S<span>/</span>C</a><nav aria-label="Main navigation"><a href="tools.html">Tools</a><a href="index.html">Portfolio</a><a href="tools-ru.html" lang="ru">Каталог</a></nav></header>
+    <main id="main" tabindex="-1">
+      <div class="loom-intro"><h1>Text Loom</h1><p>A messy list in. Clean lines out. Paste text, choose a few operations and keep the result.</p></div>
+      <div class="loom-toolbar"><button type="button" id="load-text-example">Load example</button><button type="button" id="clear-text">Clear input</button></div>
+      <fieldset id="text-controls"><legend>Apply in this order</legend><label><input type="checkbox" id="trim-lines" checked> Trim line edges</label><label for="letter-case">Letter case<select id="letter-case"><option value="keep">Keep original</option><option value="lower">Lowercase</option><option value="upper">Uppercase</option></select></label><label><input type="checkbox" id="drop-blank" checked> Remove blank lines</label><label><input type="checkbox" id="unique-lines" checked> Remove duplicates</label><label><input type="checkbox" id="sort-lines"> Sort by Unicode value</label><label for="output-format">Output format<select id="output-format"><option value="plain">Plain text</option><option value="bullet">Markdown bullets</option><option value="numbered">Markdown numbered list</option></select></label></fieldset>
+      <div class="loom-editors"><label for="text-source">Input<textarea id="text-source" spellcheck="false" placeholder="Paste a list here…" aria-describedby="text-limits"></textarea></label><label for="text-result">Output<textarea id="text-result" readonly spellcheck="false"></textarea></label></div>
+      <p id="text-status" role="status" aria-live="polite"></p>
+      <div class="loom-toolbar"><button id="copy-text" type="button" disabled>Copy output</button><button id="download-text" type="button" disabled>Download output</button></div>
+      <p class="loom-note" id="text-limits">Up to 200,000 UTF-16 code units and 20,000 lines. CRLF and CR become LF. Duplicate matching uses the text after trimming and case conversion. Sorting uses Unicode values, not language-specific ordering.</p>
+      <p class="loom-note">Everything stays in this page. No uploads or automatic saving. Reloading clears the text. Markdown list markers are added to each line; existing Markdown characters remain literal input in the export.</p>
+    </main>
+    <footer><span>Text Loom</span><span>Local text cleanup</span></footer>
+  </div>
+  <script src="text-loom.js"></script>
+</body>
+</html>

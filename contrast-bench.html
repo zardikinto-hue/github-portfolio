@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A local color contrast checker with live WCAG 2 results and exportable CSS.">
+  <meta name="theme-color" content="#111416">
+  <title>Contrast Bench — color contrast checker</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="contrast-bench.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to contrast checker</a>
+  <div class="site-shell contrast-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="ru.html" lang="ru">Русский</a>
+        <a href="tools.html">Tools</a>
+      </nav>
+      <span class="availability">local tool</span>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="contrast-intro" aria-labelledby="page-title">
+        <div>
+          <p class="kicker">Color pairing / WCAG 2</p>
+          <h1 id="page-title">Contrast Bench</h1>
+        </div>
+        <p class="contrast-lede">Check how two colors read together. The ratio updates as you edit, with AA and AAA results for normal and large text.</p>
+      </section>
+
+      <section class="bench-workspace" aria-label="Contrast checker">
+        <div class="bench-controls">
+          <div class="controls-heading">
+            <h2>Choose two colors</h2>
+            <p id="hex-help">Use #RGB or #RRGGBB. Alpha is not supported.</p>
+          </div>
+
+          <div class="color-fields">
+            <div class="color-field">
+              <label for="foreground-hex">Foreground</label>
+              <div class="color-input-row">
+                <input id="foreground-hex" class="hex-input" type="text" value="#000000" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="hex-help" inputmode="text">
+                <label class="color-picker-label" for="foreground-picker"><span class="sr-only">Choose foreground color</span><input id="foreground-picker" type="color" value="#000000" aria-label="Choose foreground color"></label>
+              </div>
+            </div>
+            <button class="swap-button" id="swap-colors" type="button" aria-label="Swap foreground and background colors"><span aria-hidden="true">↔</span><span>Swap</span></button>
+            <div class="color-field">
+              <label for="background-hex">Background</label>
+              <div class="color-input-row">
+                <input id="background-hex" class="hex-input" type="text" value="#FFFFFF" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="hex-help" inputmode="text">
+                <label class="color-picker-label" for="background-picker"><span class="sr-only">Choose background color</span><input id="background-picker" type="color" value="#FFFFFF" aria-label="Choose background color"></label>
+              </div>
+            </div>
+          </div>
+
+          <fieldset class="presets">
+            <legend>Try a pairing</legend>
+            <div class="preset-list">
+              <button type="button" class="preset-button" data-foreground="#000000" data-background="#FFFFFF">Black on white</button>
+              <button type="button" class="preset-button" data-foreground="#173B35" data-background="#E3F0E9">Pine on mist</button>
+              <button type="button" class="preset-button" data-foreground="#55320D" data-background="#F5D69B">Umber on straw</button>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="bench-results">
+          <section class="ratio-panel" aria-labelledby="ratio-heading">
+            <div class="ratio-readout">
+              <h2 id="ratio-heading">Contrast ratio</h2>
+              <p class="ratio-value"><strong id="contrast-ratio">21.00</strong><span>:1</span></p>
+            </div>
+            <p class="rounding-note">Pass and fail use the full ratio before display rounding. Large text means at least 24px, or 18.67px when bold.</p>
+
+            <div class="criteria-table-wrap">
+              <table class="criteria-table">
+                <caption class="sr-only">WCAG 2 contrast results for this color pairing</caption>
+                <thead><tr><th scope="col">Text size</th><th scope="col">AA</th><th scope="col">AAA</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Normal</th><td id="result-normal-aa" class="criterion-pass">Pass</td><td id="result-normal-aaa" class="criterion-pass">Pass</td></tr>
+                  <tr><th scope="row">Large</th><td id="result-large-aa" class="criterion-pass">Pass</td><td id="result-large-aaa" class="criterion-pass">Pass</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="specimen-section" aria-labelledby="specimen-heading">
+            <div class="specimen-heading-row">
+              <h2 id="specimen-heading">Live specimen</h2>
+              <span class="specimen-colors"><span id="foreground-swatch" aria-hidden="true"></span><span id="background-swatch" aria-hidden="true"></span></span>
+            </div>
+            <article class="specimen" id="specimen" aria-label="Illustrative text and button using the selected colors">
+              <p class="specimen-label">A note from the field</p>
+              <p class="specimen-copy">Useful details deserve to be easy to read.</p>
+              <button class="specimen-button" type="button" tabindex="-1">Read the note</button>
+            </article>
+            <p class="specimen-warning">This sample is illustrative. Real text, controls, focus states and surrounding content still need to be checked in context.</p>
+          </section>
+
+          <section class="css-export" aria-labelledby="export-heading">
+            <div class="export-heading-row">
+              <div><h2 id="export-heading">CSS for this pair</h2><p>Copy or download the current colors as CSS variables and a sample rule.</p></div>
+              <div class="export-actions">
+                <button class="quiet-button" id="copy-css" type="button">Copy CSS</button>
+                <button class="quiet-button" id="download-css" type="button">Download .css</button>
+              </div>
+            </div>
+            <pre class="css-output" id="css-output" aria-label="Generated CSS"></pre>
+          </section>
+        </div>
+      </section>
+      <p class="contrast-status" id="contrast-status" role="status" aria-live="polite">Black on white has a 21.00:1 contrast ratio. All four WCAG 2 text checks pass.</p>
+    </main>
+
+    <footer><span>Contrast Bench / local color check</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="contrast-bench.js"></script>
+</body>
+</html>

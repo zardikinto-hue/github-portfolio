@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Scopepad is a local weighted decision matrix for comparing software options with clear criteria, weights and scores.">
+  <meta name="theme-color" content="#111416">
+  <title>Scopepad — weighted decision matrix</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="scopepad.css">
+</head>
+<body class="scopepad-page">
+  <a class="skip-link" href="#main-content">Skip to Scopepad</a>
+  <div class="site-shell scopepad-site" data-scopepad>
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+        <a href="ru.html" lang="ru" hreflang="ru" aria-label="Open the portfolio in Russian">Русский</a>
+      </nav>
+      <span class="availability">local tool</span>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="scopepad-hero" aria-labelledby="scopepad-title">
+        <div class="scopepad-hero-copy">
+          <p class="kicker">Local tool / decision clarity</p>
+          <h1 id="scopepad-title">Make the tradeoff <em>legible.</em></h1>
+          <p class="scopepad-lede">Give each option the same questions, weight what matters and see where the evidence actually points.</p>
+          <p class="scopepad-boundary"><span aria-hidden="true">◌</span> Everything stays in this tab. No storage, network requests or automatic decisions.</p>
+        </div>
+        <div class="scopepad-readout" aria-label="Scopepad guide">
+          <div><span>01</span><strong>Weight</strong><small>what matters most</small></div>
+          <div><span>02</span><strong>Score</strong><small>each option from 0 to 5</small></div>
+          <div><span>03</span><strong>Read</strong><small>the ranked average</small></div>
+        </div>
+      </section>
+
+      <section class="scopepad-workspace" aria-label="Weighted decision matrix">
+        <div class="matrix-column">
+          <div class="matrix-toolbar">
+            <div>
+              <p class="kicker">The working page</p>
+              <h2 id="matrix-heading">Decision matrix</h2>
+              <p class="matrix-instruction">Higher scores mean a better fit. A blank score keeps an option incomplete instead of quietly counting as zero.</p>
+            </div>
+            <div class="scopepad-actions" aria-label="Matrix actions">
+              <button class="button button-primary" id="load-example" type="button">Load example</button>
+              <button class="quiet-button" id="clear-matrix" type="button">Clear matrix</button>
+            </div>
+          </div>
+
+          <div class="matrix-scroll" id="matrix-table-wrap" aria-labelledby="matrix-heading"></div>
+
+          <div class="matrix-add-actions" aria-label="Add matrix rows or columns">
+            <button class="quiet-button" id="add-criterion" type="button">Add criterion</button>
+            <button class="quiet-button" id="add-option" type="button">Add option</button>
+            <span class="capacity-note" id="capacity-note">Up to 8 criteria and 8 options.</span>
+          </div>
+          <p class="scopepad-status" id="scopepad-status" role="status" aria-live="polite">Example matrix loaded. Edit any field to make the comparison yours.</p>
+        </div>
+
+        <aside class="result-panel" aria-labelledby="ranking-heading">
+          <div class="result-heading">
+            <p class="kicker">The readout</p>
+            <h2 id="ranking-heading">Ranked fit</h2>
+            <p>Weighted averages stay on a 0–5 scale. Equal scores share a rank.</p>
+          </div>
+          <div class="decision-stats" aria-label="Matrix summary">
+            <div><span>Weight used</span><strong id="weight-total">—</strong></div>
+            <div><span>Complete</span><strong id="complete-count">—</strong></div>
+          </div>
+          <p class="matrix-status" id="matrix-status" role="status" aria-live="polite"></p>
+          <ol class="ranking-list" id="ranking-list" aria-label="Ranked options"></ol>
+        </aside>
+      </section>
+
+      <section class="scopepad-note" aria-labelledby="scopepad-note-title">
+        <div>
+          <p class="kicker">A useful boundary</p>
+          <h2 id="scopepad-note-title">Numbers can frame a conversation.</h2>
+        </div>
+        <div>
+          <p>Use the matrix to expose assumptions, then revisit the criteria when the context changes. Export a readable Markdown snapshot or the source JSON when you want to carry the decision elsewhere.</p>
+          <div class="export-actions" aria-label="Export matrix">
+            <button class="quiet-button" id="export-markdown" type="button">Export Markdown</button>
+            <button class="quiet-button" id="export-json" type="button">Export JSON</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>Scopepad / weighted decision matrix</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="scopepad.js"></script>
+</body>
+</html>

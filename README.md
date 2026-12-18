@@ -21,6 +21,17 @@ The page is intentionally self-contained:
 | Tidepool | Canvas 2D aquarium study |
 | Stagecraft | Procedural Web Audio study |
 | Briefline | Local project brief builder with Markdown export |
+| Statefold | Interaction states and Briefline import |
+| Tablecraft | CSV/TSV cleanup, deduplication and JSON export |
+| Diffdesk | Keyed JSON snapshot comparison |
+| Epoch Desk | Unix timestamps, ISO dates and time zones |
+| Contrast Bench | WCAG contrast checking and CSS export |
+| Scopepad | Weighted decision matrix and local export |
+| Text Loom | Line cleanup, deduplication, sorting and Markdown lists |
+
+Browse the searchable [tools collection](tools.html), also available
+[in Russian](tools-ru.html). Application interfaces are in English. Inputs stay
+in page memory; use the explicit copy or download actions to keep a result.
 
 The included browser demos are `lab.html`, `tidepool.html`, `tone-lab.html` and
 [`brief-builder.html`](brief-builder.html). Briefline builds a short project
@@ -91,7 +102,14 @@ install the pinned development dependency with `npm install`, build with
 `BROWSER_EXECUTABLE_PATH` can select another compatible Chromium browser.
 
 The browser suite serves only the generated allowlist on a temporary loopback
-port. It checks nine pages at 360, 768 and 1440 pixels, keyboard controls, filter
+port. It checks seventeen pages at 360, 768 and 1440 pixels, keyboard controls, filter
 counts, particle limits, and native audio start/stop behavior. It closes its own
 browser and server when finished. Captures are disabled unless an external
 temporary `PORTFOLIO_CAPTURE_DIR` is explicitly supplied.
+
+`npm test` runs the release tooling tests and the application edge-case tests.
+The browser checks cover both tool catalogues and all six data, time, design
+and decision utilities. The CI workflow runs the same dependency-free Node tests.
+
+After pushing an already checked build, `npm run verify:pages` checks the current
+commit's GitHub Actions result and compares every published file with `_site/`.

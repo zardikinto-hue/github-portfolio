@@ -14,3 +14,9 @@ Static review of the current portfolio pages, styles, scripts and release files.
 - **Resolved — Watch Policy Lab:** the browser companion covers logical time, due checks, backoff, pause/resume, reset and bounded event history at all three widths.
 - **Resolved — Pulse Queue Lab:** the browser companion covers queue navigation, repeat modes, seeded shuffle and local favorite refresh behavior at all three widths.
 - **Open — privacy scope:** the checker catches supported text patterns; it is not proof that every possible file format contains no personal information. Re-run it after edits and review the allowlist.
+
+## Utility checks
+
+Each utility has Node checks for parsing or calculations and an interaction module for the browser suite. The English and Russian catalogues share categories, search and an empty state. Russian search includes local aliases such as «сортировка» and «дубликаты».
+
+The six utility pages cover CSV quoting and formula-safe export, keyed JSON differences, timestamp precision and daylight saving offsets, unrounded WCAG thresholds, incomplete decision scores and Unicode text sorting. Pending file imports cannot replace input after a later edit or clear action. JSON comparisons reject excessive nesting and unsafe numeric IDs. Exports require a current valid result.

@@ -11,12 +11,25 @@ import { tmpdir } from "node:os";
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GENERATED_MARKER, PUBLIC_FILES } from "./build-public.mjs";
+import tools from "./tools.browser.mjs";
+import tablecraft from "./tablecraft.browser.mjs";
+import diffdesk from "./diffdesk.browser.mjs";
+import epochDesk from "./epoch-desk.browser.mjs";
+import contrastBench from "./contrast-bench.browser.mjs";
+import scopepad from "./scopepad.browser.mjs";
+import textLoom from "./text-loom.browser.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "_site");
 const markerText = "github-portfolio/scripts/build-public.mjs generated directory v1\n";
 const widths = [360, 768, 1440];
-const pages = ["index.html", "ru.html", "brief-builder.html", "pulse-queue-lab.html", "statefold.html", "watch-policy-lab.html", "lab.html", "tidepool.html", "tone-lab.html"];
+const applications = new Map([
+  ["tools.html", tools], ["tools-ru.html", tools], ["tablecraft.html", tablecraft],
+  ["diffdesk.html", diffdesk], ["epoch-desk.html", epochDesk],
+  ["contrast-bench.html", contrastBench], ["scopepad.html", scopepad],
+  ["text-loom.html", textLoom],
+]);
+const pages = ["index.html", "ru.html", "brief-builder.html", "pulse-queue-lab.html", "statefold.html", "watch-policy-lab.html", "lab.html", "tidepool.html", "tone-lab.html", ...applications.keys()];
 const mime = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml",
@@ -39,7 +52,8 @@ async function bounded(promise, ms, label = "operation-deadline") {
 }
 function safeReason(error) {
   if (error instanceof Failure) return error.message;
-  return error?.name === "TimeoutError" ? "browser-timeout" : "browser-operation-failed";
+  const method = /Protocol error \(([A-Za-z.]+)\)/.exec(error?.message || '')?.[1];
+  return error?.name === "TimeoutError" ? "browser-timeout" : `browser-operation-failed-${/^[A-Za-z]+Error$/.test(error?.name) ? error.name : 'unknown'}${method ? `-${method}` : ''}`;
 }
 
 async function snapshot(name) {
@@ -478,6 +492,7 @@ async function audio(page, context) {
 
 async function layout(page) {
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && document.body.scrollWidth <= innerWidth + 1), "horizontal-overflow");
+  check(await page.evaluate(() => [...document.querySelectorAll('[aria-labelledby], [aria-describedby]')].every((node) => ['aria-labelledby', 'aria-describedby'].every((attribute) => (node.getAttribute(attribute) || '').trim().split(/\s+/).filter(Boolean).every((id) => document.getElementById(id))))), 'aria-reference-missing');
 }
 
 async function main() {
@@ -490,6 +505,9 @@ async function main() {
   let browser;
   let server;
   let aborted = false;
+  let expectedClose = false;
+  let currentCase = 'startup';
+  const startedAt = Date.now();
   const failures = [];
   let completed = 0;
   try {
@@ -500,21 +518,46 @@ async function main() {
     }), 4000, "server-listen-timeout");
     const origin = `http://127.0.0.1:${server.address().port}`;
     await verifyServer(origin);
-    try {
-      browser = await puppeteer.launch({
+    async function startBrowser() {
+      try {
+        const instance = await puppeteer.launch({
         headless: true, timeout: 15000, protocolTimeout: 6000, dumpio: false,
         ...(process.env.BROWSER_EXECUTABLE_PATH ? { executablePath: process.env.BROWSER_EXECUTABLE_PATH } : { channel: "chrome" }),
         args: ["--disable-background-networking", "--disable-component-update", "--disable-domain-reliability", "--disable-sync", "--no-first-run", "--no-default-browser-check", "--metrics-recording-only", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"]
-      });
-    } catch { throw new Failure("browser-launch-failed; install Chrome or set BROWSER_EXECUTABLE_PATH"); }
+        });
+        instance.on('disconnected', () => {
+          if (browser === instance && !expectedClose && !aborted) console.log(`Browser disconnected during ${currentCase} after ${Math.round((Date.now() - startedAt) / 1000)} seconds.`);
+        });
+        instance.process()?.once('exit', (code, signal) => {
+          if (browser === instance && !expectedClose && !aborted) console.log(`Browser exited: code ${code}, signal ${signal || 'none'}.`);
+        });
+        return instance;
+      } catch { throw new Failure("browser-launch-failed; install Chrome or set BROWSER_EXECUTABLE_PATH"); }
+    }
     await bounded((async () => {
+      const casesPerBrowser = 6;
+      let casesInBrowser = 0;
+      browser = await startBrowser();
       for (const width of widths) {
         for (const name of pages) {
           if (aborted) return;
+          if (casesInBrowser >= casesPerBrowser || !browser || browser.connected === false) {
+            if (browser) {
+              expectedClose = true;
+              try { await bounded(browser.close(), 5000, "browser-recycle-deadline"); }
+              catch { browser.process()?.kill("SIGKILL"); }
+              finally { browser = null; expectedClose = false; }
+            }
+            browser = await startBrowser();
+            casesInBrowser = 0;
+          }
+          casesInBrowser += 1;
           const label = `${width}/${name.replace(/\.html$/, "")}`;
+          currentCase = label;
           const localFailures = [];
-          const context = await browser.createBrowserContext();
+          let context;
           try {
+            context = await browser.createBrowserContext();
             await bounded((async () => {
               const page = await context.newPage();
               let consoleErrors = 0, consoleWarnings = 0, pageErrors = 0, blocked = 0, failedRequests = 0, badResponses = 0, defaultFaviconErrors = 0;
@@ -559,7 +602,7 @@ async function main() {
                 try { await fn(); } catch (error) { localFailures.push(`${label}:${safeReason(error)}`); }
               }
               await group("menu", () => menus(page, [...files.keys()]));
-              await group("interactions", () => name === "index.html" || name === "ru.html" ? filters(page) : name === "brief-builder.html" ? briefBuilder(page) : name === "pulse-queue-lab.html" ? queueLab(page) : name === "statefold.html" ? statefold(page) : name === "watch-policy-lab.html" ? policyLab(page) : name === "lab.html" ? signal(page) : name === "tidepool.html" ? tidepool(page) : audio(page, context));
+              await group("interactions", () => applications.has(name) ? applications.get(name)(page, { check, wait }) : name === "index.html" || name === "ru.html" ? filters(page) : name === "brief-builder.html" ? briefBuilder(page) : name === "pulse-queue-lab.html" ? queueLab(page) : name === "statefold.html" ? statefold(page) : name === "watch-policy-lab.html" ? policyLab(page) : name === "lab.html" ? signal(page) : name === "tidepool.html" ? tidepool(page) : audio(page, context));
               await group("layout", () => layout(page));
               await group("diagnostics", async () => {
                 const issues = [];
@@ -571,7 +614,7 @@ async function main() {
             })(), 25000, "case-deadline");
           } catch (error) { localFailures.push(safeReason(error)); }
           finally {
-            try { await bounded(context.close(), 4000, "context-cleanup-deadline"); }
+            if (context) try { await bounded(context.close(), 4000, "context-cleanup-deadline"); }
             catch { localFailures.push("context-cleanup-failed"); }
           }
           completed += 1;
@@ -581,7 +624,7 @@ async function main() {
           } else console.log(`PASS ${label}`);
         }
       }
-    })(), 180000, "suite-deadline");
+    })(), 300000, "suite-deadline");
   } finally {
     aborted = true;
     try {

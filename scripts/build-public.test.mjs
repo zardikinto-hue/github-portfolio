@@ -14,6 +14,13 @@ const allowlist = [
   "index.html", "404.html", "brief-builder.html", "field-notes.html", "lab.html", "pulse.html", "pulse-queue-lab.html", "statefold.html", "watch-policy-lab.html",
   "shelf-signal.html", "tidepool.html", "tone-lab.html", "rust-demos.html", "ru.html",
   "styles.css", "print.css", "brief-builder.css", "pulse-queue-lab.css", "statefold.css", "watch-policy-lab.css", "script.js", "brief-builder.js", "pulse-queue-lab.js", "statefold.js", "watch-policy-lab.js", "lab.js", "tidepool.js", "tone-lab.js",
+  "tools.html", "tools-ru.html", "tools.css", "tools.js",
+  "tablecraft.html", "tablecraft.css", "tablecraft.js",
+  "diffdesk.html", "diffdesk.css", "diffdesk.js",
+  "epoch-desk.html", "epoch-desk.css", "epoch-desk.js",
+  "contrast-bench.html", "contrast-bench.css", "contrast-bench.js",
+  "scopepad.html", "scopepad.css", "scopepad.js",
+  "text-loom.html", "text-loom.css", "text-loom.js",
   "favicon.svg", "site.webmanifest",
 ];
 

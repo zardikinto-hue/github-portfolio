@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Epoch Desk converts Unix timestamps and zoned ISO 8601 dates into UTC and IANA time zone views.">
+  <meta name="theme-color" content="#111416">
+  <title>Epoch Desk — time conversion desk</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="epoch-desk.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to Epoch Desk</a>
+  <div class="site-shell epoch-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+        <a href="ru.html">Русский индекс</a>
+        <a href="epoch-desk.html" aria-current="page">Epoch Desk</a>
+      </nav>
+      <span class="availability">local utility</span>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="epoch-hero" aria-labelledby="epoch-title">
+        <div>
+          <p class="kicker">Local utility / time reading</p>
+          <h1 id="epoch-title">Put a moment on the <em>desk.</em></h1>
+          <p class="epoch-lede">Read Unix timestamps and zoned ISO dates as one instant, then place it on another clock without guessing.</p>
+        </div>
+        <div class="desk-index" aria-label="How Epoch Desk reads a time">
+          <span class="desk-index-line" aria-hidden="true"></span>
+          <div><strong>01</strong><span>source</span></div>
+          <div><strong>02</strong><span>instant</span></div>
+          <div><strong>03</strong><span>zone</span></div>
+        </div>
+      </section>
+
+      <section class="epoch-workspace" aria-label="Time conversion workspace">
+        <form class="epoch-form" id="epoch-form" aria-labelledby="source-heading" novalidate>
+          <div class="form-intro">
+            <p class="kicker">The source slip</p>
+            <h2 id="source-heading">Name the clock first.</h2>
+            <p>Epoch Desk never detects a unit or your local time zone for you.</p>
+          </div>
+
+          <fieldset class="mode-picker">
+            <legend>Read this as</legend>
+            <label><input id="mode-unix" name="input-mode" type="radio" value="unix" checked> Unix timestamp</label>
+            <label><input id="mode-iso" name="input-mode" type="radio" value="iso"> ISO 8601 with zone</label>
+            <label><input id="mode-local" name="input-mode" type="radio" value="local"> Calendar fields in UTC</label>
+          </fieldset>
+
+          <div class="source-field" id="unix-field">
+            <label for="unix-input">Unix value</label>
+            <input id="unix-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0 or 1704067200" aria-describedby="unix-help">
+            <div class="unit-row">
+              <label for="unix-unit">Unit</label>
+              <select id="unix-unit" aria-describedby="unix-help">
+                <option value="seconds">seconds</option>
+                <option value="milliseconds">milliseconds</option>
+              </select>
+            </div>
+            <p class="field-help" id="unix-help">Seconds may use up to three decimal places. The unit is never inferred.</p>
+          </div>
+
+          <div class="source-field" id="iso-field" hidden>
+            <label for="iso-input">Zoned ISO 8601 value</label>
+            <input id="iso-input" type="text" autocomplete="off" placeholder="2024-03-10T07:30:00Z" aria-describedby="iso-help" disabled>
+            <p class="field-help" id="iso-help">Include <code>Z</code> or an explicit offset such as <code>+05:30</code>. Date-only values are not enough.</p>
+          </div>
+
+          <div class="source-field" id="local-field" hidden>
+            <label for="local-input">Calendar value</label>
+            <input id="local-input" type="datetime-local" step="1" aria-describedby="local-help" disabled>
+            <p class="field-help" id="local-help">A datetime-local input has no zone. Epoch Desk interprets these fields as UTC, exactly as labelled.</p>
+          </div>
+
+          <div class="zone-field">
+            <label for="zone-select">Show the same instant in</label>
+            <select id="zone-select">
+              <option value="UTC">UTC</option>
+              <option value="America/New_York">America/New_York</option>
+              <option value="America/Los_Angeles">America/Los_Angeles</option>
+              <option value="Europe/London">Europe/London</option>
+              <option value="Europe/Berlin">Europe/Berlin</option>
+              <option value="Asia/Kolkata">Asia/Kolkata</option>
+              <option value="Asia/Tokyo">Asia/Tokyo</option>
+              <option value="Australia/Sydney">Australia/Sydney</option>
+              <option value="Pacific/Auckland">Pacific/Auckland</option>
+            </select>
+            <label for="zone-custom">Or enter an IANA zone</label>
+            <input id="zone-custom" type="text" autocomplete="off" placeholder="America/Chicago" aria-describedby="zone-help">
+            <p class="field-help" id="zone-help">Leave this blank to use the selected zone. UTC is always shown above it.</p>
+          </div>
+
+          <div class="epoch-actions">
+            <button class="button button-primary" id="convert" type="submit">Convert time</button>
+            <button class="quiet-button" id="load-example" type="button">Load example</button>
+            <button class="quiet-button" id="use-current" type="button">Use current time</button>
+            <button class="quiet-button" id="clear" type="button">Clear</button>
+          </div>
+          <p class="form-status" id="form-status" role="status" aria-live="polite">Ready for a timestamp or a zoned date.</p>
+        </form>
+
+        <section class="epoch-results" id="result-panel" aria-labelledby="results-heading" hidden>
+          <div class="results-heading">
+            <div>
+              <p class="kicker">The converted instant</p>
+              <h2 id="results-heading">One moment, two clocks.</h2>
+            </div>
+            <span class="result-mark" aria-hidden="true">UTC / ZONE</span>
+          </div>
+
+          <div class="instant-rule" aria-hidden="true"><span></span></div>
+
+          <dl class="readout-grid">
+            <div><dt>UTC ISO 8601</dt><dd id="utc-iso"></dd></div>
+            <div><dt>Unix seconds</dt><dd id="unix-seconds"></dd></div>
+            <div><dt>Unix milliseconds</dt><dd id="unix-milliseconds"></dd></div>
+          </dl>
+
+          <article class="zone-readout" aria-labelledby="zone-heading">
+            <div class="zone-readout-head">
+              <div><p class="kicker">Selected IANA zone</p><h3 id="zone-heading"></h3></div>
+              <span class="zone-offset" id="zone-offset"></span>
+            </div>
+            <p class="zoned-value" id="zoned-value"></p>
+            <p class="zone-note">This is the same instant. The offset shown here changes when daylight saving rules apply.</p>
+          </article>
+
+          <div class="result-actions" aria-label="Save this conversion">
+            <button class="quiet-button" id="copy-result" type="button">Copy text</button>
+            <button class="quiet-button" id="download-json" type="button">Download JSON</button>
+            <button class="quiet-button" id="download-text" type="button">Download text</button>
+          </div>
+        </section>
+
+        <aside class="epoch-notes" aria-labelledby="notes-heading">
+          <p class="kicker">Reading notes</p>
+          <h2 id="notes-heading">A clear date earns trust.</h2>
+          <ul>
+            <li>Invalid calendar dates, overflow, leap seconds and missing zones stop with a repair hint.</li>
+            <li>All formatting uses the selected IANA zone through <code>Intl.DateTimeFormat</code>.</li>
+            <li>Nothing is uploaded, stored automatically or updated on a timer.</li>
+          </ul>
+        </aside>
+      </section>
+    </main>
+
+    <footer><span>Epoch Desk / local time utility</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="epoch-desk.js"></script>
+</body>
+</html>

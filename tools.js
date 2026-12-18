@@ -1,0 +1,45 @@
+(() => {
+  'use strict';
+  const search = document.querySelector('#tool-query');
+  const category = document.querySelector('#tool-category');
+  const entries = [...document.querySelectorAll('.tool-entry')];
+  const status = document.querySelector('#tool-count');
+  const empty = document.querySelector('#tool-empty');
+  const russian = document.documentElement.lang === 'ru';
+  const russianTerms = {
+    'text-loom.html': 'сортировка дубликаты строки очистка список регистр текст',
+    'tablecraft.html': 'дубликаты таблица таблицы очистка данные импорт экспорт',
+    'diffdesk.html': 'снимки сравнение сравнить разница данные ключ',
+    'epoch-desk.html': 'даты время времени часовые пояса конвертер timestamp',
+    'contrast-bench.html': 'цвет цвета контраст доступность проверка',
+    'scopepad.html': 'решение решения сравнение выбор критерии веса оценки',
+    'brief-builder.html': 'бриф проект планирование задача идея',
+    'statefold.html': 'состояния путь поток взаимодействие импорт бриф контракт',
+    'pulse-queue-lab.html': 'очередь очереди повтор перемешивание избранное',
+    'watch-policy-lab.html': 'политика расписание здоровье время задержки',
+    'lab.html': 'сигнал волна форма графика',
+    'tidepool.html': 'аквариум рыбы частицы кормление',
+    'tone-lab.html': 'аудио звук синтез тембры частота удержание',
+  };
+  if (russian) for (const entry of entries) {
+    const link = entry.querySelector('h2 a');
+    link.lang = 'en';
+    entry.dataset.search += ` ${russianTerms[link.getAttribute('href')] || ''}`;
+  }
+  function render() {
+    const query = search.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    let count = 0;
+    for (const entry of entries) {
+      const text = `${entry.textContent} ${entry.dataset.search || ''}`.toLocaleLowerCase();
+      const show = (category.value === 'all' || entry.dataset.kind === category.value) && query.every((word) => text.includes(word));
+      entry.hidden = !show;
+      if (show) count += 1;
+    }
+    status.textContent = russian ? `Найдено: ${count} из ${entries.length}.` : `Showing ${count} of ${entries.length}.`;
+    empty.hidden = count > 0;
+  }
+  search.addEventListener('input', render);
+  category.addEventListener('change', render);
+  document.querySelector('#tool-clear').addEventListener('click', () => { search.value = ''; category.value = 'all'; render(); search.focus(); });
+  render();
+})();

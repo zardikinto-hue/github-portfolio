@@ -1,0 +1,98 @@
+.tablecraft-site { max-width: 1440px; }
+.tablecraft-site .topbar { height: 64px; }
+.tablecraft-site nav { gap: 1.4rem; margin-right: 2rem; }
+.tablecraft-hero { align-items: end; border-bottom: 1px solid var(--line); display: flex; gap: 3rem; justify-content: space-between; padding: 3.6rem 0 2.4rem; }
+.tablecraft-hero h1 { font-size: clamp(3.2rem, 6vw, 6.4rem); line-height: .88; margin: 0 0 1.2rem; }
+.tablecraft-lede { color: var(--paper-dim); font-size: 1rem; margin: 0; max-width: 510px; }
+.privacy-note { color: var(--muted); font-size: .72rem; margin: 1.4rem 0 0; }
+.privacy-note span { color: var(--cyan); font-size: 1.1rem; padding-right: .35rem; }
+.tablecraft-limit { align-items: end; border-left: 1px solid var(--line); color: var(--muted); display: grid; font-size: .65rem; grid-template-columns: auto auto; gap: .15rem 1.1rem; margin: 0; min-width: 170px; padding: .3rem 0 .3rem 1.2rem; }
+.tablecraft-limit strong { color: var(--cyan); font-family: var(--display); font-size: 1.8rem; font-weight: 400; line-height: 1; }
+.tablecraft-limit span { align-self: center; }
+.tablecraft-workspace { align-items: start; display: grid; gap: 4vw; grid-template-columns: minmax(220px, .44fr) minmax(0, 1.56fr); padding: 2.8rem 0 6rem; }
+.table-controls { border-top: 1px solid var(--line); min-width: 0; }
+.controls-heading { padding: 1.4rem 0 1.8rem; }
+.controls-heading h2, .panel-heading h2 { font-family: var(--display); font-size: clamp(1.9rem, 3vw, 3rem); font-weight: 400; letter-spacing: -.045em; line-height: .95; margin: 0 0 .65rem; }
+.controls-heading p:last-child { color: var(--paper-dim); font-size: .78rem; margin: 0; max-width: 285px; }
+.control-group { border-top: 1px solid var(--line); padding: 1rem 0 1.15rem; }
+.control-group > label:not(.check-row):not(.file-picker), .control-label, .output-card > label { color: var(--paper); display: block; font-size: .72rem; margin-bottom: .5rem; }
+.tablecraft-site select, .tablecraft-site input[type="text"], .tablecraft-site textarea { background: var(--ink-soft); border: 1px solid transparent; border-bottom-color: var(--line); border-radius: 0; color: var(--paper); font: inherit; font-size: .8rem; }
+.tablecraft-site select, .tablecraft-site input[type="text"] { min-height: 42px; padding: .6rem .7rem; width: 100%; }
+.tablecraft-site select:focus, .tablecraft-site input[type="text"]:focus, .tablecraft-site textarea:focus { border-color: var(--cyan); outline: 0; }
+.tablecraft-site select:focus-visible, .tablecraft-site input[type="text"]:focus-visible, .tablecraft-site textarea:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.custom-delimiter { display: block; margin-top: .7rem; }
+.custom-delimiter input { display: block; margin-top: .35rem; }
+.field-help { color: var(--muted); font-size: .66rem; line-height: 1.45; margin: .55rem 0 0; }
+.field-help code { color: var(--cyan); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .9em; }
+.options-group { display: grid; gap: .7rem; }
+.options-group .control-label { margin-bottom: 0; }
+.check-row { align-items: start; color: var(--paper-dim); display: flex; font-size: .76rem; gap: .6rem; line-height: 1.35; }
+.check-row input { accent-color: var(--cyan); flex: 0 0 auto; height: 16px; margin: .08rem 0 0; width: 16px; }
+.file-picker { border: 1px solid var(--line); color: var(--paper-dim); cursor: pointer; display: grid; font-size: .72rem; gap: .45rem; min-height: 42px; padding: .6rem .7rem; }
+.file-picker:hover, .file-picker:focus-within { border-color: var(--cyan); color: var(--paper); }
+.file-picker input[type="file"] { color: var(--paper-dim); font: inherit; font-size: .64rem; min-width: 0; max-width: 100%; }
+.file-picker input[type="file"]::file-selector-button { background: var(--ink-soft); border: 1px solid var(--line); color: var(--paper); cursor: pointer; font: inherit; margin-right: .55rem; min-height: 32px; padding: .35rem .5rem; }
+.table-button { cursor: pointer; font: inherit; font-size: .72rem; min-height: 42px; padding: .6rem .8rem; }
+.quiet-button { background: transparent; border: 1px solid var(--line); color: var(--paper-dim); }
+.quiet-button:hover, .quiet-button:focus-visible { background: var(--ink-soft); border-color: var(--cyan); color: var(--paper); }
+.control-group .table-button { margin: .7rem .45rem 0 0; }
+.protection-group { padding-bottom: 0; }
+.tablecraft-main { min-width: 0; }
+.entry-panel, .preview-panel, .output-panel { border-top: 1px solid var(--line); }
+.panel-heading { align-items: end; display: flex; gap: 1rem; justify-content: space-between; padding: 1.35rem 0 1rem; }
+.panel-heading .kicker { margin-bottom: .6rem; }
+.panel-heading h2 { margin-bottom: 0; }
+.cap-note { color: var(--muted); font-size: .64rem; white-space: nowrap; }
+#input-data { display: block; line-height: 1.55; min-height: 170px; padding: .85rem; resize: vertical; width: 100%; }
+#input-data::placeholder, #csv-output::placeholder, #json-output::placeholder { color: #74817d; }
+.status-strip { border: 1px solid var(--line); color: var(--cyan); font-size: .72rem; line-height: 1.45; margin: 1.4rem 0 2.8rem; min-height: 44px; padding: .7rem .85rem; }
+.status-strip[data-state="error"] { border-color: rgba(242, 178, 91, .7); color: var(--amber); }
+.status-strip[data-state="ready"] { background: rgba(121, 224, 211, .04); }
+.preview-panel { min-width: 0; }
+.preview-heading { padding-bottom: .7rem; }
+.table-stats { color: var(--muted); display: flex; flex-wrap: wrap; font-size: .64rem; gap: .8rem 1rem; justify-content: end; }
+.table-stats strong { color: var(--paper); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .78rem; font-weight: 500; }
+.preview-note { color: var(--muted); font-size: .68rem; margin: 0 0 .75rem; min-height: 1.4em; }
+.table-scroll { border: 1px solid var(--line); max-height: 510px; overflow: auto; }
+#preview-table { border-collapse: collapse; font-size: .74rem; min-width: 560px; width: 100%; }
+#preview-table th, #preview-table td { border-bottom: 1px solid rgba(233, 228, 217, .1); border-right: 1px solid rgba(233, 228, 217, .08); padding: .65rem .7rem; text-align: left; vertical-align: top; }
+#preview-table thead th { background: #202728; color: var(--cyan); font-size: .64rem; font-weight: 500; letter-spacing: .06em; position: sticky; text-transform: uppercase; top: 0; z-index: 1; }
+#preview-table tbody th { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .65rem; font-weight: 400; width: 3.2rem; }
+#preview-table tbody td { color: var(--paper-dim); max-width: 330px; overflow-wrap: anywhere; white-space: pre-wrap; }
+#preview-table tbody tr:last-child td, #preview-table tbody tr:last-child th { border-bottom: 0; }
+#preview-table .empty-cell { color: var(--muted); font-style: italic; text-align: left; }
+.output-panel { margin-top: 3.2rem; }
+.output-grid { display: grid; gap: 1.2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.output-card { min-width: 0; }
+.output-card textarea { display: block; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .7rem; line-height: 1.5; min-height: 180px; padding: .75rem; resize: vertical; width: 100%; }
+.output-card .table-button { margin-top: .8rem; }
+.button-primary { background: var(--cyan); border: 1px solid var(--cyan); color: var(--ink); }
+.button-primary:hover, .button-primary:focus-visible { background: var(--paper); border-color: var(--paper); }
+.tablecraft-site button:disabled { cursor: not-allowed; opacity: .42; }
+.tablecraft-site footer { margin-top: 0; }
+@media (max-width: 900px) {
+  .tablecraft-workspace { gap: 2.5rem; grid-template-columns: 1fr; }
+  .table-controls { display: grid; gap: 0 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .controls-heading { grid-column: 1 / -1; }
+  .protection-group { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .tablecraft-site .topbar { height: 60px; }
+  .tablecraft-site nav { gap: .8rem; margin-right: 0; }
+  .tablecraft-site nav a { font-size: .68rem; }
+  .tablecraft-hero { align-items: start; flex-direction: column; gap: 1.6rem; padding: 2.8rem 0 2rem; }
+  .tablecraft-limit { border-left: 0; border-top: 1px solid var(--line); padding: 1rem 0 0; width: 100%; }
+  .tablecraft-workspace { padding-top: 2rem; }
+  .table-controls { display: block; }
+  .output-grid { grid-template-columns: 1fr; }
+  .panel-heading { align-items: start; flex-direction: column; gap: .7rem; }
+  .table-stats { justify-content: start; }
+  .cap-note { white-space: normal; }
+}
+@media (max-width: 390px) {
+  .tablecraft-site { padding-left: 5vw; padding-right: 5vw; }
+  .tablecraft-site .mark { font-size: 1rem; }
+  .tablecraft-site nav { gap: .55rem; }
+  .tablecraft-site nav a { font-size: .62rem; }
+  .tablecraft-hero h1 { font-size: 3.4rem; }
+}

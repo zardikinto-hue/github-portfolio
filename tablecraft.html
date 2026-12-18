@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tablecraft is a local-only CSV and TSV browser workbench for previewing, cleaning and exporting tables.">
+  <meta name="theme-color" content="#111416">
+  <title>Tablecraft — local CSV / TSV workbench</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="tablecraft.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to Tablecraft</a>
+  <div class="site-shell tablecraft-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Local pages">
+        <a href="index.html">Portfolio</a>
+        <a href="ru.html" lang="ru" hreflang="ru">Русский</a>
+        <a href="tools.html">Tools</a>
+      </nav>
+      <span class="availability">local utility</span>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="tablecraft-hero" aria-labelledby="tablecraft-title">
+        <div>
+          <p class="kicker">Local utility / table prep</p>
+          <h1 id="tablecraft-title">Tablecraft</h1>
+          <p class="tablecraft-lede">A small workbench for turning pasted or imported CSV and TSV into a clean, readable table.</p>
+          <p class="privacy-note"><span aria-hidden="true">◌</span> Your data stays in this tab. There is no network request and nothing is stored automatically.</p>
+        </div>
+        <p class="tablecraft-limit"><strong>500 KB</strong><span>input ceiling</span><strong>100</strong><span>preview rows</span></p>
+      </section>
+
+      <section class="tablecraft-workspace" aria-labelledby="workspace-title">
+        <aside class="table-controls" aria-label="Tablecraft controls">
+          <div class="controls-heading">
+            <p class="kicker">The workbench</p>
+            <h2 id="workspace-title">Shape the rows.</h2>
+            <p>Choose the separator first, then paste a table or import a local file.</p>
+          </div>
+
+          <div class="control-group">
+            <label for="delimiter">Delimiter</label>
+            <select id="delimiter" name="delimiter">
+              <option value=",">Comma (,)</option>
+              <option value="&#9;">Tab (TSV)</option>
+              <option value=";">Semicolon (;)</option>
+              <option value="|">Pipe (|)</option>
+              <option value="custom">Custom</option>
+            </select>
+            <label class="custom-delimiter" id="custom-delimiter-wrap" for="custom-delimiter" hidden>One character<input id="custom-delimiter" type="text" maxlength="1" inputmode="text" autocomplete="off" aria-describedby="delimiter-help"></label>
+            <p id="delimiter-help" class="field-help">Tablecraft never guesses the delimiter.</p>
+          </div>
+
+          <div class="control-group options-group">
+            <span class="control-label">Clean-up</span>
+            <label class="check-row" for="trim-cells"><input id="trim-cells" type="checkbox" checked><span>Trim cell edges</span></label>
+            <label class="check-row" for="dedupe-rows"><input id="dedupe-rows" type="checkbox"><span>Remove duplicate rows</span></label>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Bring in a table</span>
+            <label class="file-picker" for="file-input"><span>Import local CSV / TSV</span><input id="file-input" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values"></label>
+            <button class="table-button quiet-button" id="load-example" type="button">Load example</button>
+            <button class="table-button quiet-button" id="clear-input" type="button">Clear input</button>
+          </div>
+
+          <div class="control-group protection-group">
+            <label class="check-row" for="protect-formulas"><input id="protect-formulas" type="checkbox" checked><span>Protect formula cells in CSV</span></label>
+            <p class="field-help">When enabled, cells beginning with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> get a leading apostrophe before CSV download. This keeps spreadsheet programs from evaluating pasted data as a formula.</p>
+          </div>
+        </aside>
+
+        <div class="tablecraft-main">
+          <div class="entry-panel">
+            <div class="panel-heading">
+              <div><p class="kicker">01 / input</p><h2>Paste or import</h2></div>
+              <span class="cap-note">CSV and TSV · 500 KB max</span>
+            </div>
+            <label class="sr-only" for="input-data">CSV or TSV data</label>
+            <textarea id="input-data" rows="9" spellcheck="false" placeholder="name,notes\nAda,First row\nBram,Second row" aria-describedby="input-help"></textarea>
+            <p id="input-help" class="field-help">Quoted commas, escaped quotes and line breaks are supported. The first row is treated as data and stays in the export.</p>
+          </div>
+
+          <div class="status-strip" id="table-status" role="status" aria-live="polite" aria-atomic="true">Paste a table to begin.</div>
+
+          <section class="preview-panel" aria-labelledby="preview-title">
+            <div class="panel-heading preview-heading">
+              <div><p class="kicker">02 / preview</p><h2 id="preview-title">Readable rows</h2></div>
+              <div class="table-stats" aria-label="Table statistics"><span><strong id="row-count">0</strong> rows</span><span><strong id="column-count">0</strong> columns</span><span><strong id="cell-count">0</strong> cells</span></div>
+            </div>
+            <p class="preview-note" id="preview-note">No valid table yet.</p>
+            <div class="table-scroll">
+              <table id="preview-table"><caption class="sr-only">Preview of table rows</caption><thead><tr><th scope="col">Row</th></tr></thead><tbody><tr><td class="empty-cell" colspan="2">Paste data to see the table.</td></tr></tbody></table>
+            </div>
+          </section>
+
+          <section class="output-panel" aria-labelledby="output-title">
+            <div class="panel-heading">
+              <div><p class="kicker">03 / take it with you</p><h2 id="output-title">Export shapes</h2></div>
+              <span class="cap-note" id="duplicate-note">No rows removed</span>
+            </div>
+            <div class="output-grid">
+              <div class="output-card">
+                <label for="csv-output">CSV output</label>
+                <textarea id="csv-output" rows="8" readonly spellcheck="false" aria-describedby="csv-help"></textarea>
+                <p id="csv-help" class="field-help">Uses the selected delimiter and the formula protection setting.</p>
+                <button class="table-button button-primary" id="download-csv" type="button" disabled>Download CSV</button>
+              </div>
+              <div class="output-card">
+                <label for="json-output">JSON output</label>
+                <textarea id="json-output" rows="8" readonly spellcheck="false" aria-describedby="json-help"></textarea>
+                <p id="json-help" class="field-help">An array of rows, preserving the table’s column order.</p>
+                <button class="table-button button-primary" id="download-json" type="button" disabled>Download JSON</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>Tablecraft / local table utility</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="tablecraft.js"></script>
+</body>
+</html>

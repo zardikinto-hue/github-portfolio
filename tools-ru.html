@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Локальные браузерные инструменты для таблиц, JSON, времени, цвета и проектных решений. Без аккаунтов и автоматического сохранения.">
+  <meta name="theme-color" content="#111416">
+  <title>Инструменты — Signal / craft</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="print.css" media="print">
+  <link rel="stylesheet" href="tools.css">
+  <link rel="alternate" hreflang="en" href="tools.html">
+</head>
+<body>
+  <a class="skip-link" href="#main">К инструментам</a>
+  <div class="site-shell tools-shell">
+    <header class="topbar"><a class="mark" href="ru.html" aria-label="Портфолио">S<span>/</span>C</a><nav aria-label="Основная навигация"><a href="ru.html">Портфолио</a><a href="tools-ru.html" aria-current="page">Инструменты</a><a href="rust-demos.html">Rust</a><a href="tools.html" lang="en" hreflang="en">English</a></nav></header>
+    <main id="main" tabindex="-1">
+      <section class="tools-intro" aria-labelledby="tools-title"><h1 id="tools-title">Небольшая задача. Готовый инструмент.</h1><p>Очистить таблицу, сравнить JSON, проверить контраст или выбрать решение. Всё обрабатывается в браузере. Интерфейсы приложений — на английском. Результат можно явно скопировать или скачать.</p></section>
+      <div class="tool-search"><label for="tool-query">Найти инструмент<input id="tool-query" type="search" placeholder="Например: CSV, контраст, планирование" maxlength="100" autocomplete="off"></label><label for="tool-category">Категория<select id="tool-category"><option value="all">Все инструменты</option><option value="data">Данные</option><option value="planning">Планирование</option><option value="time">Время</option><option value="design">Дизайн</option><option value="state">Симуляторы состояний</option><option value="experiment">Эксперименты</option></select></label></div>
+      <p class="tool-count" id="tool-count" role="status">13 инструментов.</p>
+      <ul class="tool-list" aria-label="Доступные инструменты">
+        <li class="tool-entry" data-kind="data" data-search="text lines clean sort deduplicate lowercase uppercase markdown"><h2><a href="text-loom.html">Text Loom</a></h2><p>Очистить список: убрать пробелы, пустые строки и дубли, изменить регистр и скачать текст или Markdown.</p><small>Данные · локальная обработка строк</small></li>
+        <li class="tool-entry" data-kind="data" data-search="csv tsv json table data"><h2><a href="tablecraft.html">Tablecraft</a></h2><p>Очистить CSV или TSV, убрать повторяющиеся строки, экспортировать CSV или JSON.</p><small>Данные · локальный импорт и экспорт</small></li>
+        <li class="tool-entry" data-kind="data" data-search="json diff snapshot data"><h2><a href="diffdesk.html">Diffdesk</a></h2><p>Сравнить JSON-снимки по ключу. Увидеть добавленные, удалённые и изменённые записи.</p><small>Данные · JavaScript-компаньон snapshot-diff</small></li>
+        <li class="tool-entry" data-kind="time" data-search="unix timestamp epoch utc iso timezone date"><h2><a href="epoch-desk.html">Epoch Desk</a></h2><p>Преобразовать Unix timestamp и ISO-дату с часовым поясом. Сравнить время в разных зонах.</p><small>Время · явные единицы и часовые пояса</small></li>
+        <li class="tool-entry" data-kind="design" data-search="color colour hex accessibility wcag ratio contrast"><h2><a href="contrast-bench.html">Contrast Bench</a></h2><p>Проверить контраст текста и фона по порогам WCAG, посмотреть образец и скачать CSS.</p><small>Дизайн · проверка цветовой пары</small></li>
+        <li class="tool-entry" data-kind="planning" data-search="decision matrix weights ranking criteria"><h2><a href="scopepad.html">Scopepad</a></h2><p>Сравнить варианты по взвешенным критериям. Явно видеть оценки, допущения и равные результаты.</p><small>Планирование · матрица решений</small></li>
+        <li class="tool-entry" data-kind="planning" data-search="brief project markdown idea"><h2><a href="brief-builder.html">Briefline</a></h2><p>Собрать проектный бриф: проблема, подход, результат и ограничения.</p><small>Планирование · экспорт Markdown</small></li>
+        <li class="tool-entry" data-kind="planning" data-search="interaction flow states contract markdown"><h2><a href="statefold.html">Statefold</a></h2><p>Описать состояния до действия, в работе, при сбое и после завершения. Импортировать черновик Briefline для следующего шага.</p><small>Планирование · импорт брифа и экспорт контракта</small></li>
+        <li class="tool-entry" data-kind="state" data-search="queue repeat shuffle favorites rust"><h2><a href="pulse-queue-lab.html">Pulse Queue Lab</a></h2><p>Проверить режимы повтора, перемешивание с seed и локальные исключения избранного.</p><small>Симулятор · JavaScript-компаньон pulse-core</small></li>
+        <li class="tool-entry" data-kind="state" data-search="backoff schedule health time rust policy"><h2><a href="watch-policy-lab.html">Watch Policy Lab</a></h2><p>Продвинуть логическое время и увидеть backoff, здоровье и изменения наблюдений.</p><small>Симулятор · JavaScript-компаньон watch-policy</small></li>
+        <li class="tool-entry" data-kind="experiment" data-search="svg signal waveform animation"><h2><a href="lab.html">Signal Lab</a></h2><p>Настроить SVG-сигнал: интенсивность, форму и паузу движения.</p><small>Эксперимент · процедурная графика</small></li>
+        <li class="tool-entry" data-kind="experiment" data-search="canvas fish aquarium particles"><h2><a href="tidepool.html">Tidepool</a></h2><p>Покормить процедурный аквариум с ограниченным числом частиц и управлением с клавиатуры.</p><small>Эксперимент · Canvas 2D</small></li>
+        <li class="tool-entry" data-kind="experiment" data-search="audio sound synth frequency timbre"><h2><a href="tone-lab.html">Tone Lab</a></h2><p>Удерживать кнопку для прослушивания трёх синтезированных тембров. Настроить частоту и громкость.</p><small>Эксперимент · короткий процедурный звук</small></li>
+      </ul>
+      <p class="tool-empty" id="tool-empty" hidden>Ничего не найдено. Измените запрос или категорию.</p>
+      <button class="filter" id="tool-clear" type="button">Сбросить поиск и категорию</button>
+      <p class="tools-boundary">Без аккаунтов, аналитики и автоматического сохранения. Перезагрузка очищает работу — скачайте нужный результат. Обработка происходит на странице, хостинг раздаёт файлы сайта.</p>
+    </main>
+    <footer><span>Signal / craft</span><span>Инструменты для повседневных задач</span></footer>
+  </div>
+  <script src="tools.js"></script>
+</body>
+</html>

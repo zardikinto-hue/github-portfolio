@@ -2,10 +2,11 @@
   "name": "github-portfolio",
   "private": true,
   "scripts": {
-    "test": "node --test scripts/build-public.test.mjs scripts/check-public.test.mjs scripts/smoke-test.test.mjs",
+    "test": "node scripts/test-all.mjs",
     "check": "node scripts/check-public.mjs && node scripts/smoke-test.mjs",
     "build": "node scripts/build-public.mjs --strict && node scripts/smoke-test.mjs --site",
-    "test:browser": "node scripts/browser-test.mjs"
+    "test:browser": "node scripts/browser-test.mjs",
+    "verify:pages": "node scripts/verify-pages.mjs"
   },
   "devDependencies": {
     "puppeteer-core": "26.3.0"

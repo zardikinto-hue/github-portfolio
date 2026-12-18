@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Diffdesk compares keyed JSON snapshots locally and makes added, removed and changed records easy to inspect.">
+  <meta name="theme-color" content="#111416">
+  <title>Diffdesk — keyed JSON snapshot comparator</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="diffdesk.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to the comparison workspace</a>
+  <div class="site-shell diffdesk-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+        <a href="ru.html" lang="ru" hreflang="ru">Русский</a>
+        <a href="diffdesk.html" aria-current="page">Diffdesk</a>
+      </nav>
+      <span class="availability">local tool</span>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="diffdesk-intro" aria-labelledby="diffdesk-title">
+        <div>
+          <p class="kicker">Local utility / snapshot clarity</p>
+          <h1 id="diffdesk-title">See what <em>moved.</em></h1>
+          <p class="diffdesk-lede">Compare two JSON arrays by a key field. Differences rise to the top, values stay readable and nothing leaves this tab.</p>
+        </div>
+        <aside class="scope-note" aria-label="Tool boundary">
+          <span class="scope-mark" aria-hidden="true">↕</span>
+          <div>
+            <strong>JavaScript companion</strong>
+            <p>Same keyed comparison ideas as snapshot-diff, running locally in the browser.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="diffdesk-workspace" aria-labelledby="workspace-title">
+        <div class="workspace-heading">
+          <div>
+            <p class="kicker">The working page</p>
+            <h2 id="workspace-title">Set the key, paste the snapshots.</h2>
+          </div>
+          <p class="workspace-note">Object property order is ignored. Array order remains meaningful.</p>
+        </div>
+
+        <form id="compare-form" class="compare-form" novalidate>
+          <div class="control-strip">
+            <label class="key-field" for="key-field">
+              <span>Key field</span>
+              <input id="key-field" name="key-field" type="text" value="id" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="key-help">
+            </label>
+            <p id="key-help" class="field-help">Each record needs a unique string or number here.</p>
+            <div class="form-actions">
+              <button class="button button-primary" id="compare-button" type="submit">Compare snapshots</button>
+              <button class="quiet-button" id="load-example" type="button">Load fictional example</button>
+              <button class="quiet-button" id="clear-form" type="button">Clear</button>
+            </div>
+          </div>
+
+          <div class="snapshot-grid">
+            <fieldset class="snapshot-card">
+              <legend><span>Before</span><small>baseline</small></legend>
+              <label class="sr-only" for="before-json">Before JSON array</label>
+              <textarea id="before-json" name="before-json" rows="15" maxlength="500000" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="before-help">[
+  {"id":"p-101","name":"Quiet Rooms","status":"ready","tags":["blue","still"]},
+  {"id":"p-102","name":"Small Satellites","status":"draft"},
+  {"id":"p-103","name":"Open Road","status":"ready"},
+  {"id":"p-104","name":"Old Trail","status":"paused"}
+]</textarea>
+              <p id="before-help" class="field-help">JSON array of records. Up to 1,000 records.</p>
+            </fieldset>
+
+            <fieldset class="snapshot-card snapshot-card-after">
+              <legend><span>After</span><small>new capture</small></legend>
+              <label class="sr-only" for="after-json">After JSON array</label>
+              <textarea id="after-json" name="after-json" rows="15" maxlength="500000" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="after-help">[
+  {"status":"paused","tags":["blue","still"],"name":"Quiet Rooms","id":"p-101"},
+  {"name":"Small Satellites","id":"p-102","status":"active"},
+  {"id":"p-103","name":"Open Road","status":"ready"},
+  {"id":"p-105","name":"Harbor Light","status":"ready"}
+]</textarea>
+              <p id="after-help" class="field-help">Changed values show their previous and current shape.</p>
+            </fieldset>
+          </div>
+        </form>
+
+        <section class="results-panel" aria-labelledby="results-title">
+          <div class="results-heading">
+            <div>
+              <p class="kicker">Comparison ledger</p>
+              <h2 id="results-title">Changes first.</h2>
+              <p id="summary-text" class="summary-text">Waiting for a comparison.</p>
+            </div>
+            <div id="export-actions" class="export-actions" data-export-ready="false" aria-label="Download comparison">
+              <button class="quiet-button" id="download-json" type="button" disabled>Download JSON</button>
+              <button class="quiet-button" id="download-markdown" type="button" disabled>Download Markdown</button>
+            </div>
+          </div>
+
+          <p id="compare-status" class="compare-status" role="status" aria-live="polite" aria-atomic="true">Preparing the fictional example.</p>
+
+          <div class="filters" role="group" aria-label="Filter comparison results">
+            <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">All <span data-filter-count="all">0</span></button>
+            <button class="filter" type="button" data-filter="changed" aria-pressed="false">Changed <span data-filter-count="changed">0</span></button>
+            <button class="filter" type="button" data-filter="added" aria-pressed="false">Added <span data-filter-count="added">0</span></button>
+            <button class="filter" type="button" data-filter="removed" aria-pressed="false">Removed <span data-filter-count="removed">0</span></button>
+            <button class="filter" type="button" data-filter="unchanged" aria-pressed="false">Unchanged <span data-filter-count="unchanged">0</span></button>
+          </div>
+
+          <div class="diff-column-head" aria-hidden="true"><span>Record</span><span>Previous value</span><span>Current value</span></div>
+          <div id="result-list" class="diff-list" aria-live="polite" aria-label="Comparison results"></div>
+        </section>
+      </section>
+
+      <section class="diffdesk-note" aria-labelledby="note-title">
+        <p class="kicker">A clear boundary</p>
+        <h2 id="note-title">Useful for snapshots, sized for a tab.</h2>
+        <p>Diffdesk accepts finite JSON values, caps each input at 500,000 characters and 1,000 records, and limits nested values to 64 levels. Use string IDs when numeric values may exceed JavaScript's safe integer range. It does not connect to a service or retain drafts.</p>
+      </section>
+    </main>
+
+    <footer><span>Diffdesk / keyed JSON comparison</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="diffdesk.js"></script>
+</body>
+</html>

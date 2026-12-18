@@ -39,8 +39,8 @@ jobs:
           cargo fmt --manifest-path projects/edit-history/Cargo.toml -- --check
           cargo test --manifest-path projects/edit-history/Cargo.toml
           cargo clippy --manifest-path projects/edit-history/Cargo.toml --all-targets -- -D warnings
-      - name: Run release tool tests
-        run: node --test scripts/build-public.test.mjs scripts/check-public.test.mjs scripts/smoke-test.test.mjs
+      - name: Run release and application tests
+        run: npm test
       - name: Check public files for accidental data
         run: node scripts/check-public.mjs
       - name: Check local pages and scripts
