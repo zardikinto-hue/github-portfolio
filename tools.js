@@ -36,6 +36,8 @@
     'cronwell.html': 'расписание cron crontab повтор следующий запуск минута час день недели месяц',
     'hueboard.html': 'цвет палитра оттенки монохром монохромная hex контраст доступность css',
     'framefit.html': 'изображение картинка кадрирование обрезка размер позиция object-fit object-position',
+    'statwell.html': 'статистика среднее медиана квартили размах стандартное отклонение дисперсия числа',
+    'paperdesk.html': 'печать бумага формат лист размер поля масштаб страница печатная область',
   };
   if (russian) for (const entry of entries) {
     const link = entry.querySelector('h2 a');

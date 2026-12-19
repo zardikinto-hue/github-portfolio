@@ -1,0 +1,57 @@
+.sw-site { max-width: 1240px; }
+.sw-site .availability { font-size: .8rem; }
+.sw-intro { display: grid; grid-template-columns: 1fr minmax(260px, .7fr); gap: 3rem; align-items: end; padding: 4.5rem 0 3rem; border-bottom: 1px solid var(--line); }
+.sw-intro h1 { font-size: clamp(3.5rem, 8vw, 6.6rem); margin: 0; }
+.sw-intro p { color: var(--paper-dim); max-width: 43ch; margin: 0 0 .4rem; }
+.sw-workspace { display: grid; grid-template-columns: minmax(280px, .85fr) minmax(0, 1.15fr); gap: 1.5rem; margin-top: 2.5rem; }
+.sw-workspace > *, .sw-method > * { min-width: 0; }
+.sw-input, .sw-results { background: var(--ink-soft); border: 1px solid var(--line); padding: 1.5rem; }
+.sw-input { align-self: start; }
+.sw-site h2, .sw-site h3 { font-family: var(--display); font-weight: 400; letter-spacing: -.035em; margin: 0; }
+.sw-site h2 { font-size: 1.8rem; }
+.sw-site h3 { font-size: 1.35rem; }
+.sw-input label { display: block; margin-top: 1.4rem; font-size: .9rem; }
+.sw-help { color: var(--paper-dim); font-size: .78rem; line-height: 1.65; overflow-wrap: anywhere; }
+.sw-help code { color: var(--paper); font-size: .95em; }
+.sw-input textarea { width: 100%; min-height: 220px; resize: vertical; background: var(--ink); border: 1px solid var(--line); border-radius: 0; padding: 1rem; color: var(--paper); font: 1rem/1.8 var(--mono, monospace); tab-size: 2; }
+.sw-input textarea[aria-invalid="true"] { border-color: #f3a695; }
+.sw-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.sw-site button { min-height: 44px; padding: .65rem .85rem; border: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--paper); font: inherit; font-size: .8rem; cursor: pointer; touch-action: manipulation; }
+.sw-site button:disabled { cursor: default; opacity: .45; }
+#copy-summary { color: var(--ink); background: var(--cyan); border-color: var(--cyan); }
+.sw-site :is(button, textarea, summary, pre, a):focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+.sw-status { min-height: 3.2em; font-size: .85rem; color: var(--cyan); overflow-wrap: anywhere; margin: 1rem 0 0; }
+.sw-status[data-state="invalid"] { color: #f3a695; }
+.sw-status[data-state="empty"] { color: var(--paper-dim); }
+.sw-result-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#entry-count { color: var(--paper-dim); font-size: .75rem; }
+.sw-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1rem; margin: 1rem 0 0; }
+.sw-stats > div { padding: 1rem 0; border-top: 1px solid var(--line); min-width: 0; }
+.sw-stats dt { color: var(--paper-dim); font-size: .72rem; line-height: 1.5; }
+.sw-stats dd { font-family: var(--mono, monospace); font-size: clamp(.85rem, 1.4vw, 1.15rem); line-height: 1.5; margin: .35rem 0 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sw-stats > div:nth-child(2) dd, .sw-stats > div:nth-child(3) dd { color: var(--cyan); }
+.sw-distribution { margin: .8rem 0 0; padding: 1rem 0 0; border-top: 1px solid var(--line); }
+.sw-distribution[hidden] { display: none; }
+.sw-distribution figcaption { font-size: .9rem; }
+.sw-distribution figcaption span { display: block; color: var(--paper-dim); font-size: .78rem; margin-top: .25rem; }
+#box-plot { width: 100%; height: auto; display: block; margin-top: .5rem; overflow: visible; color: var(--paper); }
+.sw-plot-axis { stroke: var(--muted); stroke-width: 1; }
+.sw-plot-line { stroke: var(--paper); stroke-width: 2; }
+#plot-box { fill: var(--ink); stroke: var(--cyan); stroke-width: 2; }
+#plot-median { stroke: var(--cyan); stroke-width: 4; }
+#box-plot text { fill: currentColor; font: 13px var(--mono, monospace); }
+.sw-precision { border-top: 1px solid var(--line); padding-top: 1rem; }
+.sw-export { margin-top: 1.25rem; }
+.sw-export .sw-actions { margin-top: .85rem; }
+#export-status { min-height: 1.65em; margin: .5rem 0; }
+.sw-export summary { width: fit-content; color: var(--paper-dim); cursor: pointer; font-size: .8rem; padding: .4rem 0; }
+.sw-export pre { max-height: 23rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--ink); border: 1px solid var(--line); padding: 1rem; font-size: .75rem; line-height: 1.7; user-select: text; }
+.sw-method { display: grid; grid-template-columns: minmax(180px, .5fr) minmax(0, 1fr); gap: 2rem; border-top: 1px solid var(--line); padding: 2rem 0; margin-top: 2.5rem; }
+.sw-method p { max-width: 76ch; color: var(--paper-dim); font-size: .85rem; margin-top: 0; }
+.sw-method strong { color: var(--paper); font-weight: 500; }
+.sw-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 1.5rem 0 2rem; border-top: 1px solid var(--line); color: var(--paper-dim); font-size: .75rem; }
+@media (hover: hover) { .sw-site button:not(:disabled):hover { border-color: var(--cyan); } .sw-export summary:hover { color: var(--paper); } }
+@media (max-width: 840px) { .sw-intro { gap: 1.5rem; padding-top: 3rem; } .sw-workspace { grid-template-columns: 1fr; } .sw-input textarea { min-height: 170px; } .sw-stats dd { font-size: 1.1rem; } }
+@media (max-width: 520px) { .sw-intro, .sw-method { grid-template-columns: 1fr; gap: 1rem; } .sw-intro { padding: 2.5rem 0 2rem; } .sw-workspace { margin-top: 1.5rem; } .sw-input, .sw-results { padding: 1rem; } .sw-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sw-method { margin-top: 1.5rem; } }
+@media (prefers-reduced-motion: reduce) { .sw-site *, .sw-site *::before, .sw-site *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { .sw-input, .sw-results, .sw-site button, .sw-input textarea, .sw-export pre { border-color: CanvasText; } .sw-site button:disabled { color: GrayText; opacity: 1; } #copy-summary { background: ButtonFace; color: ButtonText; border-color: ButtonText; } .sw-site :is(button, textarea, summary, pre, a):focus-visible { outline-color: Highlight; } .sw-input textarea[aria-invalid="true"] { outline: 2px dashed CanvasText; } .sw-status[data-state] { color: CanvasText; } .sw-plot-axis, .sw-plot-line, #plot-box, #plot-median { stroke: CanvasText; } #plot-box { fill: Canvas; } #box-plot text { fill: CanvasText; } }

@@ -1,27 +1,33 @@
 export default async function tools(page, { check }) {
   const visible = () => page.$$eval('.tool-entry', (nodes) => nodes.filter((node) => !node.hidden).length);
-  check(await visible() === 29, 'tools-initial-count');
+  check(await visible() === 31, 'tools-initial-count');
   await page.select('#tool-category', 'time');
   check(await visible() === 4, 'tools-time-filter');
   await page.select('#tool-category', 'data');
-  check(await visible() === 10, 'tools-data-filter');
+  check(await visible() === 11, 'tools-data-filter');
   await page.type('#tool-query', 'CSV');
   check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node) => node.getAttribute('href') === 'tablecraft.html'), 'tools-search-intersection');
   await page.type('#tool-query', ' nonexistent');
   check(await visible() === 0 && await page.$eval('#tool-empty', (node) => !node.hidden), 'tools-empty-state');
   await page.click('#tool-clear');
-  check(await visible() === 29 && await page.$eval('#tool-query', (node) => node === document.activeElement), 'tools-clear-focus');
+  check(await visible() === 31 && await page.$eval('#tool-query', (node) => node === document.activeElement), 'tools-clear-focus');
   await page.select('#tool-category', 'planning');
   check(await visible() === 6, 'tools-planning-filter');
   await page.click('#tool-clear');
   await page.select('#tool-category', 'design');
-  check(await visible() === 4, 'tools-design-filter');
+  check(await visible() === 5, 'tools-design-filter');
   await page.click('#tool-clear');
   await page.type('#tool-query', 'palette');
   check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node) => node.getAttribute('href') === 'hueboard.html'), 'tools-hueboard-search');
   await page.click('#tool-clear');
   await page.type('#tool-query', 'object-fit');
   check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node) => node.getAttribute('href') === 'framefit.html'), 'tools-framefit-search');
+  await page.click('#tool-clear');
+  await page.type('#tool-query', 'quartiles');
+  check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node) => node.getAttribute('href') === 'statwell.html'), 'tools-statwell-search');
+  await page.click('#tool-clear');
+  await page.type('#tool-query', 'print paper');
+  check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node) => node.getAttribute('href') === 'paperdesk.html'), 'tools-paperdesk-search');
   await page.click('#tool-clear');
   if (await page.$eval('html', (node) => node.lang === 'ru')) {
     await page.type('#tool-query', 'сортировка');
@@ -50,6 +56,12 @@ export default async function tools(page, { check }) {
     await page.click('#tool-clear');
     await page.type('#tool-query', 'кадрирование object-fit');
     check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node) => node.getAttribute('href') === 'framefit.html'), 'tools-russian-framefit-alias');
+    await page.click('#tool-clear');
+    await page.type('#tool-query', 'квартили статистика');
+    check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node) => node.getAttribute('href') === 'statwell.html'), 'tools-russian-statwell-alias');
+    await page.click('#tool-clear');
+    await page.type('#tool-query', 'печать бумага');
+    check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node) => node.getAttribute('href') === 'paperdesk.html'), 'tools-russian-paperdesk-alias');
     await page.click('#tool-clear');
   }
 }

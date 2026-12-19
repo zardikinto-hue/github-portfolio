@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A local descriptive statistics calculator with Tukey hinges, stable standard deviations and a distribution preview.">
+  <meta name="theme-color" content="#111416">
+  <title>Statwell: local descriptive statistics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="statwell.css">
+  <script src="statwell.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the statistics calculator</a>
+  <div class="site-shell sw-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a><a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a></nav>
+      <span class="availability">local tool</span>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="sw-intro" aria-labelledby="page-title">
+        <h1 id="page-title">Statwell</h1>
+        <p>Read the center and spread of a list of numbers. Paste your data, inspect the distribution, and take a summary with you. Everything stays in this browser.</p>
+      </section>
+
+      <div class="sw-workspace">
+        <form id="statwell-form" class="sw-input" novalidate>
+          <h2>Your numbers</h2>
+          <label for="numbers">Number list</label>
+          <p id="numbers-help" class="sw-help">Separate values with whitespace, commas or semicolons. Use a dot for decimals: <code>-2, .5; +3.25</code>. A comma always separates numbers: <code>1,5</code> means 1 and 5.</p>
+          <textarea id="numbers" name="numbers" rows="12" maxlength="1000000" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="numbers-help numbers-limits statwell-status">12, 14, 15, 18, 18, 21, 23, 25, 29, 35, 42</textarea>
+          <p id="numbers-limits" class="sw-help">1–20,000 finite values; absolute value at most 1,000,000,000,000. Up to 1,000,000 characters. No exponents, thousands grouping, trailing decimal dots, empty comma/semicolon entries or other text. Nonzero values too small to represent are rejected.</p>
+          <div class="sw-actions">
+            <button id="reset-example" type="reset">Reset example</button>
+            <button id="clear-numbers" type="button">Clear</button>
+          </div>
+          <p id="statwell-status" class="sw-status" role="status" aria-live="polite" aria-atomic="true" data-state="empty">Enable JavaScript to calculate statistics.</p>
+          <noscript><p>This utility needs JavaScript. It runs locally and sends no data.</p></noscript>
+        </form>
+
+        <section class="sw-results" aria-labelledby="results-title">
+          <div class="sw-result-heading"><h2 id="results-title">Center &amp; spread</h2><span id="entry-count">No results</span></div>
+          <dl class="sw-stats">
+             <div><dt>Count</dt><dd id="out-count">n/a</dd></div>
+             <div><dt>Mean</dt><dd id="out-mean">n/a</dd></div>
+             <div><dt>Median</dt><dd id="out-median">n/a</dd></div>
+             <div><dt>Minimum</dt><dd id="out-min">n/a</dd></div>
+             <div><dt>Maximum</dt><dd id="out-max">n/a</dd></div>
+             <div><dt>Range</dt><dd id="out-range">n/a</dd></div>
+             <div><dt>Q1 · lower hinge</dt><dd id="out-q1">n/a</dd></div>
+             <div><dt>Q3 · upper hinge</dt><dd id="out-q3">n/a</dd></div>
+             <div><dt>Interquartile range</dt><dd id="out-iqr">n/a</dd></div>
+             <div><dt>Population SD · n</dt><dd id="out-populationSD">n/a</dd></div>
+             <div><dt>Sample SD · n − 1</dt><dd id="out-sampleSD">n/a</dd></div>
+          </dl>
+
+          <figure class="sw-distribution" id="distribution" hidden>
+            <figcaption>Distribution <span>whiskers show the full minimum–maximum range</span></figcaption>
+            <svg id="box-plot" viewBox="0 0 600 108" role="img" aria-labelledby="plot-title plot-description" focusable="false">
+              <title id="plot-title">Five-number distribution</title>
+              <desc id="plot-description">No distribution available.</desc>
+              <line class="sw-plot-axis" x1="28" x2="572" y1="78" y2="78" />
+              <line id="plot-range" class="sw-plot-line" x1="28" x2="572" y1="38" y2="38" />
+              <line id="plot-min" class="sw-plot-line" x1="28" x2="28" y1="24" y2="52" />
+              <line id="plot-max" class="sw-plot-line" x1="572" x2="572" y1="24" y2="52" />
+              <rect id="plot-box" x="28" y="18" width="544" height="40" />
+              <line id="plot-median" x1="300" x2="300" y1="12" y2="64" />
+              <text x="28" y="100">min</text><text x="572" y="100" text-anchor="end">max</text>
+            </svg>
+            <p id="distribution-text" class="sw-help"></p>
+          </figure>
+          <p class="sw-help sw-precision">Display uses up to 12 significant digits. Copies and CSV keep full available precision. Calculations use binary64 numbers, so decimal inputs may be rounded.</p>
+
+          <div class="sw-export">
+            <h3>Take the summary</h3>
+            <div class="sw-actions"><button id="copy-summary" type="button" disabled>Copy summary</button><button id="download-csv" type="button" disabled>Download CSV</button></div>
+            <p id="export-status" class="sw-help" role="status" aria-live="polite" aria-atomic="true"></p>
+            <details><summary>Plain-text summary</summary><pre id="summary-text" tabindex="0" aria-label="Statistics summary">No summary available.</pre></details>
+          </div>
+        </section>
+      </div>
+
+      <section class="sw-method" aria-labelledby="method-title">
+        <h2 id="method-title">How Statwell calculates</h2>
+        <div><p><strong>Tukey hinges.</strong> Sort a copy only when the values are out of order. Q1 and Q3 are the medians of the lower and upper halves. For an odd count, include the overall median in both halves. A singleton has equal minimum, hinges, median and maximum. IQR is Q3 − Q1.</p>
+        <p><strong>Stable arithmetic.</strong> The mean uses compensated summation. Standard deviations use a scaled, corrected two-pass calculation; population SD divides by n, sample SD by n − 1. Sample SD is undefined for a singleton. Rounding is for display only.</p>
+        <p>The preview uses full-range whiskers, not the 1.5 × IQR outlier rule. Nothing is uploaded, stored or tracked. Export happens only when you choose an action.</p></div>
+      </section>
+    </main>
+    <footer class="sw-footer"><a href="tools.html">More local tools</a><span>Statwell / descriptive statistics</span></footer>
+  </div>
+</body>
+</html>

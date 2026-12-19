@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111416">
+  <meta name="description" content="Calculate paper sizes, margins and content scale locally. Export print CSS without uploading a document.">
+  <title>Paperdesk: local print layout calculator</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="paperdesk.css">
+  <script src="paperdesk.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to calculator</a>
+  <div class="paperdesk-shell">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a></nav>
+      <span class="local-label">Local tool</span>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">Paperdesk</h1>
+        <p>Give your content room on the page. Check paper, margins and scale, then take the print CSS. Everything is calculated here; no document, upload or account needed.</p>
+      </section>
+      <noscript><p class="notice">Enable JavaScript to calculate a layout. No data leaves this page.</p></noscript>
+      <div class="workspace">
+        <section class="controls panel" aria-labelledby="settings-title">
+          <h2 id="settings-title">Set the page</h2>
+          <form id="paperdesk-form" novalidate>
+            <fieldset>
+              <legend>Paper</legend>
+              <div class="field-pair">
+                <label for="paper-preset">Size
+                  <select id="paper-preset" name="preset" aria-describedby="paper-preset-error">
+                    <optgroup label="ISO A series">
+                      <option value="a0">A0</option><option value="a1">A1</option><option value="a2">A2</option><option value="a3">A3</option><option value="a4" selected>A4</option><option value="a5">A5</option><option value="a6">A6</option>
+                    </optgroup>
+                    <optgroup label="US paper"><option value="letter">US Letter</option><option value="legal">US Legal</option><option value="tabloid">US Tabloid</option></optgroup>
+                  </select>
+                  <span class="field-error" id="paper-preset-error"></span>
+                </label>
+                <label for="orientation">Orientation
+                  <select id="orientation" name="orientation" aria-describedby="orientation-error"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+                  <span class="field-error" id="orientation-error"></span>
+                </label>
+              </div>
+            </fieldset>
+            <fieldset aria-describedby="margin-hint">
+              <legend>Page margins <span class="unit">mm</span></legend>
+              <p class="hint" id="margin-hint">0–2000 mm per side. Opposite margins must leave a positive width and height.</p>
+              <div class="field-pair">
+                <label for="margin-top">Top<input id="margin-top" name="marginTop" type="number" inputmode="decimal" min="0" max="2000" step="0.01" value="10" aria-describedby="margin-top-error"><span class="field-error" id="margin-top-error"></span></label>
+                <label for="margin-right">Right<input id="margin-right" name="marginRight" type="number" inputmode="decimal" min="0" max="2000" step="0.01" value="10" aria-describedby="margin-right-error"><span class="field-error" id="margin-right-error"></span></label>
+                <label for="margin-bottom">Bottom<input id="margin-bottom" name="marginBottom" type="number" inputmode="decimal" min="0" max="2000" step="0.01" value="10" aria-describedby="margin-bottom-error"><span class="field-error" id="margin-bottom-error"></span></label>
+                <label for="margin-left">Left<input id="margin-left" name="marginLeft" type="number" inputmode="decimal" min="0" max="2000" step="0.01" value="10" aria-describedby="margin-left-error"><span class="field-error" id="margin-left-error"></span></label>
+              </div>
+            </fieldset>
+            <fieldset aria-describedby="content-hint">
+              <legend>Content <span class="unit">mm</span></legend>
+              <p class="hint" id="content-hint">Original dimensions, 0.01–20000 mm. Content is centered inside the margins.</p>
+              <div class="field-pair">
+                <label for="content-width">Width<input id="content-width" name="contentWidth" type="number" inputmode="decimal" min="0.01" max="20000" step="0.01" value="180" aria-describedby="content-width-error"><span class="field-error" id="content-width-error"></span></label>
+                <label for="content-height">Height<input id="content-height" name="contentHeight" type="number" inputmode="decimal" min="0.01" max="20000" step="0.01" value="250" aria-describedby="content-height-error"><span class="field-error" id="content-height-error"></span></label>
+              </div>
+              <label for="scale">Scale <span class="unit">%</span><input id="scale" name="scale" type="number" inputmode="decimal" min="10" max="400" step="0.01" value="100" aria-describedby="scale-hint scale-error"><span class="field-error" id="scale-error"></span></label>
+              <p class="hint" id="scale-hint">10–400%. Enter ordinary decimals with up to 2 decimal places in every numeric field.</p>
+              <div class="fit-action"><button id="apply-fit" type="button" disabled>Apply fit scale</button><p class="hint" id="fit-note">A fit scale will appear here.</p></div>
+            </fieldset>
+            <button class="quiet" type="reset">Reset layout</button>
+          </form>
+        </section>
+        <section class="results panel" aria-labelledby="preview-heading">
+          <div class="section-heading"><h2 id="preview-heading">On the sheet</h2><output id="paper-dimensions" aria-label="Paper width and height">n/a</output></div>
+          <p id="paperdesk-status" role="status" aria-live="polite" aria-atomic="true" data-state="idle">Enter dimensions to calculate a layout.</p>
+          <figure class="preview">
+            <div class="preview-stage">
+              <svg id="page-preview" role="img" aria-labelledby="preview-title preview-description" xmlns="http://www.w3.org/2000/svg" hidden>
+                <title id="preview-title">Paper layout</title><desc id="preview-description">Enter valid dimensions to see the layout.</desc>
+                <rect id="paper-rect" class="paper-rect" x="0" y="0" width="210" height="297" />
+                <rect id="usable-rect" class="usable-rect" x="10" y="10" width="190" height="277" />
+                <rect id="content-rect" class="content-rect" x="15" y="23.5" width="180" height="250" />
+              </svg>
+              <p id="preview-placeholder">Correct the highlighted fields to see the page.</p>
+            </div>
+            <figcaption><span class="legend-key paper-key">Paper</span><span class="legend-key usable-key">Usable area</span><span class="legend-key content-key">Scaled content</span><span class="preview-note">Dimension-only preview. Zooms out to include overflow.</span></figcaption>
+          </figure>
+          <dl class="metrics">
+            <div><dt>Usable width × height</dt><dd id="usable-dimensions">n/a</dd></div>
+            <div><dt>Content at this scale</dt><dd id="scaled-dimensions">n/a</dd></div>
+            <div><dt>Usable area</dt><dd id="usable-area">n/a</dd></div>
+            <div><dt>Uncovered usable area</dt><dd id="unused-area">n/a</dd></div>
+            <div><dt>Width × height left over</dt><dd id="free-space">n/a</dd></div>
+            <div><dt>Maximum fit scale</dt><dd id="fit-scale">n/a</dd></div>
+          </dl>
+          <div class="remaining">
+            <h3>Paper edge to content</h3>
+            <p class="hint">Includes the page margins and extra space on each side. Negative space means content extends beyond the paper. Negative leftover width or height means overflow of the usable area.</p>
+            <dl class="edge-metrics"><div><dt>Top</dt><dd id="remaining-top">n/a</dd></div><div><dt>Right</dt><dd id="remaining-right">n/a</dd></div><div><dt>Bottom</dt><dd id="remaining-bottom">n/a</dd></div><div><dt>Left</dt><dd id="remaining-left">n/a</dd></div></dl>
+          </div>
+        </section>
+      </div>
+      <section class="export panel" aria-labelledby="export-heading">
+        <div class="section-heading"><h2 id="export-heading">Take the print rules</h2><div class="export-actions"><button id="copy-css" type="button" disabled>Copy CSS</button><button id="download-css" class="quiet" type="button" disabled>Download CSS</button></div></div>
+        <p id="css-help">Wrap each page in <code>.paperdesk-sheet</code> and its original-size content in <code>.paperdesk-content</code>. The rules set the page size, margins and centered scale. Review your browser’s print preview and printer limits before use.</p>
+        <label class="code-label" for="css-output">Generated print CSS</label>
+        <textarea id="css-output" rows="14" readonly disabled spellcheck="false" wrap="off" aria-describedby="css-help"></textarea>
+      </section>
+    </main>
+    <footer><span>Calculated locally. Nothing is saved or sent.</span><a href="tools.html">Explore the tools</a></footer>
+  </div>
+</body>
+</html>
