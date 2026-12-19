@@ -27,11 +27,15 @@ import amortize from "./amortize.browser.mjs";
 import splitLedger from "./split-ledger.browser.mjs";
 import daymark from "./daymark.browser.mjs";
 import codepoint from "./codepoint.browser.mjs";
+import netmask from "./netmask.browser.mjs";
+import radix from "./radix.browser.mjs";
+import unitwise from "./unitwise.browser.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "_site");
 const markerText = "github-portfolio/scripts/build-public.mjs generated directory v1\n";
-const widths = [360, 768, 1440];
+const allWidths = [360, 768, 1440];
+let widths = allWidths;
 const applications = new Map([
   ["tools.html", tools], ["tools-ru.html", tools], ["tablecraft.html", tablecraft],
   ["diffdesk.html", diffdesk], ["epoch-desk.html", epochDesk],
@@ -40,6 +44,7 @@ const applications = new Map([
   ["bytewise.html", bytewise], ["regex-lens.html", regexLens],
   ["line-patch.html", linePatch], ["outline.html", outline], ["amortize.html", amortize],
   ["split-ledger.html", splitLedger], ["daymark.html", daymark], ["codepoint.html", codepoint],
+  ["netmask.html", netmask], ["radix.html", radix], ["unitwise.html", unitwise],
 ]);
 const pages = ["index.html", "ru.html", "brief-builder.html", "pulse-queue-lab.html", "statefold.html", "watch-policy-lab.html", "lab.html", "tidepool.html", "tone-lab.html", ...applications.keys()];
 const mime = {
@@ -233,8 +238,15 @@ async function menus(page, publicPaths) {
 }
 
 async function filters(page) {
+  await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
   for (const [value, count] of [["all", 9], ["rust", 4], ["web", 4], ["worlds", 2]]) {
     await page.click(`.filter[data-filter="${value}"]`);
+    await wait(page, (expected) => {
+      const selected = [...document.querySelectorAll('.filter[aria-pressed="true"]')];
+      const status = document.querySelector("#filter-status").textContent;
+      const counts = status.match(/\d+/g) ?? [];
+      return selected.length === 1 && selected[0].dataset.filter === expected.value && counts.includes(String(expected.count));
+    }, { value, count });
     check(await page.evaluate(({ value, count }) => {
       const visible = [...document.querySelectorAll(".project")].filter((node) => getComputedStyle(node).display !== "none");
       const selected = [...document.querySelectorAll('.filter[aria-pressed="true"]')];
@@ -509,6 +521,13 @@ async function layout(page) {
 
 async function main() {
   check(process.argv.length === 2, "browser-test-takes-no-arguments");
+  const widthSelection = process.env.PORTFOLIO_BROWSER_WIDTHS;
+  if (widthSelection) {
+    const selected = widthSelection.split(",").map((value) => Number(value.trim()));
+    check(selected.length > 0 && selected.every((width) => allWidths.includes(width)) && new Set(selected).size === selected.length,
+      "invalid-browser-width-selection");
+    widths = selected;
+  }
   const files = await generatedFiles();
   const captures = await captureDirectory();
   let puppeteer;

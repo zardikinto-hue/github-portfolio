@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Convert signed integers of any size between bases 2 and 36 with exact whole-number arithmetic. Read binary, octal, decimal, hexadecimal and a custom base side by side, then copy or download the result.">
+  <meta name="theme-color" content="#111416">
+  <title>Radix — exact integer base converter for bases 2–36</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="radix.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to Radix</a>
+  <div class="site-shell rx-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+        <a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a>
+      </nav>
+      <span class="availability">local converter</span>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="rx-intro" aria-labelledby="page-title">
+        <div>
+          <p class="kicker">Base 2–36 / exact integers / sign and magnitude</p>
+          <h1 id="page-title">Radix</h1>
+        </div>
+        <p class="rx-lede">Convert a signed integer between any bases from 2 to 36 using exact whole-number arithmetic. Binary, octal, decimal, hexadecimal and a custom base sit side by side in one register, ready to copy or download as raw text or JSON. Nothing is rounded and nothing leaves this browser tab.</p>
+      </section>
+
+      <div class="rx-sheet">
+        <div class="rx-main">
+          <form class="rx-console" id="rx-form" novalidate aria-labelledby="rx-console-title">
+            <div>
+              <p class="rx-eyebrow">Input console</p>
+              <h2 id="rx-console-title">Convert an integer</h2>
+            </div>
+
+            <div class="rx-field">
+              <label for="rx-value">Integer to convert</label>
+              <textarea class="rx-input" id="rx-value" name="value" rows="3" cols="32" wrap="soft" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="e.g. -7FFF_FFFF_FFFF_FFFF" aria-describedby="rx-value-help rx-limits"></textarea>
+              <p class="rx-error" id="rx-value-error" hidden></p>
+              <p class="rx-field-help" id="rx-value-help">Optional leading <code>+</code> or <code>-</code>, then digits for the input base. Letter case is ignored. A single space or underscore may sit between digits.</p>
+            </div>
+
+            <div class="rx-bases">
+              <div class="rx-field">
+                <label for="rx-base">Input base</label>
+                <select class="rx-select" id="rx-base" name="base" aria-describedby="rx-base-help">
+                  <option value="2">2 · binary</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8 · octal</option>
+                  <option value="9">9</option>
+                  <option value="10" selected>10 · decimal</option>
+                  <option value="11">11</option>
+                  <option value="12">12</option>
+                  <option value="13">13</option>
+                  <option value="14">14</option>
+                  <option value="15">15</option>
+                  <option value="16">16 · hexadecimal</option>
+                  <option value="17">17</option>
+                  <option value="18">18</option>
+                  <option value="19">19</option>
+                  <option value="20">20</option>
+                  <option value="21">21</option>
+                  <option value="22">22</option>
+                  <option value="23">23</option>
+                  <option value="24">24</option>
+                  <option value="25">25</option>
+                  <option value="26">26</option>
+                  <option value="27">27</option>
+                  <option value="28">28</option>
+                  <option value="29">29</option>
+                  <option value="30">30</option>
+                  <option value="31">31</option>
+                  <option value="32">32</option>
+                  <option value="33">33</option>
+                  <option value="34">34</option>
+                  <option value="35">35</option>
+                  <option value="36">36</option>
+                </select>
+                <p class="rx-error" id="rx-base-error" hidden></p>
+                <p class="rx-field-help" id="rx-base-help">Digits allowed: 0–9.</p>
+              </div>
+              <div class="rx-field">
+                <label for="rx-custom">Custom output base</label>
+                <select class="rx-select" id="rx-custom" name="customBase" aria-describedby="rx-custom-help">
+                  <option value="2">2 · binary</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8 · octal</option>
+                  <option value="9">9</option>
+                  <option value="10">10 · decimal</option>
+                  <option value="11">11</option>
+                  <option value="12">12</option>
+                  <option value="13">13</option>
+                  <option value="14">14</option>
+                  <option value="15">15</option>
+                  <option value="16">16 · hexadecimal</option>
+                  <option value="17">17</option>
+                  <option value="18">18</option>
+                  <option value="19">19</option>
+                  <option value="20">20</option>
+                  <option value="21">21</option>
+                  <option value="22">22</option>
+                  <option value="23">23</option>
+                  <option value="24">24</option>
+                  <option value="25">25</option>
+                  <option value="26">26</option>
+                  <option value="27">27</option>
+                  <option value="28">28</option>
+                  <option value="29">29</option>
+                  <option value="30">30</option>
+                  <option value="31">31</option>
+                  <option value="32">32</option>
+                  <option value="33">33</option>
+                  <option value="34">34</option>
+                  <option value="35">35</option>
+                  <option value="36" selected>36</option>
+                </select>
+                <p class="rx-error" id="rx-custom-error" hidden></p>
+                <p class="rx-field-help" id="rx-custom-help">2 to 36. Shown as the last register row and added to exports.</p>
+              </div>
+            </div>
+
+            <div class="rx-actions">
+              <button class="rx-button rx-button-primary" id="rx-convert" type="submit">Convert</button>
+              <button class="rx-button" id="rx-example" type="button">Load example</button>
+              <button class="rx-button" id="rx-clear" type="button">Clear</button>
+            </div>
+
+            <label class="rx-check" for="rx-group"><input type="checkbox" id="rx-group" name="group"><span>Group digits in the register (display only)</span></label>
+
+            <p class="rx-status" id="rx-status" role="status" aria-live="polite">Enter an integer and choose Convert. Everything stays in this browser tab.</p>
+            <p class="rx-hint" id="rx-limits">Limit: 1,024 digits after the sign and separators are removed; leading zeros count. Outer whitespace is ignored, and spaces or underscores may separate digits one at a time. Press Ctrl+Enter in the field to convert.</p>
+          </form>
+
+          <section class="rx-register" aria-labelledby="rx-register-title">
+            <div class="rx-register-head">
+              <div>
+                <p class="rx-eyebrow">Register · sign and magnitude</p>
+                <h2 id="rx-register-title">Every base at once</h2>
+              </div>
+              <p class="rx-register-note">A minus sign applies to the whole number. Bit length counts the bits of the magnitude only; zero has bit length 0.</p>
+            </div>
+
+            <dl class="rx-facts" aria-label="Number facts">
+              <div class="rx-fact"><dt>Sign</dt><dd id="rx-fact-sign">—</dd></div>
+              <div class="rx-fact"><dt>Bit length</dt><dd id="rx-fact-bits">—</dd></div>
+              <div class="rx-fact"><dt>Digits read</dt><dd id="rx-fact-digits">—</dd></div>
+              <div class="rx-fact"><dt>Custom digits</dt><dd id="rx-fact-custom">—</dd></div>
+            </dl>
+
+            <p class="rx-empty" id="rx-empty">No number converted yet. Pick an input base, enter an integer and choose Convert.</p>
+
+            <dl class="rx-outputs" id="rx-outputs" aria-labelledby="rx-register-title" hidden>
+              <div class="rx-row">
+                <dt class="rx-row-label">
+                  <span class="rx-row-index" aria-hidden="true">02</span>
+                  <span class="rx-row-title"><span class="rx-row-name">Binary</span><span class="rx-row-base">base 2 · groups of 4</span></span>
+                </dt>
+                <dd class="rx-row-value"><code id="rx-out-bin">—</code></dd>
+              </div>
+              <div class="rx-row">
+                <dt class="rx-row-label">
+                  <span class="rx-row-index" aria-hidden="true">08</span>
+                  <span class="rx-row-title"><span class="rx-row-name">Octal</span><span class="rx-row-base">base 8 · groups of 3</span></span>
+                </dt>
+                <dd class="rx-row-value"><code id="rx-out-oct">—</code></dd>
+              </div>
+              <div class="rx-row">
+                <dt class="rx-row-label">
+                  <span class="rx-row-index" aria-hidden="true">10</span>
+                  <span class="rx-row-title"><span class="rx-row-name">Decimal</span><span class="rx-row-base">base 10 · groups of 3</span></span>
+                </dt>
+                <dd class="rx-row-value"><code id="rx-out-dec">—</code></dd>
+              </div>
+              <div class="rx-row">
+                <dt class="rx-row-label">
+                  <span class="rx-row-index" aria-hidden="true">16</span>
+                  <span class="rx-row-title"><span class="rx-row-name">Hexadecimal</span><span class="rx-row-base">base 16 · groups of 4</span></span>
+                </dt>
+                <dd class="rx-row-value"><code id="rx-out-hex">—</code></dd>
+              </div>
+              <div class="rx-row rx-row-custom">
+                <dt class="rx-row-label">
+                  <span class="rx-row-index" aria-hidden="true" id="rx-index-custom">36</span>
+                  <span class="rx-row-title"><span class="rx-row-name">Custom base</span><span class="rx-row-base" id="rx-meta-custom">base 36 · groups of 6</span></span>
+                </dt>
+                <dd class="rx-row-value"><code id="rx-out-custom">—</code></dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+
+        <section class="rx-export" aria-labelledby="rx-export-title">
+          <div class="rx-export-head">
+            <div>
+              <p class="rx-eyebrow">Export</p>
+              <h2 id="rx-export-title">Raw result, ready to paste</h2>
+              <p class="rx-export-note" id="rx-export-help">Plain text lists base 2, 8, 10 and 16, then the custom base when it differs from those four. JSON carries the input, bases, sign, bit length, digit count and every output. Grouping never reaches an export. Copy and download unlock only for a current, valid conversion.</p>
+            </div>
+            <div class="rx-export-actions">
+              <button class="rx-button" id="rx-copy-text" type="button" disabled>Copy text</button>
+              <button class="rx-button" id="rx-copy-json" type="button" disabled>Copy JSON</button>
+              <button class="rx-button" id="rx-download-txt" type="button" disabled>Download .txt</button>
+              <button class="rx-button" id="rx-download-json" type="button" disabled>Download .json</button>
+            </div>
+          </div>
+          <label class="rx-export-label" for="rx-export-text">Plain-text export</label>
+          <textarea class="rx-export-box" id="rx-export-text" rows="7" cols="40" wrap="off" readonly spellcheck="false" aria-describedby="rx-export-help" placeholder="Convert an integer to preview the plain-text export."></textarea>
+        </section>
+      </div>
+
+      <section class="rx-method" aria-labelledby="rx-method-title">
+        <h2 id="rx-method-title">How Radix stays exact</h2>
+        <div class="rx-method-copy">
+          <p><strong>Whole numbers only.</strong> Each input digit is checked against the chosen base and folded into one native <code>BigInt</code> with <code>value = value × base + digit</code>. Output digits come from the same integer, never from floating point, so arbitrarily long values stay exact.</p>
+          <p><strong>Sign and bit length.</strong> Outputs use sign and magnitude: a negative value carries one leading <code>-</code> and digits of its absolute value. Leading zeros are dropped, <code>+</code> is not printed, and <code>-0</code> or <code>+0</code> becomes zero with no sign. Bit length is the number of bits needed for the magnitude: 0 has bit length 0, 1 has 1, 255 has 8. Digits above 9 are printed as uppercase <code>A</code>–<code>Z</code>.</p>
+          <p><strong>Separators and bounds.</strong> Outer whitespace is ignored. Inside the number, a single space or underscore may separate groups of digits but cannot lead, trail, repeat or touch the sign. After the sign and separators are removed, the input may hold at most 1,024 digits, so the largest possible magnitude is <code>36¹⁰²⁴ − 1</code> (5,295 bits); hexadecimal fits in 4,096 bits. Bad bases, signs, separators and digits are reported before any conversion runs.</p>
+        </div>
+        <p class="rx-boundary">Runs entirely in this browser: no network requests, no storage, no accounts, no dependencies and no automatic saving. Reloading clears the workspace, and all numbers stay plain text.</p>
+      </section>
+    </main>
+    <footer><span>Radix / local base converter</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="radix.js"></script>
+</body>
+</html>

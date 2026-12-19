@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Convert length, mass, temperature, area, volume and speed with exact BigInt unit arithmetic. Shows the exact factor, rounds half-up with a precision note, and exports plain text or JSON offline in your browser.">
+  <meta name="theme-color" content="#111416">
+  <title>Unitwise — exact offline unit converter</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="unitwise.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to Unitwise</a>
+  <div class="site-shell uw-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+        <a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a>
+      </nav>
+      <span class="availability">local converter</span>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="uw-intro" aria-labelledby="page-title">
+        <div>
+          <p class="kicker">Value / unit / exact factor</p>
+          <h1 id="page-title">Unitwise</h1>
+        </div>
+        <p class="uw-lede">Convert within one category at a time using exact integer ratios instead of binary floating point. Results that terminate within 12 decimal places are shown in full; everything else is rounded half-up with the precision stated and the exact fraction kept in view. Copy or download the conversion as plain text or JSON.</p>
+      </section>
+
+      <div class="uw-workspace">
+        <section class="uw-panel uw-converter-panel" aria-labelledby="uw-converter-title">
+          <h2 class="sr-only" id="uw-converter-title">Convert a value</h2>
+          <div class="uw-tabs" role="tablist" aria-label="Unit category">
+            <button class="uw-tab" type="button" role="tab" id="uw-tab-length" data-category="length" aria-selected="true" aria-controls="uw-panel" tabindex="0">Length</button>
+            <button class="uw-tab" type="button" role="tab" id="uw-tab-mass" data-category="mass" aria-selected="false" aria-controls="uw-panel" tabindex="-1">Mass</button>
+            <button class="uw-tab" type="button" role="tab" id="uw-tab-temperature" data-category="temperature" aria-selected="false" aria-controls="uw-panel" tabindex="-1">Temperature</button>
+            <button class="uw-tab" type="button" role="tab" id="uw-tab-area" data-category="area" aria-selected="false" aria-controls="uw-panel" tabindex="-1">Area</button>
+            <button class="uw-tab" type="button" role="tab" id="uw-tab-volume" data-category="volume" aria-selected="false" aria-controls="uw-panel" tabindex="-1">Volume</button>
+            <button class="uw-tab" type="button" role="tab" id="uw-tab-speed" data-category="speed" aria-selected="false" aria-controls="uw-panel" tabindex="-1">Speed</button>
+          </div>
+
+          <div class="uw-panel-body" id="uw-panel" role="tabpanel" aria-labelledby="uw-tab-length" tabindex="0">
+            <div class="uw-category-bar">
+              <p class="uw-category-name" id="uw-category-name">Length</p>
+              <p class="uw-category-meta" id="uw-category-meta">8 units · exact factors to the meter (m)</p>
+            </div>
+
+            <form class="uw-form" id="uw-form" novalidate>
+              <div class="uw-converter">
+                <div class="uw-side uw-side-from">
+                  <label class="uw-label" for="uw-input">Value</label>
+                  <input class="uw-value-input" id="uw-input" name="value" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 12.5" value="12" aria-describedby="uw-limits">
+                  <label class="uw-sublabel" for="uw-from">From unit</label>
+                  <select class="uw-select" id="uw-from" name="from"></select>
+                </div>
+                <div class="uw-swap-wrap">
+                  <button class="uw-swap" id="uw-swap" type="button"><span class="uw-swap-icon" aria-hidden="true">⇄</span><span>Swap units</span></button>
+                </div>
+                <div class="uw-side uw-side-to">
+                  <span class="uw-label" id="uw-result-label">Result</span>
+                  <div class="uw-result" id="uw-result" role="group" aria-labelledby="uw-result-label" data-state="empty">
+                    <span class="uw-result-value" id="uw-result-value">—</span>
+                    <span class="uw-result-unit" id="uw-result-unit"></span>
+                  </div>
+                  <label class="uw-sublabel" for="uw-to">To unit</label>
+                  <select class="uw-select" id="uw-to" name="to"></select>
+                </div>
+              </div>
+              <p class="uw-error" id="uw-error" hidden></p>
+
+              <div class="uw-result-meta" id="uw-result-meta">
+                <span class="uw-badge" id="uw-badge" hidden>Exact</span>
+                <p class="uw-precision" id="uw-precision">No current conversion. Enter a value to see the exact precision details.</p>
+              </div>
+
+              <div class="uw-actions">
+                <div class="uw-action-buttons">
+                  <button class="uw-button uw-button-primary" id="uw-example" type="button">Load example</button>
+                  <button class="uw-button" id="uw-clear" type="button">Clear</button>
+                </div>
+                <p class="uw-live-note">Live conversion: every edit recalculates or clears the old result.</p>
+              </div>
+
+              <p class="uw-status" id="uw-status" role="status" aria-live="polite" data-state="valid">Example loaded: 12 in = 30.48 cm (exact).</p>
+              <p class="uw-hint" id="uw-limits">Signed decimals only: up to 15 digits before the decimal point, 12 after it and 32 characters in all. Blanks, fractions, exponents, commas, Infinity and NaN are rejected. Length, mass, area, volume and speed accept zero and positive values; temperature also accepts negatives down to absolute zero (0 K). Switching category or choosing Load example fills that category's example.</p>
+            </form>
+          </div>
+        </section>
+
+        <section class="uw-panel uw-explain" aria-labelledby="uw-explain-title">
+          <div class="uw-panel-head">
+            <div>
+              <p class="uw-eyebrow">Show the work</p>
+              <h2 id="uw-explain-title">Formula and exact factor</h2>
+            </div>
+          </div>
+          <dl class="uw-explanation" id="uw-explanation">
+            <div class="uw-exp-row"><dt id="uw-exp-formula-label">Formula</dt><dd id="uw-exp-formula">—</dd></div>
+            <div class="uw-exp-row"><dt id="uw-exp-worked-label">Worked</dt><dd id="uw-exp-worked">—</dd></div>
+            <div class="uw-exp-row uw-exp-row-factor"><dt id="uw-exp-factor-label">Exact factor</dt><dd id="uw-exp-factor">—</dd></div>
+            <div class="uw-exp-row"><dt id="uw-exp-defs-label">Exact definitions</dt><dd id="uw-exp-defs">—</dd></div>
+          </dl>
+          <p class="uw-explain-note">Every ratio in these lines is exact. A value is called exact only when its decimal terminates within 12 decimal places; otherwise the shown value is rounded and the exact fraction is listed beside it.</p>
+        </section>
+
+        <section class="uw-panel uw-export" aria-labelledby="uw-export-title">
+          <div class="uw-panel-head">
+            <div>
+              <p class="uw-eyebrow">Take the result with you</p>
+              <h2 id="uw-export-title">Export</h2>
+            </div>
+          </div>
+          <fieldset class="uw-format" id="uw-format">
+            <legend>Export format</legend>
+            <label class="uw-format-option"><input type="radio" name="uw-export-format" value="text" checked><span>Plain text</span></label>
+            <label class="uw-format-option"><input type="radio" name="uw-export-format" value="json"><span>JSON</span></label>
+          </fieldset>
+          <label class="uw-export-label" for="uw-export-preview">Export preview</label>
+          <textarea class="uw-export-box" id="uw-export-preview" rows="9" cols="40" readonly spellcheck="false" placeholder="Convert a valid value to generate an export."></textarea>
+          <div class="uw-export-actions">
+            <button class="uw-button" id="uw-copy" type="button" disabled>Copy text</button>
+            <button class="uw-button" id="uw-download" type="button" disabled>Download .txt</button>
+          </div>
+          <p class="uw-export-help" id="uw-export-help">Exports unlock only for a current, valid conversion; editing the value or swapping to an invalid state clears the preview and switches both buttons off. Plain text downloads as <code>unitwise-conversion.txt</code> and JSON as <code>unitwise-conversion.json</code>. Nothing is saved automatically.</p>
+        </section>
+      </div>
+
+      <section class="uw-method" aria-labelledby="method-title">
+        <h2 id="method-title">Exact by construction</h2>
+        <div class="uw-method-copy">
+          <p><strong>Integers, not floats.</strong> The input is parsed as a decimal into a BigInt fraction. Every unit is defined by an exact rational factor to its category's base unit, so the conversion is a single product and quotient of BigInt numerators and denominators. No value ever passes through a binary floating-point number.</p>
+          <p><strong>Precision and rounding.</strong> If the exact result terminates within 12 decimal places, it is shown in full and labelled exact. Otherwise it is rounded half-up (ties away from zero) to at most 12 decimal places, labelled rounded, and accompanied by the exact fraction. Trailing zeros after the decimal point are removed for display only.</p>
+          <p><strong>Physical limits.</strong> Temperature is affine and uses exact fractions: K = °C + 273.15 and K = (°F + 459.67) × 5/9. Values below absolute zero (0 K = -273.15 °C = -459.67 °F) are rejected. Length, mass, area, volume and speed are non-negative quantities, so negative inputs are rejected with a note; zero and positive values are accepted.</p>
+          <p><strong>Category boundaries.</strong> Units convert only inside their own category. Length uses 1 in = 25.4 mm, 1 ft = 12 in, 1 yd = 3 ft and 1 mi = 1760 yd. Mass uses 1 lb = 0.45359237 kg and 1 oz = 1/16 lb. Area uses 1 acre = 43560 ft² and 1 ha = 10000 m². Volume uses US liquid measures: 1 US gallon = 231 in³ = 473176473/125000000 L, 1 US fl oz = 1/128 US gallon, 1 tbsp = 1/2 US fl oz, 1 tsp = 1/3 US tbsp and 1 US cup = 8 US fl oz. Speed uses 1 mph = 1.609344 km/h and 1 knot (kn) = 1.852 km/h.</p>
+        </div>
+        <p class="uw-boundary">Unitwise runs entirely in this browser tab with a bounded input: no network requests, storage, accounts or automatic saving, and reloading resets the converter. All input is treated as plain text.</p>
+      </section>
+    </main>
+    <footer><span>Unitwise / exact offline unit converter</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="unitwise.js"></script>
+</body>
+</html>

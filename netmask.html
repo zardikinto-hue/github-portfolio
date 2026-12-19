@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="IPv4 CIDR calculator and equal-subnet planner. Compute network, broadcast, mask, wildcard and host range, read the octet breakdown, and list equal subnets as plain text or JSON in this browser.">
+  <meta name="theme-color" content="#111416">
+  <title>Netmask — IPv4 CIDR calculator and subnet planner</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="netmask.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to Netmask</a>
+  <div class="site-shell nm-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+        <a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a>
+      </nav>
+      <span class="availability">local tool</span>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="nm-intro" aria-labelledby="page-title">
+        <div>
+          <p class="kicker">IPv4 / CIDR / subnet plan</p>
+          <h1 id="page-title">Netmask</h1>
+        </div>
+        <p class="nm-lede">Enter an IPv4 address with its prefix to see the network, broadcast, subnet mask, wildcard and usable host range. Optionally split the network into equal, more-specific subnets. Copy or download the current valid result as plain text or JSON, all inside this browser tab.</p>
+      </section>
+
+      <div class="nm-workspace">
+        <form class="nm-panel nm-form" id="nm-form" novalidate aria-labelledby="nm-input-title">
+          <div class="nm-panel-head">
+            <div>
+              <p class="nm-eyebrow">01 / Input</p>
+              <h2 id="nm-input-title">Network and split prefix</h2>
+            </div>
+            <div class="nm-actions">
+              <button class="nm-button" id="nm-example" type="button">Load example</button>
+              <button class="nm-button" id="nm-clear" type="button">Clear</button>
+            </div>
+          </div>
+
+          <div class="nm-fields">
+            <div class="nm-field nm-field-cidr">
+              <label for="nm-cidr">IPv4 address with prefix</label>
+              <input id="nm-cidr" name="cidr" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="IPv4 address/prefix" aria-describedby="nm-cidr-help nm-cidr-error">
+              <p class="nm-help" id="nm-cidr-help">Four decimal octets 0-255, a slash, then a prefix 0-32. Leading zeros such as 010 or a /08 prefix are rejected.</p>
+              <p class="nm-error" id="nm-cidr-error" hidden></p>
+            </div>
+            <div class="nm-field nm-field-split">
+              <label for="nm-split">Split into prefix <span class="nm-optional">optional</span></label>
+              <div class="nm-affix">
+                <span aria-hidden="true">/</span>
+                <input id="nm-split" name="split" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="prefix" aria-describedby="nm-split-help nm-split-error">
+              </div>
+              <p class="nm-help" id="nm-split-help">More specific than the network prefix, up to /32. Leave empty for no split. At most 256 subnets are listed; the total count is always exact.</p>
+              <p class="nm-error" id="nm-split-error" hidden></p>
+            </div>
+          </div>
+
+          <p class="nm-status" id="nm-status" role="status" aria-live="polite">Enter an IPv4 CIDR and an optional split prefix. Everything stays in this browser tab.</p>
+        </form>
+
+        <section class="nm-panel nm-results" id="nm-results" aria-labelledby="nm-results-title" data-state="invalid">
+          <div class="nm-panel-head">
+            <div>
+              <p class="nm-eyebrow">02 / Network result</p>
+              <h2 id="nm-results-title">Network result</h2>
+            </div>
+            <p class="nm-meta" id="nm-out-meta">No valid network.</p>
+          </div>
+
+          <dl class="nm-summary" aria-label="Network summary">
+            <div class="nm-card nm-card-lead">
+              <dt>Network address with prefix</dt>
+              <dd><span id="nm-out-network">—</span></dd>
+              <dd class="nm-card-note" id="nm-lead-note">Host bits and totals appear for a valid entry.</dd>
+            </div>
+            <div class="nm-card nm-card-usable">
+              <dt>Usable hosts</dt>
+              <dd><span id="nm-out-usable">—</span></dd>
+              <dd class="nm-card-note" id="nm-out-usable-note">Appears for a valid network.</dd>
+            </div>
+            <div class="nm-card">
+              <dt>Broadcast address</dt>
+              <dd><span id="nm-out-broadcast">—</span></dd>
+            </div>
+            <div class="nm-card">
+              <dt>Subnet mask</dt>
+              <dd><span id="nm-out-mask">—</span></dd>
+            </div>
+            <div class="nm-card">
+              <dt>Wildcard mask</dt>
+              <dd><span id="nm-out-wildcard">—</span></dd>
+            </div>
+            <div class="nm-card">
+              <dt>First usable host</dt>
+              <dd><span id="nm-out-first">—</span></dd>
+            </div>
+            <div class="nm-card">
+              <dt>Last usable host</dt>
+              <dd><span id="nm-out-last">—</span></dd>
+            </div>
+            <div class="nm-card">
+              <dt>Total addresses</dt>
+              <dd><span id="nm-out-total">—</span></dd>
+              <dd class="nm-card-note" id="nm-out-total-note">Appears for a valid network.</dd>
+            </div>
+          </dl>
+
+          <div class="nm-profile">
+            <p class="nm-profile-note" id="nm-profile-note">Address profile appears for a valid entry.</p>
+            <ul class="nm-tags" id="nm-tags" aria-label="Address class and listed special-use ranges"></ul>
+          </div>
+
+          <section class="nm-section" aria-labelledby="nm-octet-title">
+            <div class="nm-section-head">
+              <div>
+                <h3 id="nm-octet-title">Octet and binary breakdown</h3>
+                <p class="nm-section-note">The strip shows the network address bits: network bits use the accent, host bits stay amber.</p>
+              </div>
+              <ul class="nm-legend" aria-label="Bit strip legend">
+                <li><span class="nm-swatch nm-swatch-net" aria-hidden="true"></span>Network bits</li>
+                <li><span class="nm-swatch nm-swatch-host" aria-hidden="true"></span>Host bits</li>
+              </ul>
+            </div>
+            <div class="nm-bits" id="nm-bits" aria-hidden="true"></div>
+            <p class="nm-bits-empty" id="nm-bits-empty">Bit strip appears for a valid entry.</p>
+            <p class="nm-empty" id="nm-octet-empty">Octet breakdown appears for a valid entry.</p>
+            <div class="nm-table-scroll" id="nm-octet-region" role="region" tabindex="0" aria-label="Octet and binary breakdown table; scroll horizontally to see every column">
+              <table class="nm-table nm-octet-table" id="nm-octet-table">
+                <caption>Entered address in decimal and 8-bit binary, the network form of each octet, and how its bits are used. Mixed octets are split between network and host bits.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Octet</th>
+                    <th scope="col">Entered</th>
+                    <th scope="col">Entered binary</th>
+                    <th scope="col">Network binary</th>
+                    <th scope="col">Bits</th>
+                  </tr>
+                </thead>
+                <tbody id="nm-octet-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="nm-section" aria-labelledby="nm-split-title">
+            <div class="nm-section-head">
+              <div>
+                <h3 id="nm-split-title">Equal subnet plan</h3>
+                <p class="nm-section-note" id="nm-split-note">Split plan appears for a valid entry.</p>
+              </div>
+              <p class="nm-split-summary" id="nm-split-summary">No split planned</p>
+            </div>
+            <div class="nm-table-scroll" id="nm-split-region" role="region" tabindex="0" aria-label="Equal subnet plan table; scroll horizontally to see every column">
+              <table class="nm-table nm-split-table" id="nm-split-table">
+                <caption>Equal subnets at the chosen split prefix, in ascending address order. Each row is one subnet with its broadcast address, first and last usable hosts, and usable host count.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Subnet</th>
+                    <th scope="col">Broadcast</th>
+                    <th scope="col">First host</th>
+                    <th scope="col">Last host</th>
+                    <th scope="col">Usable hosts</th>
+                  </tr>
+                </thead>
+                <tbody id="nm-split-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="nm-export" aria-labelledby="nm-export-title">
+            <div class="nm-export-head">
+              <div>
+                <h3 id="nm-export-title">Export the current result</h3>
+                <p class="nm-section-note">Plain text for reading and JSON for scripting. Both are generated from the current valid inputs and never fetched, stored or sent anywhere.</p>
+              </div>
+            </div>
+            <div class="nm-export-grid">
+              <div class="nm-export-card">
+                <div class="nm-export-card-head">
+                  <label for="nm-export-text">Plain text export</label>
+                  <span class="nm-file-meta">netmask.txt · text/plain</span>
+                </div>
+                <div class="nm-export-actions">
+                  <button class="nm-button" id="nm-copy-text" type="button" disabled>Copy text</button>
+                  <button class="nm-button nm-button-accent" id="nm-download-text" type="button" disabled>Download .txt</button>
+                </div>
+                <textarea class="nm-export-box" id="nm-export-text" rows="8" cols="40" wrap="off" readonly spellcheck="false" placeholder="A plain text report appears for a valid entry."></textarea>
+              </div>
+              <div class="nm-export-card">
+                <div class="nm-export-card-head">
+                  <label for="nm-export-json">JSON export</label>
+                  <span class="nm-file-meta">netmask.json · application/json</span>
+                </div>
+                <div class="nm-export-actions">
+                  <button class="nm-button" id="nm-copy-json" type="button" disabled>Copy JSON</button>
+                  <button class="nm-button nm-button-accent" id="nm-download-json" type="button" disabled>Download .json</button>
+                </div>
+                <textarea class="nm-export-box" id="nm-export-json" rows="8" cols="40" wrap="off" readonly spellcheck="false" placeholder="JSON appears for a valid entry."></textarea>
+              </div>
+            </div>
+            <p class="nm-export-note" id="nm-export-note" role="status" aria-live="polite">Exports unlock when the network and split prefix are valid.</p>
+          </section>
+        </section>
+      </div>
+
+      <section class="nm-method" aria-labelledby="nm-method-title">
+        <h2 id="nm-method-title">How the numbers are derived</h2>
+        <div class="nm-method-copy">
+          <p><strong>Masking.</strong> All arithmetic runs on unsigned 32-bit integers. The mask has the first <em>p</em> bits set and the rest clear; the network is the address AND the mask, the broadcast is the network OR the wildcard, and the wildcard is the bitwise complement of the mask.</p>
+          <p><strong>Hosts.</strong> A /0 through /30 reserves the network and broadcast addresses, so usable hosts are total addresses minus two. A /31 is a point-to-point link (RFC 3021) with both addresses usable, and a /32 is a single host route whose one address is usable.</p>
+          <p><strong>Labels and splits.</strong> Class A to E follows the first octet, and special-range labels follow RFC 1918, RFC 6598, loopback, link-local and the listed documentation and benchmarking blocks; they describe the entered address, not the whole subnet. A split prefix <em>s</em> more specific than <em>p</em> yields exactly 2<sup>s-p</sup> equal subnets of 2<sup>32-s</sup> addresses, listed from the network upward, with at most 256 rows shown.</p>
+          <p class="nm-boundary">Runs entirely in this browser: IPv4 only, no DNS lookups, no network requests, no storage and no dependencies. Reloading clears the form, and any text pasted into the fields is treated as data, never as markup.</p>
+        </div>
+      </section>
+    </main>
+    <footer><span>Netmask / IPv4 CIDR utility</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="netmask.js"></script>
+</body>
+</html>
