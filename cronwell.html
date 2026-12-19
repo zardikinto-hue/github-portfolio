@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cronwell explains standard five-field cron schedules and calculates upcoming local run times in your browser.">
+  <meta name="theme-color" content="#111416">
+  <title>Cronwell — cron schedule explainer</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="cronwell.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to Cronwell</a>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="cronwell.html" aria-label="Cronwell home">CR<span>/</span>W</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+        <a href="ru.html" lang="ru" hreflang="ru">Русский</a>
+      </nav>
+      <span class="availability"><i aria-hidden="true"></i> local utility</span>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <h1 id="page-title">Cron<span class="word-accent">well</span></h1>
+          <p class="lede">Read a five-field cron schedule in plain language, then see when it will run next in your local time zone.</p>
+          <p class="privacy-note"><span aria-hidden="true">◌</span> Runs entirely in this tab. No network requests, accounts or saved data.</p>
+        </div>
+        <aside class="timezone-card" aria-label="Local time zone">
+          <span class="micro-label">Your local time zone</span>
+          <strong id="timezone-label">Detecting local time zone…</strong>
+          <p>Run times use your device’s local clock and calendar.</p>
+        </aside>
+      </section>
+
+      <section class="workspace" aria-label="Cron schedule calculator">
+        <div class="input-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>What should run?</h2>
+            </div>
+            <span class="panel-mark" aria-hidden="true">5 FIELDS</span>
+          </div>
+
+          <form id="cron-form" novalidate>
+            <div class="field">
+              <label for="cron-expression">Cron expression</label>
+              <input id="cron-expression" name="expression" type="text" maxlength="256" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="*/15 9-17 * * 1-5" aria-describedby="expression-help" required>
+              <p class="field-help" id="expression-help">Minute hour day-of-month month day-of-week. Separate the five fields with spaces.</p>
+            </div>
+            <div class="expression-order" aria-label="Cron field order">
+              <span><b>minute</b><small>0–59</small></span>
+              <span><b>hour</b><small>0–23</small></span>
+              <span><b>day of month</b><small>1–31</small></span>
+              <span><b>month</b><small>1–12</small></span>
+              <span><b>day of week</b><small>0–7</small></span>
+            </div>
+            <div class="form-actions">
+              <button class="button button-primary" id="run-button" type="submit">Explain &amp; calculate</button>
+              <button class="quiet-button" id="clear-button" type="button">Clear</button>
+            </div>
+            <p class="form-status" id="form-status" role="status" aria-live="polite" aria-atomic="true" data-state="idle">Enter a five-field expression, then choose Explain &amp; calculate.</p>
+          </form>
+
+          <div class="examples" aria-labelledby="examples-title">
+            <h3 id="examples-title">Try an example</h3>
+            <div class="example-list">
+              <button class="example-button" type="button" data-expression="*/15 9-17 * * 1-5"><code>*/15 9-17 * * 1-5</code><span>Every 15 minutes, weekdays during the 9–17 hours</span></button>
+              <button class="example-button" type="button" data-expression="0 9 1,15 * *"><code>0 9 1,15 * *</code><span>At 09:00 on the 1st and 15th of each month</span></button>
+              <button class="example-button" type="button" data-expression="30 8 * * 1"><code>30 8 * * 1</code><span>At 08:30 every Monday</span></button>
+              <button class="example-button" type="button" data-expression="0 9 1 * 1"><code>0 9 1 * 1</code><span>At 09:00 on the 1st or every Monday</span></button>
+            </div>
+            <p class="examples-note">Choose an example to fill the field, then run it.</p>
+          </div>
+        </div>
+
+        <div class="output-column">
+          <section class="empty-panel" id="empty-panel" aria-live="polite">
+            <div class="empty-mark" aria-hidden="true"><span>CRONWELL / LOCAL</span><strong>—</strong></div>
+            <h2>Ready when you are.</h2>
+            <p>Your field-by-field explanation and the next five run times will appear here.</p>
+          </section>
+
+          <section class="result-panel" id="result-panel" aria-labelledby="result-title" hidden>
+            <h2 class="result-title" id="result-title">Schedule explained</h2>
+            <p class="result-expression"><code id="result-expression"></code></p>
+            <p class="day-rule" id="day-rule"></p>
+            <dl class="field-breakdown" id="field-breakdown"></dl>
+            <div class="runs-heading">
+              <div>
+                <h3 id="run-count">Next runs</h3>
+              </div>
+              <span class="run-zone" id="run-zone"></span>
+            </div>
+            <ol class="run-list" id="run-list" aria-label="Next run times in local time" aria-live="polite"></ol>
+            <p class="search-note" id="search-note"></p>
+            <p class="no-runs" id="no-runs" hidden>No matching run was found within the search horizon.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="reference" aria-labelledby="rules-title">
+        <div class="reference-heading">
+          <h2 id="rules-title">Five fields. A few clear rules.</h2>
+        </div>
+        <div class="reference-grid">
+          <article>
+            <h3>Field order</h3>
+            <p><code>minute hour day-of-month month day-of-week</code>. Numeric values only: month names and weekday names are unsupported.</p>
+          </article>
+          <article>
+            <h3>Lists, ranges, steps</h3>
+            <p><code>1,5,9</code> selects a list; <code>9-17</code> includes both ends; <code>*/15</code> steps through a field. A step can follow a number or range too.</p>
+          </article>
+          <article>
+            <h3>Weekdays</h3>
+            <p>Day-of-week uses <code>0</code> or <code>7</code> for Sunday, then <code>1</code> Monday through <code>6</code> Saturday.</p>
+          </article>
+          <article>
+            <h3>Two day fields</h3>
+            <p>If neither day field contains <code>*</code>, either one may match (OR). If either contains <code>*</code>, both must match (AND); <code>*/step</code> still limits that field to selected values.</p>
+          </article>
+          <article>
+            <h3>Bounded search</h3>
+            <p>Next runs are searched over at most 1,830 local calendar days. If fewer than five are found, Cronwell reports the horizon and stops.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>Cronwell / local cron utility</span><span>No network · no storage</span></footer>
+  </div>
+  <script src="cronwell.js"></script>
+</body>
+</html>

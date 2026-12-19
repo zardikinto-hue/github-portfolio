@@ -30,6 +30,8 @@ import codepoint from "./codepoint.browser.mjs";
 import netmask from "./netmask.browser.mjs";
 import radix from "./radix.browser.mjs";
 import unitwise from "./unitwise.browser.mjs";
+import clampcraft from "./clampcraft.browser.mjs";
+import cronwell from "./cronwell.browser.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "_site");
@@ -45,6 +47,7 @@ const applications = new Map([
   ["line-patch.html", linePatch], ["outline.html", outline], ["amortize.html", amortize],
   ["split-ledger.html", splitLedger], ["daymark.html", daymark], ["codepoint.html", codepoint],
   ["netmask.html", netmask], ["radix.html", radix], ["unitwise.html", unitwise],
+  ["clampcraft.html", clampcraft], ["cronwell.html", cronwell],
 ]);
 const pages = ["index.html", "ru.html", "brief-builder.html", "pulse-queue-lab.html", "statefold.html", "watch-policy-lab.html", "lab.html", "tidepool.html", "tone-lab.html", ...applications.keys()];
 const mime = {

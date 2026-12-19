@@ -27,6 +27,8 @@ export const PUBLIC_FILES = Object.freeze([
   "netmask.html", "netmask.css", "netmask.js",
   "radix.html", "radix.css", "radix.js",
   "unitwise.html", "unitwise.css", "unitwise.js",
+  "clampcraft.html", "clampcraft.css", "clampcraft.js",
+  "cronwell.html", "cronwell.css", "cronwell.js",
   "url-works.html", "url-works.css", "url-works.js",
   "bytewise.html", "bytewise.css", "bytewise.js",
   "regex-lens.html", "regex-lens.css", "regex-lens.js", "regex-lens-worker.js",

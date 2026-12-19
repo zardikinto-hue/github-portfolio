@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Generate responsive CSS clamp() values for fluid type and spacing.">
+  <meta name="theme-color" content="#111416">
+  <title>Clampcraft — fluid CSS value generator</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="clampcraft.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to Clampcraft</a>
+  <div class="site-shell clampcraft-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="ru.html" lang="ru">Русский</a>
+        <a href="tools.html">Tools</a>
+      </nav>
+      <span class="availability">local tool</span>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="clamp-intro" aria-labelledby="page-title">
+        <div>
+          <h1 id="page-title">Clampcraft</h1>
+        </div>
+        <p class="clamp-lede">Set the small and large ends of a size range. Clampcraft writes the fluid rule between them and lets you preview it at any viewport width.</p>
+      </section>
+
+      <section class="clamp-workspace" aria-label="Fluid CSS value generator">
+        <form class="clamp-controls" id="clamp-form" novalidate>
+          <div class="controls-heading">
+            <h2>Set the range</h2>
+            <p>Use pixels for CSS sizes and viewport widths.</p>
+          </div>
+
+          <fieldset class="value-group">
+            <legend>CSS size</legend>
+            <p class="group-help" id="size-help">The value grows from the minimum to the maximum.</p>
+            <div class="field-grid">
+              <div class="number-field">
+                <label for="min-size">Minimum size</label>
+                <div class="number-control">
+                  <input id="min-size" name="minSize" type="number" min="0" max="1000" step="any" value="16" inputmode="decimal" aria-invalid="false" aria-describedby="size-help min-size-error">
+                  <span aria-hidden="true">px</span>
+                </div>
+                <span class="field-error" id="min-size-error"></span>
+              </div>
+              <div class="number-field">
+                <label for="max-size">Maximum size</label>
+                <div class="number-control">
+                  <input id="max-size" name="maxSize" type="number" min="0" max="1000" step="any" value="24" inputmode="decimal" aria-invalid="false" aria-describedby="size-help max-size-error">
+                  <span aria-hidden="true">px</span>
+                </div>
+                <span class="field-error" id="max-size-error"></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="value-group">
+            <legend>Viewport width</legend>
+            <p class="group-help" id="viewport-help">The fluid range starts and stops at these widths.</p>
+            <div class="field-grid">
+              <div class="number-field">
+                <label for="min-viewport">Minimum width</label>
+                <div class="number-control">
+                  <input id="min-viewport" name="minViewport" type="number" min="1" max="10000" step="any" value="360" inputmode="decimal" aria-invalid="false" aria-describedby="viewport-help min-viewport-error">
+                  <span aria-hidden="true">px</span>
+                </div>
+                <span class="field-error" id="min-viewport-error"></span>
+              </div>
+              <div class="number-field">
+                <label for="max-viewport">Maximum width</label>
+                <div class="number-control">
+                  <input id="max-viewport" name="maxViewport" type="number" min="1" max="10000" step="any" value="1440" inputmode="decimal" aria-invalid="false" aria-describedby="viewport-help max-viewport-error">
+                  <span aria-hidden="true">px</span>
+                </div>
+                <span class="field-error" id="max-viewport-error"></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="property-field">
+            <label for="css-property">Apply the value to</label>
+            <select id="css-property" name="property" aria-describedby="property-help">
+              <option value="font-size">Font size</option>
+              <option value="padding">Padding</option>
+              <option value="margin">Margin</option>
+              <option value="gap">Gap</option>
+            </select>
+            <span class="group-help" id="property-help">Change the declaration in the generated rule.</span>
+          </div>
+        </form>
+
+        <div class="clamp-results">
+          <section class="preview-section" aria-labelledby="preview-heading">
+            <div class="section-heading-row">
+              <div>
+                <h2 id="preview-heading">Live preview</h2>
+                <p>Move the viewport to see the calculated size.</p>
+              </div>
+              <p class="preview-readout"><span id="preview-property-name">Font size</span><output id="preview-size" aria-live="polite">19.02px</output></p>
+            </div>
+            <div class="preview-width-control">
+              <label for="preview-viewport">Simulated viewport</label>
+              <div class="range-row">
+                  <input id="preview-viewport" type="range" min="320" max="1920" step="any" value="768" aria-describedby="preview-width-help">
+                <output id="preview-width" for="preview-viewport">768px</output>
+              </div>
+              <span class="sr-only" id="preview-width-help">Adjust the simulated viewport width from 320 to 1920 pixels.</span>
+            </div>
+            <div class="preview-demo" id="preview-demo" data-property="font-size">
+              <div class="preview-surface">
+                <p class="preview-copy">A little more room to read.</p>
+                <div class="preview-pair" aria-hidden="true"><i></i><i></i></div>
+              </div>
+              <div class="preview-measure" aria-hidden="true"><span id="preview-measure-fill"></span></div>
+            </div>
+            <p class="preview-note">The sample illustrates one value in context. Check the result in your own layout before shipping it.</p>
+          </section>
+
+          <section class="css-export" aria-labelledby="export-heading">
+            <div class="export-heading-row">
+              <div>
+                <h2 id="export-heading">Generated CSS</h2>
+                <p>A complete rule with the selected property and fluid value.</p>
+              </div>
+              <div class="export-actions">
+                <button class="quiet-button" id="copy-css" type="button">Copy CSS</button>
+                <button class="quiet-button" id="download-css" type="button">Download .css</button>
+              </div>
+            </div>
+            <pre class="css-output" id="css-output" aria-label="Generated CSS"></pre>
+          </section>
+        </div>
+      </section>
+      <p class="clamp-status" id="clamp-status" role="status" aria-live="polite" aria-atomic="true" data-state="ready">Range is valid. CSS is ready to export.</p>
+    </main>
+
+    <footer><span>Clampcraft / fluid CSS values</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="clampcraft.js"></script>
+</body>
+</html>

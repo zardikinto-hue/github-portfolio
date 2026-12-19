@@ -40,6 +40,8 @@ The page is intentionally self-contained:
 | Netmask | IPv4 CIDR breakdown and bounded equal-subnet planning |
 | Radix | Exact signed integer base conversion for bases 2–36 |
 | Unitwise | Exact unit conversion across six everyday categories |
+| Clampcraft | Responsive CSS `clamp()` values for fluid type and spacing |
+| Cronwell | Five-field cron explanations and upcoming local run times |
 
 Browse the searchable [tools collection](tools.html), also available
 [in Russian](tools-ru.html). Application interfaces are in English. Inputs stay
