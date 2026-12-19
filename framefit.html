@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111416">
+  <meta name="description" content="Calculate local image fit geometry and export object-fit CSS without uploading an image.">
+  <title>Framefit — local image layout calculator</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="framefit.css">
+  <script src="framefit.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to calculator</a>
+  <div class="framefit-shell">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+      </nav>
+      <span class="availability"><i aria-hidden="true"></i>Local tool</span>
+    </header>
+
+      <main id="main" tabindex="-1">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <h1 id="page-title">Frame<span class="word-accent">fit</span></h1>
+        </div>
+        <p class="intro-copy">Map an image’s dimensions into a target box. Compare browser fit modes, inspect crop, and copy the CSS. Your image stays yours: this preview is a procedural specimen, and no image is requested or uploaded.</p>
+      </section>
+
+      <form id="framefit-form" novalidate>
+        <div class="workspace">
+          <section class="panel controls-panel" aria-labelledby="inputs-title">
+            <div class="panel-heading">
+              <h2 id="inputs-title">Set the frame</h2>
+            </div>
+
+            <fieldset class="dimension-group">
+              <legend>Source image</legend>
+              <label class="number-control" for="source-width">
+                <span>Width <span class="unit">px</span></span>
+                <input id="source-width" name="sourceWidth" type="number" inputmode="decimal" min="0.01" max="1000000" step="any" value="1600" aria-describedby="source-width-error">
+                <span class="field-error" id="source-width-error"></span>
+              </label>
+              <label class="number-control" for="source-height">
+                <span>Height <span class="unit">px</span></span>
+                <input id="source-height" name="sourceHeight" type="number" inputmode="decimal" min="0.01" max="1000000" step="any" value="900" aria-describedby="source-height-error">
+                <span class="field-error" id="source-height-error"></span>
+              </label>
+            </fieldset>
+
+            <fieldset class="dimension-group">
+              <legend>Target box</legend>
+              <label class="number-control" for="box-width">
+                <span>Width <span class="unit">px</span></span>
+                <input id="box-width" name="boxWidth" type="number" inputmode="decimal" min="0.01" max="1000000" step="any" value="640" aria-describedby="box-width-error">
+                <span class="field-error" id="box-width-error"></span>
+              </label>
+              <label class="number-control" for="box-height">
+                <span>Height <span class="unit">px</span></span>
+                <input id="box-height" name="boxHeight" type="number" inputmode="decimal" min="0.01" max="1000000" step="any" value="480" aria-describedby="box-height-error">
+                <span class="field-error" id="box-height-error"></span>
+              </label>
+            </fieldset>
+
+            <label class="select-control" for="fit-mode">
+              <span>Object fit</span>
+              <select id="fit-mode" name="mode">
+                <option value="contain">contain</option>
+                <option value="cover" selected>cover</option>
+                <option value="fill">fill</option>
+                <option value="none">none</option>
+                <option value="scale-down">scale-down</option>
+              </select>
+            </label>
+
+            <fieldset class="position-group">
+              <legend>Object position <span class="unit">0–100%</span></legend>
+              <label class="number-control" for="position-x">
+                <span>Horizontal <span class="unit">%</span></span>
+                <input id="position-x" name="positionX" type="number" inputmode="decimal" min="0" max="100" step="any" value="50" aria-describedby="position-x-error">
+                <span class="field-error" id="position-x-error"></span>
+              </label>
+              <label class="number-control" for="position-y">
+                <span>Vertical <span class="unit">%</span></span>
+                <input id="position-y" name="positionY" type="number" inputmode="decimal" min="0" max="100" step="any" value="50" aria-describedby="position-y-error">
+                <span class="field-error" id="position-y-error"></span>
+              </label>
+            </fieldset>
+            <p class="limits-note">Dimensions must be between 0.01 and 1,000,000 px. Position accepts 0–100%.</p>
+          </section>
+
+          <section class="panel preview-panel" aria-labelledby="preview-title">
+            <div class="panel-heading preview-heading">
+              <div>
+                <h2 id="preview-title">Crop preview</h2>
+              </div>
+            </div>
+            <div class="preview-stage">
+              <div class="preview-frame" id="preview-frame" role="img" aria-label="Procedural geometric specimen preview showing the image crop and focal mark">
+                <svg class="specimen-art" id="specimen-art" viewBox="0 0 800 450" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="specimen-ground" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#f0c884"></stop>
+                      <stop offset="1" stop-color="#d28b55"></stop>
+                    </linearGradient>
+                    <pattern id="specimen-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                      <path d="M40 0H0V40" fill="none" stroke="#111416" stroke-opacity=".18" stroke-width="1"></path>
+                    </pattern>
+                  </defs>
+                  <rect width="800" height="450" fill="url(#specimen-ground)"></rect>
+                  <rect width="800" height="450" fill="url(#specimen-grid)"></rect>
+                  <path d="M70 370 275 96 505 370Z" fill="#1b5557"></path>
+                  <path d="M262 370 460 60 735 370Z" fill="#79e0d3"></path>
+                  <circle cx="505" cy="205" r="108" fill="#111416"></circle>
+                  <circle cx="505" cy="205" r="78" fill="#e9e4d9"></circle>
+                  <circle cx="505" cy="205" r="47" fill="#79e0d3"></circle>
+                  <path d="M505 115V295M415 205H595" stroke="#f2b25b" stroke-width="4"></path>
+                   <circle cx="505" cy="205" r="18" fill="none" stroke="#f2b25b" stroke-width="3"></circle>
+                   <circle cx="505" cy="205" r="4" fill="#f2b25b"></circle>
+                </svg>
+              </div>
+              <p class="preview-placeholder" id="preview-placeholder" hidden>Enter valid values to place the specimen in this frame.</p>
+            </div>
+            <p class="preview-caption" id="preview-caption">Focal alignment: <strong id="focal-position">50% × 50%</strong>. The amber target is part of the specimen.</p>
+
+            <div class="readouts" role="group" aria-label="Calculated image geometry">
+              <div class="readout">
+                <span id="rendered-size-label">Rendered image</span>
+                <output id="rendered-size" aria-labelledby="rendered-size-label">—</output>
+              </div>
+              <div class="readout">
+                <span id="crop-overflow-label">Cropped overflow</span>
+                <output id="crop-overflow" aria-labelledby="crop-overflow-label">—</output>
+              </div>
+              <div class="readout readout-wide">
+                <span id="visible-area-label">Estimated source area visible</span>
+                <output id="visible-area" aria-labelledby="visible-area-label">—</output>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel export-panel" aria-labelledby="css-title">
+            <div class="panel-heading export-heading">
+              <div>
+                <h2 id="css-title">Ready to use</h2>
+              </div>
+              <div class="export-actions">
+                <button class="button button-secondary" id="copy-css" type="button" disabled>Copy CSS</button>
+                <button class="button button-primary" id="download-css" type="button" disabled>Download</button>
+              </div>
+            </div>
+            <pre class="css-output" id="css-output" tabindex="0" aria-label="Generated CSS"></pre>
+            <p class="css-note">Apply these declarations to the image element. The ratio describes the target box.</p>
+            <p class="status" id="framefit-status" role="status" aria-live="polite" aria-atomic="true" data-state="ready">Loading layout…</p>
+          </section>
+        </div>
+      </form>
+    </main>
+
+    <footer>
+      <span>Framefit calculates layout locally.</span>
+      <a href="tools.html">Browse all tools <span aria-hidden="true">↗</span></a>
+    </footer>
+  </div>
+</body>
+</html>

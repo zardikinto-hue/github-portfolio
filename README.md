@@ -42,6 +42,8 @@ The page is intentionally self-contained:
 | Unitwise | Exact unit conversion across six everyday categories |
 | Clampcraft | Responsive CSS `clamp()` values for fluid type and spacing |
 | Cronwell | Five-field cron explanations and upcoming local run times |
+| Hueboard | Eleven-step monochrome palettes with black and white contrast checks |
+| Framefit | Image fit and crop geometry with `object-fit` CSS output |
 
 Browse the searchable [tools collection](tools.html), also available
 [in Russian](tools-ru.html). Application interfaces are in English. Inputs stay

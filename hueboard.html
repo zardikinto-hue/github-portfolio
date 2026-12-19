@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build and export an accessible 11-step color palette from a local sRGB hex value.">
+  <meta name="theme-color" content="#111416">
+  <title>Hueboard — tonal palette tool</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="hueboard.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to Hueboard</a>
+  <div class="site-shell hueboard-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="ru.html" lang="ru">Русский</a>
+        <a href="tools.html">Tools</a>
+      </nav>
+      <span class="availability">local tool</span>
+    </header>
+
+    <main id="main-content" data-hueboard tabindex="-1">
+      <section class="hue-intro" aria-labelledby="page-title">
+        <div>
+          <h1 id="page-title">Hueboard</h1>
+        </div>
+        <p class="hue-lede">Build an 11-step tonal palette from one hex color. Check every tone against black and white, then export the tokens as CSS custom properties.</p>
+      </section>
+
+      <section class="hue-workspace" aria-label="Palette generator">
+        <aside class="hue-controls" aria-labelledby="source-heading">
+          <div class="section-rule">
+            <h2 id="source-heading">Choose a color</h2>
+            <p class="section-copy" id="seed-help">Enter a strict sRGB hex value in #RGB or #RRGGBB form. The # is required; alpha is not supported.</p>
+          </div>
+
+          <div class="seed-field">
+            <label for="seed-hex">Seed color</label>
+            <div class="seed-input-row">
+              <input id="seed-hex" class="hex-input" type="text" value="#0D0F10" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-describedby="seed-help seed-error" aria-errormessage="seed-error" aria-invalid="false">
+              <label class="picker-label" for="seed-picker"><span class="sr-only">Choose seed color</span><input id="seed-picker" type="color" value="#0D0F10" aria-label="Choose seed color"></label>
+            </div>
+            <p class="field-error" id="seed-error" hidden>Use #RGB or #RRGGBB with hexadecimal digits only.</p>
+          </div>
+
+          <div class="method-note" aria-labelledby="method-heading">
+            <h3 id="method-heading">How the scale works</h3>
+            <p>Hue and saturation follow the seed. Lightness moves in equal HSL steps from 4% to 96%, inclusive. That gives 11 stops, from near-black to near-white.</p>
+          </div>
+
+          <div class="export-panel" aria-labelledby="export-heading">
+            <div class="export-heading-row">
+              <div>
+                <h2 id="export-heading">CSS tokens</h2>
+              </div>
+            </div>
+            <p class="section-copy">Each tone exports with its recommended black or white foreground.</p>
+            <div class="export-actions">
+              <button class="quiet-button" id="copy-css" type="button" disabled>Copy CSS</button>
+              <button class="quiet-button" id="download-css" type="button" disabled>Download .css</button>
+            </div>
+            <pre class="css-output" id="css-output" tabindex="0" aria-label="Generated CSS custom properties"></pre>
+          </div>
+        </aside>
+
+        <section class="hue-results" aria-labelledby="palette-heading">
+          <div class="palette-heading-row">
+            <div>
+              <h2 id="palette-heading">Eleven tones</h2>
+            </div>
+            <p class="palette-summary" id="palette-summary">11 stops · HSL lightness 4%–96%</p>
+          </div>
+          <ol class="token-grid" id="token-grid" aria-label="Generated palette tokens"></ol>
+          <p class="contrast-note">Contrast ratios use WCAG relative luminance with unrounded values. The recommended foreground is whichever of black or white has the higher ratio.</p>
+        </section>
+      </section>
+
+      <p class="hue-status" id="hue-status" role="status" aria-live="polite">Generating palette from #0D0F10.</p>
+    </main>
+
+    <footer><span>Hueboard / local palette tool</span><span>No requests, no storage</span></footer>
+  </div>
+  <script src="hueboard.js"></script>
+</body>
+</html>

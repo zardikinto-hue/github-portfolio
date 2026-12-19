@@ -34,6 +34,8 @@
     'unitwise.html': 'единицы измерения конвертер длина масса температура площадь объём объем скорость',
     'clampcraft.html': 'css clamp адаптивный размер типографика шрифт масштаб отступы viewport fluid',
     'cronwell.html': 'расписание cron crontab повтор следующий запуск минута час день недели месяц',
+    'hueboard.html': 'цвет палитра оттенки монохром монохромная hex контраст доступность css',
+    'framefit.html': 'изображение картинка кадрирование обрезка размер позиция object-fit object-position',
   };
   if (russian) for (const entry of entries) {
     const link = entry.querySelector('h2 a');
