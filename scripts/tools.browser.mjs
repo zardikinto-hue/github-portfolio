@@ -1,8 +1,9 @@
 export default async function tools(page, { check }) {
   const visible = () => page.$$eval('.tool-entry', (nodes) => nodes.filter((node) => !node.hidden).length);
-  check(await visible() === 34, 'tools-initial-count');
+  check(await visible() === 36, 'tools-initial-count');
   await page.select('#tool-category', 'time');
-  check(await visible() === 4, 'tools-time-filter');
+  check(await visible() === 6, 'tools-time-filter');
+  check(await page.$$eval('.tool-entry:not([hidden]) a', (nodes) => ['subshift.html', 'calforge.html'].every((href) => nodes.some((node) => node.getAttribute('href') === href))), 'tools-new-time-routes');
   await page.select('#tool-category', 'data');
   check(await visible() === 13, 'tools-data-filter');
   await page.type('#tool-query', 'CSV');
@@ -10,7 +11,7 @@ export default async function tools(page, { check }) {
   await page.type('#tool-query', ' nonexistent');
   check(await visible() === 0 && await page.$eval('#tool-empty', (node) => !node.hidden), 'tools-empty-state');
   await page.click('#tool-clear');
-  check(await visible() === 34 && await page.$eval('#tool-query', (node) => node === document.activeElement), 'tools-clear-focus');
+  check(await visible() === 36 && await page.$eval('#tool-query', (node) => node === document.activeElement), 'tools-clear-focus');
   await page.select('#tool-category', 'planning');
   check(await visible() === 6, 'tools-planning-filter');
   await page.click('#tool-clear');
@@ -38,6 +39,17 @@ export default async function tools(page, { check }) {
   await page.type('#tool-query', 'set difference');
   check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node) => node.getAttribute('href') === 'setwise.html'), 'tools-setwise-search');
   await page.click('#tool-clear');
+  for (const [query, href, label] of [
+    ['subtitles shift', 'subshift.html', 'tools-subshift-search'],
+    ['srt vtt', 'subshift.html', 'tools-subshift-formats-search'],
+    ['calendar event', 'calforge.html', 'tools-calforge-search'],
+    ['ics all-day', 'calforge.html', 'tools-calforge-format-search'],
+  ]) {
+    await page.select('#tool-category', 'time');
+    await page.type('#tool-query', query);
+    check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node, target) => node.getAttribute('href') === target, href), label);
+    await page.click('#tool-clear');
+  }
   if (await page.$eval('html', (node) => node.lang === 'ru')) {
     await page.type('#tool-query', 'сортировка');
     check(await visible() === 1, 'tools-russian-search-alias');
@@ -81,5 +93,14 @@ export default async function tools(page, { check }) {
     await page.type('#tool-query', 'списки разница пересечение');
     check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node) => node.getAttribute('href') === 'setwise.html'), 'tools-russian-setwise-alias');
     await page.click('#tool-clear');
+    for (const [query, href, label] of [
+      ['сдвиг субтитров', 'subshift.html', 'tools-russian-subshift-alias'],
+      ['календарное событие', 'calforge.html', 'tools-russian-calforge-alias'],
+    ]) {
+      await page.select('#tool-category', 'time');
+      await page.type('#tool-query', query);
+      check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node, target) => node.getAttribute('href') === target, href), label);
+      await page.click('#tool-clear');
+    }
   }
 }

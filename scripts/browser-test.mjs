@@ -39,6 +39,8 @@ import paperdesk from "./paperdesk.browser.mjs";
 import jsondesk from "./jsondesk.browser.mjs";
 import pixelpress from "./pixelpress.browser.mjs";
 import setwise from "./setwise.browser.mjs";
+import subshift from "./subshift.browser.mjs";
+import calforge from "./calforge.browser.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "_site");
@@ -58,6 +60,7 @@ const applications = new Map([
   ["hueboard.html", hueboard], ["framefit.html", framefit],
   ["statwell.html", statwell], ["paperdesk.html", paperdesk],
   ["jsondesk.html", jsondesk], ["pixelpress.html", pixelpress], ["setwise.html", setwise],
+  ["subshift.html", subshift], ["calforge.html", calforge],
 ]);
 const pages = ["index.html", "ru.html", "brief-builder.html", "pulse-queue-lab.html", "statefold.html", "watch-policy-lab.html", "lab.html", "tidepool.html", "tone-lab.html", ...applications.keys()];
 const mime = {

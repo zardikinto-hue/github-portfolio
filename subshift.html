@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111416">
+  <meta name="description" content="Shift plain SRT and WebVTT subtitle timing and convert between formats, locally in your browser.">
+  <title>Subshift: local subtitle timing</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="subshift.css">
+  <script src="subshift.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to subtitle tool</a>
+  <div class="shell">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a></nav>
+      <span class="local-label">Local tool</span>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">Subshift</h1>
+        <p>Right words, wrong time? Move every subtitle earlier or later by an exact amount. Keep SRT or switch to WebVTT.</p>
+      </section>
+      <noscript><p>Enable JavaScript to shift subtitles. This tool runs locally and sends no data.</p></noscript>
+      <form id="subshift-form" novalidate>
+        <div class="workbench">
+          <section class="source-pane" aria-labelledby="source-title">
+            <div class="section-heading"><h2 id="source-title"><label for="subtitle-input">Source subtitles</label></h2><span id="input-count">0 input units</span></div>
+            <div class="source-actions"><label class="file-label" for="subtitle-file">Open local file<input id="subtitle-file" type="file" accept=".srt,.vtt,text/plain,text/vtt,application/x-subrip" aria-describedby="file-help"></label><button id="example-subtitles" type="button">Example</button><button id="clear-subtitles" type="button">Clear</button></div>
+            <p class="hint" id="file-help">Open a UTF-8 SRT or VTT file, or paste below. The example is synthetic, not a private transcript.</p>
+            <textarea id="subtitle-input" rows="13" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="source-help subshift-status subtitle-limits" placeholder="1&#10;00:00:02,000 --&gt; 00:00:04,500&#10;A subtitle goes here."></textarea>
+            <p id="source-help" class="hint">SRT or WebVTT is detected from the source. Ctrl+Enter or ⌘+Enter applies your settings.</p>
+            <div class="timing-controls">
+              <div><label for="offset-seconds">Shift in seconds</label><input id="offset-seconds" type="text" value="0" spellcheck="false" autocomplete="off" aria-describedby="offset-help subshift-status"><p class="hint" id="offset-help">Negative = earlier. Positive = later.<br>For example, −1.250 seconds (type a hyphen).</p></div>
+              <div><label for="target-format">Output format</label><select id="target-format"><option value="srt">SRT (.srt)</option><option value="vtt">WebVTT (.vtt)</option></select><p class="hint">Use 0 seconds to convert only.</p></div>
+            </div>
+            <button class="primary" id="apply-subtitles" type="submit" disabled>Apply shift / convert</button>
+          </section>
+          <section class="result-pane" aria-labelledby="result-title">
+            <div class="section-heading"><h2 id="result-title">Cue overview</h2><span id="cue-count">No cues generated</span></div>
+            <div class="overview" id="cue-overview" aria-describedby="overview-note"><p class="empty-overview">Apply a shift to check the new times here.</p></div>
+            <p class="hint" id="overview-note">Shows the first 4 generated cues. Source order and overlapping cues stay as written.</p>
+            <div class="section-heading output-heading"><h2><label for="subtitle-output">Generated subtitles</label></h2><span id="output-count">No output yet</span></div>
+            <textarea id="subtitle-output" rows="10" readonly disabled spellcheck="false" wrap="off" aria-describedby="output-help" placeholder="Your generated file will appear here after Apply."></textarea>
+            <p id="output-help" class="hint">Text preview only; nothing is played or rendered as HTML. Editing the source or settings clears this output.</p>
+            <div class="export-actions"><button id="copy-subtitles" type="button" disabled>Copy output</button><button id="download-subtitles" type="button" disabled>Download .srt</button></div>
+            <p id="export-status" class="hint" role="status" aria-live="polite" aria-atomic="true"></p>
+          </section>
+        </div>
+        <p id="subshift-status" class="status" role="status" aria-live="polite" aria-atomic="true" data-state="idle">Paste subtitles or load the synthetic example, then choose Apply shift / convert.</p>
+      </form>
+      <section class="scope" aria-labelledby="scope-title">
+        <h2 id="scope-title">Plain cues.<br> Exact timing.</h2>
+        <div>
+          <p>Use signed seconds with up to 3 decimal places, such as +2 or -0.001. Times must stay between 00:00:00.000 and 99:59:59.999, with each end later than its start. If one cue falls outside that range, the whole operation is rejected. Nothing is clipped, dropped or sorted.</p>
+          <p>SRT accepts an optional positive numeric cue number and HH:MM:SS,mmm times. WebVTT needs a WEBVTT header, optional text on that same line, then an empty line. It accepts MM:SS.mmm or HH:MM:SS.mmm times and optional cue identifiers. Exactly empty lines separate cues; spaces-only text lines stay in the cue.</p>
+          <p>NOTE, STYLE and REGION blocks and timing settings such as line: or position: are rejected, not silently removed. A line such as NOTE or STYLE immediately followed by a timing line is a cue identifier in this tool’s grammar. Inline timestamp tags such as &lt;00:01.500&gt; or &lt;00:00:01.500&gt; are rejected in both formats because internal timing cannot be preserved. Fonts, layout and style blocks are not preserved or recreated. Other cue markup, including bold and italic tags, stays literal text in this preview.</p>
+          <p>Output uses LF line breaks. SRT cues are renumbered from 1. VTT identifiers and header text stay in VTT output; converting to SRT drops them. SRT text containing --&gt; cannot be converted to VTT because that sequence is not valid VTT cue text.</p>
+          <p id="subtitle-limits">Limits: 500,000 UTF-16 input units, 5,000 cues and 2,000,000 bytes per imported file. Imports must be valid UTF-8; a leading UTF-8 BOM is accepted. Re-save other encodings as UTF-8 or paste converted text. Hours use 2 digits (00–99); minutes and seconds use 00–59; milliseconds use exactly 3 digits. Multiline text is kept, including spaces. Nothing is uploaded, requested from a server or saved automatically. Copy and download happen only when you choose them.</p>
+        </div>
+      </section>
+    </main>
+    <footer><span>Your subtitles stay in this tab.</span><a href="tools.html">More local tools</a></footer>
+  </div>
+</body>
+</html>

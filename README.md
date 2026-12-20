@@ -49,10 +49,13 @@ The page is intentionally self-contained:
 | JSON Desk | Strict JSON syntax check, formatting and minification with source lexemes preserved |
 | Pixelpress | Local PNG, JPEG and WebP resizing with explicit Canvas export |
 | Setwise | Compare two line-based lists for shared entries, one-sided items and duplicates |
+| Subshift | Shift plain SRT or WebVTT subtitle timing and export either format |
+| Calforge | Create one local .ics event file: UTC, floating local time or all-day |
 
 Browse the searchable [tools collection](tools.html), also available
 [in Russian](tools-ru.html). Application interfaces are in English. Inputs stay
 in page memory; use the explicit copy or download actions to keep a result.
+Both catalogues list 36 tools, including six in the Time category.
 
 The included browser demos are `lab.html`, `tidepool.html`, `tone-lab.html` and
 [`brief-builder.html`](brief-builder.html). Briefline builds a short project
@@ -123,13 +126,13 @@ install the pinned development dependency with `npm install`, build with
 `BROWSER_EXECUTABLE_PATH` can select another compatible Chromium browser.
 
 The browser suite serves only the generated allowlist on a temporary loopback
-  port. It checks thirty-eight pages per selected width (360, 768 or 1440 pixels), keyboard controls, filter
+port. It checks forty pages per selected width (360, 768 or 1440 pixels), keyboard controls, filter
 counts, particle limits, worker limits, and native audio start/stop behavior. It closes its own
 browser and server when finished. Captures are disabled unless an external
 temporary `PORTFOLIO_CAPTURE_DIR` is explicitly supplied.
 
 `npm test` runs the release tooling tests and the application edge-case tests.
-  The browser checks cover both tool catalogues and the 27 utilities with dedicated
+The browser checks cover both tool catalogues and the 29 utilities with dedicated
 interaction scenarios. The CI workflow runs the same dependency-free Node tests.
 
 After pushing an already checked build, `npm run verify:pages` checks the current

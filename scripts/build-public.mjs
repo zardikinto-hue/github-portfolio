@@ -36,6 +36,8 @@ export const PUBLIC_FILES = Object.freeze([
   "jsondesk.html", "jsondesk.css", "jsondesk.js",
   "pixelpress.html", "pixelpress.css", "pixelpress.js",
   "setwise.html", "setwise.css", "setwise.js",
+  "subshift.html", "subshift.css", "subshift.js",
+  "calforge.html", "calforge.css", "calforge.js",
   "url-works.html", "url-works.css", "url-works.js",
   "bytewise.html", "bytewise.css", "bytewise.js",
   "regex-lens.html", "regex-lens.css", "regex-lens.js", "regex-lens-worker.js",

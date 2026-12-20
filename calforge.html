@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111416">
+  <meta name="description" content="Make one downloadable .ics calendar event locally, with explicit UTC, floating local time or all-day dates.">
+  <title>Calforge: local calendar file maker</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="calforge.css">
+  <style>
+    input::-webkit-calendar-picker-indicator{box-sizing:border-box;width:16px;height:16px;padding:0;border:1px solid currentColor;background:none;cursor:pointer}
+    input[type=date]::-webkit-calendar-picker-indicator{border-radius:2px;background:linear-gradient(currentColor,currentColor) center 3px/100% 1px no-repeat,repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px) center 8px/10px 2px no-repeat}
+    input[type=time]::-webkit-calendar-picker-indicator{border-radius:50%;background:linear-gradient(currentColor,currentColor) 6px 3px/1px 5px no-repeat,linear-gradient(currentColor,currentColor) 7px 7px/4px 1px no-repeat}
+  </style>
+  <script src="calforge.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to event maker</a>
+  <div class="shell">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a></nav>
+      <span class="local-label">Local tool</span>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="intro" aria-labelledby="page-title">
+        <div><h1 id="page-title">Calforge</h1><p class="lead">One event. Ready for your calendar.</p></div>
+        <p>Set the details, generate an <span class="extension">.ics</span> file, then open it in your calendar. No account, connection or automatic saving.</p>
+      </section>
+      <noscript><p>Enable JavaScript to make a calendar file. Your event stays in this browser.</p></noscript>
+      <form id="calforge-form" novalidate autocomplete="off">
+        <div class="workbench">
+          <section class="event-form" aria-labelledby="details-title">
+            <div class="section-heading"><h2 id="details-title">Event details</h2><div class="small-actions"><button id="example-event" type="button">Reset example</button><button id="clear-event" type="button">Clear</button></div></div>
+            <p class="hint example-note">Reset example loads April 15, 2027, 09:00–10:00 UTC. Review the details before generating.</p>
+            <div class="field">
+              <label for="event-title">Title <span class="required">Required</span></label>
+              <input id="event-title" type="text" maxlength="200" required aria-describedby="title-help title-error">
+              <p id="title-help" class="hint">Up to 200 UTF-16 units; an emoji usually uses two.</p><p id="title-error" class="field-error"></p>
+            </div>
+            <div class="field">
+              <label for="event-mode">Date and time mode</label>
+              <select id="event-mode" aria-describedby="mode-help mode-error"><option value="utc">Timed · UTC</option><option value="floating">Timed · floating local</option><option value="all-day">All-day</option></select>
+              <p id="mode-help" class="mode-help">UTC fixes an instant worldwide. Enter UTC times, not your local clock time.</p><p id="mode-error" class="field-error"></p>
+            </div>
+            <div class="date-fields">
+              <div class="field"><label for="start-date">Start date</label><input id="start-date" type="date" min="1900-01-01" max="9998-12-31" required aria-describedby="date-help startDate-error"><p id="startDate-error" class="field-error"></p></div>
+              <div class="field"><label id="end-date-label" for="end-date">End date</label><input id="end-date" type="date" min="1900-01-01" max="9998-12-31" required aria-describedby="date-help endDate-error"><p id="endDate-error" class="field-error"></p></div>
+            </div>
+            <div id="time-fields" class="date-fields">
+              <div class="field"><label for="start-time">Start time</label><input id="start-time" type="time" step="60" required aria-describedby="time-help startTime-error"><p id="startTime-error" class="field-error"></p></div>
+              <div class="field"><label for="end-time">End time</label><input id="end-time" type="time" step="60" required aria-describedby="time-help endTime-error"><p id="endTime-error" class="field-error"></p></div>
+            </div>
+            <p id="date-help" class="hint">Dates: 1900–9998. For an overnight event, set the end date to the following day.</p>
+            <p id="time-help" class="hint">Minute precision, 24-hour time. The end must be later than the start.</p>
+            <div class="field location-field"><label for="event-location">Location <span class="optional">Optional</span></label><input id="event-location" type="text" maxlength="200" aria-describedby="location-help location-error"><p id="location-help" class="hint">Up to 200 UTF-16 units.</p><p id="location-error" class="field-error"></p></div>
+            <div class="field"><label for="event-description">Description <span class="optional">Optional</span></label><textarea id="event-description" rows="4" maxlength="4000" aria-describedby="description-help description-error"></textarea><p id="description-help" class="hint">Up to 4,000 UTF-16 units. Line breaks are preserved.</p><p id="description-error" class="field-error"></p></div>
+            <button id="generate-event" class="primary" type="submit" disabled>Generate calendar file</button>
+            <p class="hint shortcut">Ctrl+Enter or ⌘+Enter generates from any event field.</p>
+            <p id="calforge-status" class="status" role="status" aria-live="polite" aria-atomic="true">Review the example or enter your event, then generate a calendar file.</p>
+          </section>
+          <aside class="event-result" aria-labelledby="summary-heading">
+            <div class="section-heading"><h2 id="summary-heading">Event summary</h2><span id="summary-state" class="state-label">Draft</span></div>
+            <div class="event-slip">
+              <p id="summary-mode" class="mode-label">UTC</p>
+              <h3 id="summary-title">Studio planning</h3>
+              <div class="date-strip">
+                <div><span id="summary-start-label" class="strip-label">Starts</span><strong id="summary-start-date">15 Apr 2027</strong><span id="summary-start-time">09:00 UTC</span></div>
+                <div><span id="summary-end-label" class="strip-label">Ends</span><strong id="summary-end-date">15 Apr 2027</strong><span id="summary-end-time">10:00 UTC</span></div>
+              </div>
+              <p id="summary-duration" class="duration">1 hour</p>
+              <p id="summary-location" class="summary-location">Workshop room</p>
+              <p id="summary-note" class="hint">Draft only. Generate to create a file.</p>
+            </div>
+            <div class="export-actions"><button id="download-event" type="button" disabled>Download .ics</button><button id="copy-event" type="button" disabled>Copy ICS</button></div>
+            <p id="export-status" class="hint" role="status" aria-live="polite" aria-atomic="true"></p>
+            <details id="ics-details"><summary>Raw ICS preview <span id="output-size">Not generated</span></summary><label class="preview-label" for="ics-output">Generated iCalendar text</label><textarea id="ics-output" rows="13" readonly disabled spellcheck="false" wrap="off" aria-describedby="preview-help" placeholder="Generate a calendar file to inspect its contents."></textarea><p id="preview-help" class="hint">UTF-8, CRLF line endings, lines folded at 75 bytes. The preview may display line endings as a single break. Editing any field clears this output.</p></details>
+          </aside>
+        </div>
+      </form>
+      <section class="method" aria-labelledby="method-title"><h2 id="method-title">A file, not a schedule</h2><div><p>Calforge makes one event. It does not sync calendars, send invitations or choose a time zone. There are no recurring events, attendees, reminders or imports.</p><p>Floating local time uses the same wall-clock time in the importing calendar, with no time zone conversion. Daylight-saving ambiguity is not solved. UTC avoids that ambiguity if you already know the correct UTC time.</p><p>For all-day events, “Last day” is inclusive. The file stores the following day as the exclusive end, as iCalendar requires. Import behavior can vary by calendar app. Check the event after importing; opening the file again may create a duplicate.</p><p>Nothing is uploaded or stored automatically. Download and clipboard access happen only when you choose them. Every successful generation receives a new event ID; downloading or copying does not change it.</p></div></section>
+    </main>
+    <footer><span>One local file. Your calendar takes it from here.</span><a href="tools.html">More local tools</a></footer>
+  </div>
+</body>
+</html>
