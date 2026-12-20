@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111416">
+  <meta name="description" content="Compare two lists in your browser. Find shared entries, one-sided items and duplicates without uploading data.">
+  <title>Setwise: compare two lists</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="setwise.css">
+  <script src="setwise.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to list comparison</a>
+  <div class="site-shell setwise-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a><a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a></nav>
+      <span class="availability">local tool</span>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="setwise-intro" aria-labelledby="page-title">
+        <h1 id="page-title">Setwise</h1>
+        <p>Compare two line-based lists. Find what they share, what changed, and which entries repeat. Your text stays in this browser.</p>
+      </section>
+      <form id="setwise-form" class="setwise-workspace" novalidate>
+        <section class="list-panel" aria-labelledby="first-heading">
+          <h2 id="first-heading">First list</h2>
+          <label for="left-list">One item per line</label>
+          <textarea id="left-list" rows="9" maxlength="200000" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="list-help list-limits"></textarea>
+          <p class="setwise-help" id="list-help">Blank lines are ignored. Each remaining line is one complete item; there is no CSV or fuzzy matching.</p>
+          <dl class="list-stats"><div><dt>Entries</dt><dd id="left-entries">n/a</dd></div><div><dt>Unique</dt><dd id="left-unique">n/a</dd></div><div><dt>Duplicates</dt><dd id="left-duplicates">n/a</dd></div></dl>
+        </section>
+        <section class="list-panel" aria-labelledby="second-heading">
+          <h2 id="second-heading">Second list</h2>
+          <label for="right-list">One item per line</label>
+          <textarea id="right-list" rows="9" maxlength="200000" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="list-help list-limits"></textarea>
+          <p class="setwise-help" aria-hidden="true">Paste a second list in the same order or from another source.</p>
+          <dl class="list-stats"><div><dt>Entries</dt><dd id="right-entries">n/a</dd></div><div><dt>Unique</dt><dd id="right-unique">n/a</dd></div><div><dt>Duplicates</dt><dd id="right-duplicates">n/a</dd></div></dl>
+        </section>
+        <p id="list-limits" class="setwise-help list-limits">Up to 200,000 characters and 10,000 lines per list. Comparisons preserve first-seen order and spelling. Duplicate counts are extra occurrences after the first.</p>
+        <fieldset class="setwise-options">
+          <legend>Compare options</legend>
+          <label><input id="trim-whitespace" type="checkbox" checked>Ignore spaces at the start and end of each line</label>
+          <label><input id="case-sensitive" type="checkbox" checked>Match letter case</label>
+        </fieldset>
+        <div class="setwise-actions"><button class="primary" id="compare-lists" type="submit">Compare lists</button><button type="button" id="clear-lists">Clear both</button></div>
+        <p id="setwise-status" class="setwise-status" role="status" aria-live="polite" aria-atomic="true" data-state="empty">Add one item per line, then compare.</p>
+        <section class="comparison-results" aria-labelledby="results-heading">
+          <div class="results-heading"><h2 id="results-heading">Comparison</h2><p>Counts are unique items after the selected matching rules.</p></div>
+          <dl class="comparison-stats"><div><dt>In both</dt><dd id="shared-count">n/a</dd></div><div><dt>First list only</dt><dd id="left-only-count">n/a</dd></div><div><dt>Second list only</dt><dd id="right-only-count">n/a</dd></div></dl>
+          <div class="result-lists">
+            <section class="result-list" aria-labelledby="shared-heading"><div class="result-title"><h3 id="shared-heading">In both</h3><button id="copy-shared" type="button" data-copy-list="shared" disabled>Copy</button></div><textarea id="shared-output" rows="7" readonly aria-label="Items in both lists" placeholder="Compare two lists to see shared items."></textarea></section>
+            <section class="result-list" aria-labelledby="left-only-heading"><div class="result-title"><h3 id="left-only-heading">First list only</h3><button id="copy-left-only" type="button" data-copy-list="leftOnly" disabled>Copy</button></div><textarea id="left-only-output" rows="7" readonly aria-label="Items only in the first list" placeholder="No comparison yet."></textarea></section>
+            <section class="result-list" aria-labelledby="right-only-heading"><div class="result-title"><h3 id="right-only-heading">Second list only</h3><button id="copy-right-only" type="button" data-copy-list="rightOnly" disabled>Copy</button></div><textarea id="right-only-output" rows="7" readonly aria-label="Items only in the second list" placeholder="No comparison yet."></textarea></section>
+          </div>
+          <p id="export-status" class="setwise-help" role="status" aria-live="polite" aria-atomic="true"></p>
+        </section>
+        <noscript><p>This utility needs JavaScript. It runs locally and sends no data.</p></noscript>
+      </form>
+    </main>
+    <footer><a href="tools.html">More local tools</a><span>Setwise / list comparison</span></footer>
+  </div>
+</body>
+</html>

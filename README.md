@@ -46,6 +46,9 @@ The page is intentionally self-contained:
 | Framefit | Image fit and crop geometry with `object-fit` CSS output |
 | Statwell | Descriptive statistics and quartiles for a bounded number list |
 | Paperdesk | Paper presets, printable area, scale and print CSS |
+| JSON Desk | Strict JSON syntax check, formatting and minification with source lexemes preserved |
+| Pixelpress | Local PNG, JPEG and WebP resizing with explicit Canvas export |
+| Setwise | Compare two line-based lists for shared entries, one-sided items and duplicates |
 
 Browse the searchable [tools collection](tools.html), also available
 [in Russian](tools-ru.html). Application interfaces are in English. Inputs stay
@@ -120,13 +123,13 @@ install the pinned development dependency with `npm install`, build with
 `BROWSER_EXECUTABLE_PATH` can select another compatible Chromium browser.
 
 The browser suite serves only the generated allowlist on a temporary loopback
-port. It checks thirty-five pages per selected width (360, 768 or 1440 pixels), keyboard controls, filter
+  port. It checks thirty-eight pages per selected width (360, 768 or 1440 pixels), keyboard controls, filter
 counts, particle limits, worker limits, and native audio start/stop behavior. It closes its own
 browser and server when finished. Captures are disabled unless an external
 temporary `PORTFOLIO_CAPTURE_DIR` is explicitly supplied.
 
 `npm test` runs the release tooling tests and the application edge-case tests.
-The browser checks cover both tool catalogues and the 24 utilities with dedicated
+  The browser checks cover both tool catalogues and the 27 utilities with dedicated
 interaction scenarios. The CI workflow runs the same dependency-free Node tests.
 
 After pushing an already checked build, `npm run verify:pages` checks the current

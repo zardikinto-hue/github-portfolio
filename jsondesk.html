@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111416">
+  <meta name="description" content="Validate, format and minify JSON locally while preserving exact numbers, string escapes and duplicate keys.">
+  <title>JSON Desk: local JSON formatter</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="jsondesk.css">
+  <script src="jsondesk.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to JSON formatter</a>
+  <div class="desk-shell">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a></nav>
+      <span class="local-label">Local tool</span>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">JSON Desk</h1>
+        <p>Make JSON easier to read, without rewriting your data. Check the syntax, add space or take it away. Exact numbers and duplicate keys stay intact.</p>
+      </section>
+      <noscript><p>Enable JavaScript to use this formatter. It runs locally and sends no data.</p></noscript>
+      <form id="jsondesk-form" novalidate>
+        <div class="toolbar">
+          <div class="actions">
+            <button id="format-json" class="primary" type="submit">Format</button>
+            <button id="minify-json" type="button">Minify</button>
+            <label class="indent-control" for="json-indent">Indent
+              <select id="json-indent" name="indent"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tabs</option></select>
+            </label>
+          </div>
+          <div class="actions"><button id="example-json" type="button">Example</button><button id="clear-json" type="button">Clear</button></div>
+        </div>
+        <div class="editor-grid">
+          <section class="editor source-editor" aria-labelledby="source-title">
+            <div class="editor-heading"><h2 id="source-title"><label for="json-input">Your JSON</label></h2><span id="input-count">0 input units</span></div>
+            <textarea id="json-input" name="json" rows="16" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="input-help jsondesk-status json-limits" placeholder='{"message": "Start here"}'></textarea>
+            <p id="input-help" class="hint">Paste any JSON value, including a number, string, boolean or null. Ctrl+Enter or ⌘+Enter formats from this field.</p>
+          </section>
+          <section class="editor result-editor" aria-labelledby="result-title">
+            <div class="editor-heading"><h2 id="result-title"><label for="json-output">Generated JSON</label></h2><span id="output-count">No output yet</span></div>
+            <textarea id="json-output" rows="16" readonly disabled spellcheck="false" wrap="off" aria-describedby="output-help" placeholder="Formatted or minified JSON will appear here."></textarea>
+            <p id="output-help" class="hint">Only whitespace outside strings changes. Output is cleared whenever you edit the source or indent setting.</p>
+          </section>
+        </div>
+        <p id="jsondesk-status" class="status" role="status" aria-live="polite" aria-atomic="true" data-state="idle">Paste JSON or load the example, then choose Format or Minify.</p>
+        <dl class="stats" aria-label="JSON structure; string count includes object keys">
+          <div><dt>Top-level type</dt><dd id="stat-type">n/a</dd></div>
+          <div><dt>Objects</dt><dd id="stat-objects">n/a</dd></div>
+          <div><dt>Arrays</dt><dd id="stat-arrays">n/a</dd></div>
+          <div><dt>Strings, including keys</dt><dd id="stat-strings">n/a</dd></div>
+          <div><dt>Numbers</dt><dd id="stat-numbers">n/a</dd></div>
+          <div><dt>Duplicate key occurrences</dt><dd id="stat-duplicates">n/a</dd></div>
+        </dl>
+        <div class="export-row">
+          <div class="actions"><button id="copy-json" type="button" disabled>Copy output</button><button id="download-json" type="button" disabled>Download JSON</button></div>
+          <p id="export-status" class="hint" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+      </form>
+      <section class="method" aria-labelledby="method-title">
+        <h2 id="method-title">Whitespace, not a rewrite</h2>
+        <div>
+          <p>JSON Desk checks JSON syntax, not a schema or the meaning of your data. It keeps number literals, string escapes and member order exactly as written. Duplicate keys are accepted, counted and preserved, even when different escapes spell the same key. Other JSON readers may discard duplicate keys or round numbers.</p>
+          <p id="json-limits">Limits: 200,000 UTF-16 input units, 80 nested containers, 50,000 tokens and 2,000,000 output units. Strings and punctuation each count as tokens. Error lines and columns start at 1; columns count UTF-16 units, not visual characters. CRLF is one line break.</p>
+          <p>One leading byte-order mark (UTF-8 BOM decoded as U+FEFF) is allowed only at the very start and is omitted from output. It counts as one input unit and one column. No comments, trailing commas or non-JSON whitespace. Nothing is uploaded, tracked or saved automatically. Copy and download happen only when you choose them.</p>
+        </div>
+      </section>
+    </main>
+    <footer><span>Local formatting. No account, no upload.</span><a href="tools.html">More local tools</a></footer>
+  </div>
+</body>
+</html>
