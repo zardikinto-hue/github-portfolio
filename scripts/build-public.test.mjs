@@ -41,6 +41,8 @@ const allowlist = [
   "setwise.html", "setwise.css", "setwise.js",
   "subshift.html", "subshift.css", "subshift.js",
   "calforge.html", "calforge.css", "calforge.js",
+  "specwise.html", "specwise.css", "specwise.js", "scripts/specwise.browser.mjs", "scripts/specwise.test.mjs",
+  "semview.html", "semview.css", "semview.js", "scripts/semview.browser.mjs", "scripts/semview.test.mjs",
   "url-works.html", "url-works.css", "url-works.js",
   "bytewise.html", "bytewise.css", "bytewise.js",
   "regex-lens.html", "regex-lens.css", "regex-lens.js", "regex-lens-worker.js",
@@ -59,6 +61,16 @@ async function put(root, name, value = "synthetic fixture\n") {
   const path = join(root, name);
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, value);
+}
+
+async function filesUnder(directory, prefix = "") {
+  const files = [];
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const name = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) files.push(...await filesUnder(join(directory, entry.name), name));
+    else files.push(name);
+  }
+  return files;
 }
 
 async function fixture(t, files = REQUIRED_FILES) {
@@ -102,7 +114,7 @@ test("copies exactly the public allowlist and ownership marker, preserving bytes
   assert.equal(result.outputDir, output);
   assert.deepEqual(result.files, allowlist);
   assert.deepEqual(result.missingOptional, []);
-  assert.deepEqual((await readdir(output)).sort(), [...allowlist, GENERATED_MARKER].sort());
+  assert.deepEqual((await filesUnder(output)).sort(), [...allowlist, GENERATED_MARKER].sort());
   for (const name of allowlist) assert.deepEqual(await readFile(join(output, name)), await readFile(join(root, name)));
   for (const name of privateFiles) assert.equal(await readFile(join(root, name), "utf8"), "synthetic fixture\n");
 });
@@ -112,7 +124,7 @@ test("missing optional pages and assets are skipped by default", async (t) => {
   const result = await buildPublic({ rootDir: root });
   assert.deepEqual(result.files, REQUIRED_FILES);
   assert.deepEqual(result.missingOptional, allowlist.filter((name) => !REQUIRED_FILES.includes(name)));
-  assert.deepEqual((await readdir(output)).sort(), [...REQUIRED_FILES, GENERATED_MARKER].sort());
+  assert.deepEqual((await filesUnder(output)).sort(), [...REQUIRED_FILES, GENERATED_MARKER].sort());
 });
 
 for (const name of ["index.html", "styles.css", "script.js"]) {
@@ -167,7 +179,7 @@ test("rebuild removes stale generated files only inside the marked directory", a
   await put(root, "styles.css", "body { color: teal; }\n");
   const result = await buildPublic({ rootDir: root });
   assert.deepEqual(result.missingOptional, ["lab.html"]);
-  assert.deepEqual((await readdir(output)).sort(), [...allowlist.filter((name) => name !== "lab.html"), GENERATED_MARKER].sort());
+  assert.deepEqual((await filesUnder(output)).sort(), [...allowlist.filter((name) => name !== "lab.html"), GENERATED_MARKER].sort());
   assert.equal(await readFile(join(output, "styles.css"), "utf8"), "body { color: teal; }\n");
   assert.deepEqual(await readFile(join(output, GENERATED_MARKER)), marker);
   for (const path of [join(outside, "keep.txt"), join(root, "project/source/keep.txt"), join(root, "_site-neighbor/keep.txt")]) {
@@ -288,7 +300,7 @@ test("CLI builds only the explicitly selected temporary root", async (t) => {
   assert.match(stdout, /Built 3 public files in _site/);
   assert.match(stdout, /Skipped optional:/);
   assert.equal(stderr, "");
-  assert.deepEqual((await readdir(output)).sort(), [...REQUIRED_FILES, GENERATED_MARKER].sort());
+  assert.deepEqual((await filesUnder(output)).sort(), [...REQUIRED_FILES, GENERATED_MARKER].sort());
   await absent(join(base, "_site"));
 });
 

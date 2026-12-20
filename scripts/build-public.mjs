@@ -38,6 +38,8 @@ export const PUBLIC_FILES = Object.freeze([
   "setwise.html", "setwise.css", "setwise.js",
   "subshift.html", "subshift.css", "subshift.js",
   "calforge.html", "calforge.css", "calforge.js",
+  "specwise.html", "specwise.css", "specwise.js", "scripts/specwise.browser.mjs", "scripts/specwise.test.mjs",
+  "semview.html", "semview.css", "semview.js", "scripts/semview.browser.mjs", "scripts/semview.test.mjs",
   "url-works.html", "url-works.css", "url-works.js",
   "bytewise.html", "bytewise.css", "bytewise.js",
   "regex-lens.html", "regex-lens.css", "regex-lens.js", "regex-lens-worker.js",
@@ -126,6 +128,7 @@ async function cleanupPlan(outputDir, directory = outputDir, entries = []) {
 }
 
 async function writeNew(path, content) {
+  await mkdir(dirname(path), { recursive: true });
   await realDirectory(dirname(path));
   const handle = await open(path, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL
     | (constants.O_NOFOLLOW ?? 0), 0o644);

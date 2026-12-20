@@ -41,6 +41,8 @@ import pixelpress from "./pixelpress.browser.mjs";
 import setwise from "./setwise.browser.mjs";
 import subshift from "./subshift.browser.mjs";
 import calforge from "./calforge.browser.mjs";
+import specwise from "./specwise.browser.mjs";
+import semview from "./semview.browser.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "_site");
@@ -61,6 +63,7 @@ const applications = new Map([
   ["statwell.html", statwell], ["paperdesk.html", paperdesk],
   ["jsondesk.html", jsondesk], ["pixelpress.html", pixelpress], ["setwise.html", setwise],
   ["subshift.html", subshift], ["calforge.html", calforge],
+  ["specwise.html", specwise], ["semview.html", semview],
 ]);
 const pages = ["index.html", "ru.html", "brief-builder.html", "pulse-queue-lab.html", "statefold.html", "watch-policy-lab.html", "lab.html", "tidepool.html", "tone-lab.html", ...applications.keys()];
 const mime = {
@@ -115,7 +118,7 @@ async function generatedFiles() {
   check(marker.equals(Buffer.from(markerText)), "generated-ownership-marker-invalid");
   const files = new Map();
   for (const name of PUBLIC_FILES) {
-    check(/^[a-z0-9.-]+$/.test(name) && !name.startsWith("."), "unexpected-public-allowlist-path");
+    check(/^(?:[a-z0-9.-]+\/)*[a-z0-9.-]+$/.test(name) && !name.startsWith("."), "unexpected-public-allowlist-path");
     try { files.set(`/${name}`, await snapshot(name)); }
     catch (error) { if (error.code !== "ENOENT") throw error; }
   }

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111416">
+  <meta name="description" content="Specwise explains CSS selector specificity locally, with exact ID, class and type tuples.">
+  <title>Specwise — CSS selector specificity</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="specwise.css">
+  <script src="specwise.js" defer></script>
+</head>
+<body class="specwise-page">
+  <a class="skip-link" href="#main-content">Skip to selector analyzer</a>
+  <div class="specwise-shell">
+    <header class="specwise-topbar">
+      <a class="specwise-mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+      </nav>
+      <span class="specwise-local">local tool</span>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="specwise-hero" aria-labelledby="specwise-title">
+        <div>
+          <h1 id="specwise-title">Read the selector's <span class="specwise-title-accent">weight.</span></h1>
+          <p class="specwise-lede">Enter a valid CSS selector list and get the three-part specificity tuple for every selector. Your text stays in this tab.</p>
+        </div>
+        <div class="specwise-hero-note" aria-label="Specwise method">
+          <span class="specwise-note-label">The tuple</span>
+          <strong><i>ID</i><i>class</i><i>type</i></strong>
+          <p>Compare left to right. The first larger column wins.</p>
+        </div>
+      </section>
+
+      <form id="specwise-form" class="specwise-workspace" novalidate>
+        <section class="specwise-panel specwise-input-panel" aria-labelledby="input-heading">
+          <div class="specwise-panel-heading">
+            <div>
+              <p class="specwise-kicker">01 / input</p>
+              <h2 id="input-heading">Selector list</h2>
+            </div>
+            <span class="specwise-panel-index" aria-hidden="true">A</span>
+          </div>
+          <label for="selector-input">CSS selectors, one per line or comma-separated</label>
+          <textarea id="selector-input" name="selectors" rows="11" maxlength="12000" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="selector-help selector-limit">:where(#app) .notice
+.panel :is(h2, #current)
+main .notice
+#app .notice</textarea>
+          <div class="specwise-field-foot">
+            <p id="selector-help">Comments, quoted attribute values and nested functional selectors are read as CSS syntax. Use valid Selectors Level 4; nesting with <code>&amp;</code> is rejected.</p>
+            <p id="selector-limit">12,000 UTF-16 code units · 100 top-level selectors</p>
+          </div>
+          <div class="specwise-actions">
+            <button class="specwise-button specwise-button-primary" type="submit">Analyze selectors</button>
+            <button class="specwise-button" id="load-example" type="button">Load example</button>
+            <button class="specwise-button specwise-button-quiet" id="clear-selectors" type="button">Clear</button>
+          </div>
+          <p id="analysis-status" class="specwise-status" role="status" aria-live="polite" aria-atomic="true" data-state="empty">Example loaded. Analyze it to compare the tuples.</p>
+        </section>
+
+        <section class="specwise-panel specwise-results-panel" aria-labelledby="results-heading">
+          <div class="specwise-panel-heading">
+            <div>
+              <p class="specwise-kicker">02 / readout</p>
+              <h2 id="results-heading">Specificity table</h2>
+            </div>
+            <button class="specwise-sort" id="sort-selectors" type="button" aria-pressed="false" disabled>Input order</button>
+          </div>
+          <div class="specwise-table-wrap">
+            <table>
+              <caption class="sr-only">Specificity for each selector. The ID, class and type columns are compared in that order.</caption>
+              <thead>
+                <tr><th scope="col">Selector</th><th scope="col">ID</th><th scope="col">Class</th><th scope="col">Type</th></tr>
+              </thead>
+              <tbody id="specificity-rows"></tbody>
+            </table>
+            <p class="specwise-empty-table">Analyze a selector list to fill this table.</p>
+          </div>
+          <div id="winner-readout" class="specwise-winner" aria-live="polite">
+            <span class="specwise-winner-placeholder">Highest specificity appears here after analysis.</span>
+          </div>
+        </section>
+      </form>
+
+      <section class="specwise-guide" aria-labelledby="guide-heading">
+        <div class="specwise-guide-intro">
+          <p class="specwise-kicker">03 / field notes</p>
+          <h2 id="guide-heading">How the tuple is built.</h2>
+          <p>Specificity helps decide which matching rule wins. It does not describe the cascade order, inherited styles or whether a selector matches an element.</p>
+        </div>
+        <div class="specwise-guide-grid">
+          <article>
+            <h3>Count the columns</h3>
+            <p><strong>ID</strong> counts <code>#id</code>. <strong>Class</strong> counts classes, attributes and pseudo-classes. <strong>Type</strong> counts element names and pseudo-elements. Universal selectors, combinators and comments add nothing.</p>
+          </article>
+          <article>
+            <h3>Break ties left to right</h3>
+            <p><code>(1, 0, 0)</code> beats <code>(0, 99, 99)</code> because the ID column is compared first. If all three columns tie, source order decides in the cascade; Specwise reports the tuple only.</p>
+          </article>
+          <article>
+            <h3>Functional exceptions</h3>
+            <p><code>:is()</code>, <code>:not()</code> and <code>:has()</code> use the largest argument tuple. <code>:where()</code> is zero. <code>:nth-child()</code> adds one class plus the largest tuple after top-level <code>of</code>; <code>::slotted()</code> adds one type plus its argument.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="specwise-footer"><span>Specwise / CSS selector specificity</span><span>No network · no storage</span></footer>
+  </div>
+</body>
+</html>

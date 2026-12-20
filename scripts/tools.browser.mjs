@@ -1,23 +1,34 @@
 export default async function tools(page, { check }) {
   const visible = () => page.$$eval('.tool-entry', (nodes) => nodes.filter((node) => !node.hidden).length);
-  check(await visible() === 36, 'tools-initial-count');
+  check(await visible() === 38, 'tools-initial-count');
   await page.select('#tool-category', 'time');
   check(await visible() === 6, 'tools-time-filter');
   check(await page.$$eval('.tool-entry:not([hidden]) a', (nodes) => ['subshift.html', 'calforge.html'].every((href) => nodes.some((node) => node.getAttribute('href') === href))), 'tools-new-time-routes');
   await page.select('#tool-category', 'data');
-  check(await visible() === 13, 'tools-data-filter');
+  check(await visible() === 15, 'tools-data-filter');
   await page.type('#tool-query', 'CSV');
   check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node) => node.getAttribute('href') === 'tablecraft.html'), 'tools-search-intersection');
   await page.type('#tool-query', ' nonexistent');
   check(await visible() === 0 && await page.$eval('#tool-empty', (node) => !node.hidden), 'tools-empty-state');
   await page.click('#tool-clear');
-  check(await visible() === 36 && await page.$eval('#tool-query', (node) => node === document.activeElement), 'tools-clear-focus');
+  check(await visible() === 38 && await page.$eval('#tool-query', (node) => node === document.activeElement), 'tools-clear-focus');
   await page.select('#tool-category', 'planning');
   check(await visible() === 6, 'tools-planning-filter');
   await page.click('#tool-clear');
   await page.select('#tool-category', 'design');
   check(await visible() === 6, 'tools-design-filter');
   await page.click('#tool-clear');
+  for (const [query, href, label] of [
+    ['semantic version', 'semview.html', 'tools-semview-semantic-version-search'],
+    ['strict semver', 'semview.html', 'tools-semview-strict-semver-search'],
+    ['css selector specificity', 'specwise.html', 'tools-specwise-specificity-search'],
+    ['nth-child of', 'specwise.html', 'tools-specwise-nth-child-search'],
+  ]) {
+    await page.select('#tool-category', 'data');
+    await page.type('#tool-query', query);
+    check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node, target) => node.getAttribute('href') === target, href), label);
+    await page.click('#tool-clear');
+  }
   await page.type('#tool-query', 'palette');
   check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node) => node.getAttribute('href') === 'hueboard.html'), 'tools-hueboard-search');
   await page.click('#tool-clear');
@@ -98,6 +109,17 @@ export default async function tools(page, { check }) {
       ['календарное событие', 'calforge.html', 'tools-russian-calforge-alias'],
     ]) {
       await page.select('#tool-category', 'time');
+      await page.type('#tool-query', query);
+      check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node, target) => node.getAttribute('href') === target, href), label);
+      await page.click('#tool-clear');
+    }
+    for (const [query, href, label] of [
+      ['семантическая версия', 'semview.html', 'tools-russian-semview-version-alias'],
+      ['строгий semver', 'semview.html', 'tools-russian-semview-strict-alias'],
+      ['специфичность css селектора', 'specwise.html', 'tools-russian-specwise-specificity-alias'],
+      ['nth-child вложенность', 'specwise.html', 'tools-russian-specwise-nth-child-alias'],
+    ]) {
+      await page.select('#tool-category', 'data');
       await page.type('#tool-query', query);
       check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node, target) => node.getAttribute('href') === target, href), label);
       await page.click('#tool-clear');

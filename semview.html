@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Semview is a local SemVer 2.0.0 precedence checker and stable release ledger. No ranges, registry or network access.">
+  <meta name="theme-color" content="#111416">
+  <title>Semview: a release ledger for SemVer</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="semview.css">
+  <script src="semview.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the release ledger</a>
+  <div class="sv-shell">
+    <header class="sv-topbar">
+      <a class="sv-mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>V</a>
+      <nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a><a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a></nav>
+      <span class="sv-availability">local / semver 2.0.0</span>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="sv-hero" aria-labelledby="page-title">
+        <div class="sv-hero-copy">
+          <h1 id="page-title">Read the order<br><em>inside a version.</em></h1>
+          <p class="sv-lede">Semview compares exact SemVer 2.0.0 precedence and arranges a release train with its original spellings intact.</p>
+          <p class="sv-scope"><strong>Local by design.</strong> No ranges, registry lookup, dependency resolution or package compatibility claims.</p>
+        </div>
+        <div class="sv-stack" aria-label="A stack of release ledger entries">
+          <div class="sv-stack-sheet sv-stack-back"><span>02 / build</span><b>+metadata</b><i>does not change precedence</i></div>
+          <div class="sv-stack-sheet sv-stack-mid"><span>01 / prerelease</span><b>-rc.1</b><i>comes before the release</i></div>
+          <div class="sv-stack-sheet sv-stack-front"><span>00 / current</span><b>2.0.0</b><i>higher precedence</i></div>
+          <div class="sv-stack-phone" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+      </section>
+
+      <section class="sv-section sv-compare-section" aria-labelledby="compare-title">
+        <div class="sv-section-heading">
+          <p class="sv-kicker">01 / compare</p>
+          <h2 id="compare-title">Precedence,<br><em>line by line.</em></h2>
+          <p>Core numbers come first. A prerelease lowers precedence. Build metadata is retained in the expression and ignored for ordering.</p>
+        </div>
+        <form id="compare-form" class="sv-compare-form" novalidate>
+          <div class="sv-field-pair">
+            <div class="sv-field">
+              <label for="version-a">Version A</label>
+            <input id="version-a" type="text" value="2.0.0-rc.1+build.7" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="version-help compare-status">
+            </div>
+            <div class="sv-operator" aria-hidden="true">vs</div>
+            <div class="sv-field">
+              <label for="version-b">Version B</label>
+            <input id="version-b" type="text" value="2.0.0" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="version-help compare-status">
+            </div>
+          </div>
+          <p id="version-help" class="sv-help">Strict form: <code>major.minor.patch</code> with optional <code>-prerelease</code> and <code>+build</code>. ASCII identifiers only; leading <code>v</code> and ranges are rejected.</p>
+          <div class="sv-actions"><button class="sv-button sv-primary" type="submit">Compare versions</button><button class="sv-button" id="load-example" type="button">Load example</button><button class="sv-button" id="clear-comparison" type="button">Clear</button></div>
+          <p id="compare-status" class="sv-status" role="status" aria-live="polite" aria-atomic="true">Comparison ready locally.</p>
+        </form>
+        <section id="compare-result" class="sv-result sv-compare-result" data-state="empty" aria-labelledby="compare-result-title">
+          <div class="sv-result-label"><span id="compare-result-title">Precedence readout</span><span>SemVer 2.0.0</span></div>
+          <p id="compare-verdict" class="sv-verdict">Awaiting two versions</p>
+          <p id="compare-expression" class="sv-expression">—</p>
+          <p id="compare-explanation" class="sv-help">Precedence appears here after an explicit comparison.</p>
+          <button class="sv-button sv-small-action" id="copy-comparison" type="button" disabled>Copy comparison</button>
+        </section>
+      </section>
+
+      <section class="sv-section sv-sort-section" aria-labelledby="sort-title">
+        <div class="sv-section-heading">
+          <p class="sv-kicker">02 / sort</p>
+          <h2 id="sort-title">Arrange the<br><em>release train.</em></h2>
+          <p>One exact version per line. Empty lines are skipped and every non-empty line must be valid before anything is sorted.</p>
+        </div>
+        <form id="sort-form" class="sv-sort-form" novalidate>
+          <label for="version-list">Release list</label>
+          <p id="sort-help" class="sv-help">Up to 1,000 non-empty versions and 200,000 UTF-16 units. CRLF, LF and CR line endings are accepted. Original spelling and duplicate order stay intact.</p>
+          <textarea id="version-list" rows="10" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="sort-help sort-status">2.0.0+build.9
+2.0.0-rc.1
+
+2.0.0
+2.0.0+build.1
+1.9.9</textarea>
+          <div class="sv-actions"><button class="sv-button sv-primary" type="submit">Sort release list</button><button class="sv-button" id="load-sort-example" type="button">Load example</button><button class="sv-button" id="clear-sort" type="button">Clear</button></div>
+          <p id="sort-status" class="sv-status" role="status" aria-live="polite" aria-atomic="true">Release list ready locally.</p>
+        </form>
+        <section id="sort-result" class="sv-result sv-sort-result" data-state="empty" aria-labelledby="sort-result-title">
+          <div class="sv-result-label"><span id="sort-result-title">Ascending precedence</span><span id="sort-count">No sorted list</span></div>
+          <pre id="sorted-output" tabindex="0" aria-label="Sorted release list"></pre>
+          <div class="sv-actions"><button class="sv-button sv-small-action" id="copy-sorted" type="button" disabled>Copy sorted list</button><button class="sv-button sv-small-action" id="download-sorted" type="button" disabled>Download .txt</button></div>
+        </section>
+      </section>
+
+      <section class="sv-method" aria-labelledby="method-title">
+        <div><p class="sv-kicker">Method / exact rules</p><h2 id="method-title">A small<br><em>closed system.</em></h2></div>
+        <div class="sv-method-copy">
+          <p><strong>Core.</strong> Major, minor and patch use arbitrary length ASCII integers. Numeric prerelease identifiers compare numerically without floating point conversion; numeric identifiers sort before nonnumeric identifiers.</p>
+          <p><strong>Sequence.</strong> Prerelease identifiers compare left to right. A shorter equal prefix comes first. A version without prerelease has higher precedence than one with prerelease. Build metadata never participates in precedence.</p>
+          <p><strong>Boundaries.</strong> This page handles SemVer 2.0.0 versions only. It does not parse ranges, registry names, dependency constraints or ecosystem-specific prefixes. Nothing is saved or sent anywhere.</p>
+        </div>
+      </section>
+    </main>
+    <footer class="sv-footer"><a href="tools.html">More local tools</a><span>Semview / release ledger</span></footer>
+  </div>
+  <noscript><p class="sv-noscript">Semview needs JavaScript to compare and sort versions. It stays in this browser.</p></noscript>
+</body>
+</html>
