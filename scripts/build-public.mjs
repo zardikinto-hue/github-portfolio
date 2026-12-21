@@ -40,6 +40,7 @@ export const PUBLIC_FILES = Object.freeze([
   "calforge.html", "calforge.css", "calforge.js",
   "specwise.html", "specwise.css", "specwise.js", "scripts/specwise.browser.mjs", "scripts/specwise.test.mjs",
   "semview.html", "semview.css", "semview.js", "scripts/semview.browser.mjs", "scripts/semview.test.mjs",
+  "hashmark.html", "hashmark.css", "hashmark.js", "scripts/hashmark.browser.mjs", "scripts/hashmark.test.mjs",
   "url-works.html", "url-works.css", "url-works.js",
   "bytewise.html", "bytewise.css", "bytewise.js",
   "regex-lens.html", "regex-lens.css", "regex-lens.js", "regex-lens-worker.js",

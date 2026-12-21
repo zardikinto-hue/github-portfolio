@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Generate local SHA-256, SHA-384 and SHA-512 checksums for exact text or local file bytes, then compare an expected digest.">
+  <meta name="theme-color" content="#111416">
+  <title>Hashmark — local checksum ledger</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="hashmark.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to checksum workspace</a>
+  <div class="site-shell hashmark-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+        <a href="tools-ru.html" lang="ru" hreflang="ru">Русский</a>
+      </nav>
+      <span class="availability">local checksums</span>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hashmark-intro" aria-labelledby="page-title">
+        <div>
+          <h1 id="page-title">Hashmark</h1>
+        </div>
+        <p class="hashmark-lede">Generate a checksum ledger for pasted text or a local file, then compare one algorithm with a digest you already have. Every calculation stays in this browser.</p>
+      </section>
+
+      <form class="hm-workspace" id="hashmark-form" novalidate>
+        <section class="hm-source" aria-labelledby="source-title">
+          <div class="hm-panel-head">
+            <div>
+              <p class="hm-overline">01 / Source</p>
+              <h2 id="source-title">Choose the bytes</h2>
+            </div>
+            <div class="hm-source-switch" role="group" aria-label="Checksum source">
+              <button class="hm-switch is-active" id="choose-text" type="button" aria-pressed="true">Text</button>
+              <button class="hm-switch" id="choose-file" type="button" aria-pressed="false">Local file</button>
+            </div>
+          </div>
+
+          <div class="hm-source-pane" id="text-pane">
+            <label for="source-text">Text to hash</label>
+            <textarea id="source-text" maxlength="500000" spellcheck="false" aria-describedby="text-help text-count"></textarea>
+            <div class="hm-field-meta">
+            <p class="hm-help" id="text-help">Text is encoded exactly as UTF-8 with no Unicode normalization. Focus an empty field to hash empty text.</p>
+              <p class="hm-count" id="text-count">0 / 500,000 UTF-16 units</p>
+            </div>
+          </div>
+
+          <div class="hm-source-pane" id="file-pane" hidden>
+            <label for="source-file">Local file</label>
+            <input id="source-file" type="file" aria-describedby="file-help file-name">
+            <p class="hm-help" id="file-help">Hashes the exact selected file bytes, up to 32 MiB. The file name is not part of the checksum.</p>
+            <p class="hm-file-name" id="file-name">No file selected.</p>
+          </div>
+
+          <div class="hm-source-actions">
+            <button class="button button-primary hm-generate" id="generate-checksums" type="submit" disabled>Generate checksums</button>
+            <button class="quiet-button hm-clear" id="clear-hashmark" type="button" disabled>Clear</button>
+          </div>
+          <p class="hm-status" id="hashmark-status" data-state="idle" role="status" aria-live="polite">Enter text or choose a local file to begin.</p>
+        </section>
+
+        <section class="hm-ledger" aria-labelledby="ledger-title">
+          <div class="hm-panel-head hm-ledger-head">
+            <div>
+              <p class="hm-overline">02 / Ledger</p>
+              <h2 id="ledger-title">Checksums</h2>
+            </div>
+            <button class="quiet-button hm-download" id="download-ledger" type="button" disabled>Download ledger</button>
+          </div>
+
+          <fieldset class="hm-compare" aria-describedby="expected-help">
+            <legend>Optional digest comparison</legend>
+            <div class="hm-compare-fields">
+              <div class="hm-field hm-algorithm-field">
+                <label for="compare-algorithm">Algorithm</label>
+                <select id="compare-algorithm">
+                  <option value="SHA-256">SHA-256</option>
+                  <option value="SHA-384">SHA-384</option>
+                  <option value="SHA-512">SHA-512</option>
+                </select>
+              </div>
+              <div class="hm-field hm-expected-field">
+                <label for="expected-digest">Expected digest</label>
+                <input id="expected-digest" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="128" aria-describedby="expected-help compare-status">
+              </div>
+            </div>
+            <p class="hm-help" id="expected-help">Expected SHA-256: 64 hexadecimal characters. Surrounding whitespace is ignored.</p>
+            <p class="hm-compare-status" id="compare-status" data-state="incomplete" role="status" aria-live="polite">Enter an expected digest for SHA-256.</p>
+          </fieldset>
+
+          <div class="hm-results" id="hash-results" hidden>
+            <div class="hm-table-wrap">
+              <table class="hm-table">
+                <caption>SHA-2 checksums for the selected source</caption>
+                <thead><tr><th scope="col">Algorithm</th><th scope="col">Digest</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">SHA-256</th><td><code id="digest-sha-256">—</code></td></tr>
+                  <tr><th scope="row">SHA-384</th><td><code id="digest-sha-384">—</code></td></tr>
+                  <tr><th scope="row">SHA-512</th><td><code id="digest-sha-512">—</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="hm-result-meta" id="result-meta"></p>
+          </div>
+          <p class="hm-empty" id="ledger-empty">Generate checksums to fill this ledger.</p>
+        </section>
+      </form>
+
+      <aside class="hm-boundary" aria-label="Checksum limits">
+        <p><strong>What a match means.</strong> Matching digests indicate equal byte sequences. They do not identify a publisher or prove authenticity. Hashmark is not a password strength tool.</p>
+        <p><strong>Local by design.</strong> No source, digest, or file name is sent or saved. Text is hashed as UTF-8; files are hashed as their selected bytes.</p>
+      </aside>
+    </main>
+    <footer><span>Hashmark / local checksum ledger</span><span>No network, no storage</span></footer>
+  </div>
+  <script src="hashmark.js"></script>
+</body>
+</html>

@@ -37,6 +37,7 @@ The page is intentionally self-contained:
 | Split Ledger | Exact bill sharing with tax, tip and custom weights |
 | Daymark | Calendar and business-day counts with optional holidays |
 | Codepoint | UTF-8 hex, Base64, URL, JSON and Unicode code-point inspection |
+| Hashmark | SHA-256, SHA-384 and SHA-512 for exact local file bytes (up to 32 MiB) or pasted UTF-8 text (up to 500,000 UTF-16 units) |
 | Netmask | IPv4 CIDR breakdown and bounded equal-subnet planning |
 | Radix | Exact signed integer base conversion for bases 2–36 |
 | Unitwise | Exact unit conversion across six everyday categories |
@@ -57,8 +58,8 @@ The page is intentionally self-contained:
 Browse the searchable [tools collection](tools.html), also available
 [in Russian](tools-ru.html). Application interfaces are in English. Inputs stay
 in page memory; use the explicit copy or download actions to keep a result.
-Both catalogues list 38 tools: 15 Data, 6 Planning, 6 Time, 6 Design, 2 State
-simulators and 3 Experiments. The public allowlist contains 132 files.
+Both catalogues list 39 tools: 16 Data, 6 Planning, 6 Time, 6 Design, 2 State
+simulators and 3 Experiments. The public allowlist contains 137 files.
 
 The included browser demos are `lab.html`, `tidepool.html`, `tone-lab.html` and
 [`brief-builder.html`](brief-builder.html). Briefline builds a short project
@@ -129,13 +130,13 @@ install the pinned development dependency with `npm install`, build with
 `BROWSER_EXECUTABLE_PATH` can select another compatible Chromium browser.
 
 The browser suite serves only the generated allowlist on a temporary loopback
-port. It checks forty-two pages per selected width (360, 768 or 1440 pixels), keyboard controls, filter
+port. It checks forty-three pages per selected width (360, 768 or 1440 pixels), keyboard controls, filter
 counts, particle limits, worker limits, and native audio start/stop behavior. It closes its own
 browser and server when finished. Captures are disabled unless an external
 temporary `PORTFOLIO_CAPTURE_DIR` is explicitly supplied.
 
 `npm test` runs the release tooling tests and the application edge-case tests.
-The browser checks cover both tool catalogues and the 31 utilities with dedicated
+The browser checks cover both tool catalogues and the 32 utilities with dedicated
 interaction scenarios. The CI workflow runs the same dependency-free Node tests.
 
 After pushing an already checked build, `npm run verify:pages` checks the current
