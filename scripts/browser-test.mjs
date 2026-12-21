@@ -47,6 +47,7 @@ import hashmark from "./hashmark.browser.mjs";
 import headerwise from "./headerwise.browser.mjs";
 import claimview from "./claimview.browser.mjs";
 import policylens from "./policylens.browser.mjs";
+import linkLedger from "./link-ledger.browser.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "_site");
@@ -67,7 +68,7 @@ const applications = new Map([
   ["statwell.html", statwell], ["paperdesk.html", paperdesk],
   ["jsondesk.html", jsondesk], ["pixelpress.html", pixelpress], ["setwise.html", setwise],
   ["subshift.html", subshift], ["calforge.html", calforge],
-  ["specwise.html", specwise], ["semview.html", semview], ["hashmark.html", hashmark], ["headerwise.html", headerwise], ["claimview.html", claimview], ["policylens.html", policylens],
+  ["specwise.html", specwise], ["semview.html", semview], ["hashmark.html", hashmark], ["headerwise.html", headerwise], ["claimview.html", claimview], ["policylens.html", policylens], ["link-ledger.html", linkLedger],
 ]);
 const pages = ["index.html", "ru.html", "brief-builder.html", "pulse-queue-lab.html", "statefold.html", "watch-policy-lab.html", "lab.html", "tidepool.html", "tone-lab.html", ...applications.keys()];
 const mime = {

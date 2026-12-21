@@ -47,6 +47,7 @@
     'headerwise.html': 'http заголовки заголовков заголовок запрос ответ дубликаты повторяющиеся скрыть маскировать токены секреты cookie authorization api key',
     'claimview.html': 'jwt токен jwt токена декодировать декодирование claims утверждения срок истечения expired aud iss подпись проверка',
     'policylens.html': 'csp content security policy политика безопасности директивы источники дубликаты unsafe-inline unsafe-eval wildcard data blob script-src default-src',
+    'link-ledger.html': 'markdown links images reference references unresolved broken duplicate definitions inventory ссылки markdown разметка изображения определения ссылки неразрешенные повторы',
     'semview.html': 'семантическая версия версии semver версия сравнение сравнить разбор проверить prerelease предварительный выпуск метаданные сборки строго строгий строгая строгие диапазоны префиксы реестр npm',
     'specwise.html': 'css селектор селекторы специфичность вес приоритет is not has where nth-child вложенность амперсанд каскад синтаксис несбалансированный',
   };

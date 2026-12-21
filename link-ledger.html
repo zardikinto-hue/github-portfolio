@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inventory common Markdown links, references, images, and headings locally in your browser.">
+  <meta name="theme-color" content="#111416">
+  <title>Link Ledger — local Markdown inventory</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="link-ledger.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the Markdown inventory</a>
+  <div class="site-shell ll-shell">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+      </nav>
+      <span class="availability">local / no fetch</span>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="ll-intro" aria-labelledby="page-title">
+        <div>
+          <p class="kicker">Markdown / references / headings</p>
+          <h1 id="page-title">Link Ledger</h1>
+        </div>
+        <p class="ll-lede">A quiet inventory of the links and headings in a Markdown draft. Destinations stay as text: nothing is fetched, validated, or followed.</p>
+      </section>
+
+      <div class="ll-workspace">
+        <section class="ll-editor" aria-labelledby="source-title">
+          <div class="panel-head">
+            <h2 id="source-title">Source text</h2>
+            <div class="panel-actions">
+              <button class="ll-button" id="load-example" type="button" disabled>Load synthetic example</button>
+              <button class="ll-button" id="clear-source" type="button" disabled>Clear</button>
+            </div>
+          </div>
+
+          <label class="ll-label" for="markdown-source">Markdown to inspect</label>
+          <textarea id="markdown-source" rows="14" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="source-help privacy-note" placeholder="Paste Markdown here, or load the synthetic example." ></textarea>
+          <p class="ll-help" id="source-help">Pasted docs may contain private destinations. Nothing is sent or stored; use the synthetic example if you do not want to inspect real destinations. This is a practical Markdown subset, not a full CommonMark parser.</p>
+
+          <div class="ll-actions">
+            <button class="ll-button ll-primary" id="analyze-source" type="button" disabled>Analyze Markdown</button>
+            <span class="ll-action-note">Runs in this tab only</span>
+          </div>
+          <p class="ll-status" id="ledger-status" role="status" aria-live="polite">JavaScript is needed to analyze text. No input is sent or stored.</p>
+          <noscript><p class="ll-noscript">Enable JavaScript to run the local inventory. The controls remain disabled otherwise.</p></noscript>
+        </section>
+
+        <section class="ll-results" id="ledger-results" aria-labelledby="results-title" hidden>
+          <div class="panel-head ll-result-head">
+            <div>
+              <p class="ll-section-kicker">Local readout</p>
+              <h2 id="results-title">Inventory</h2>
+            </div>
+            <p class="panel-meta" id="result-meta">No analysis yet.</p>
+          </div>
+
+          <dl class="ll-summary" aria-label="Inventory counts">
+            <div class="ll-summary-lead"><dt>Links found</dt><dd id="total-links">0</dd></div>
+            <div><dt>Inline links</dt><dd id="inline-links">0</dd></div>
+            <div><dt>Reference links</dt><dd id="reference-links">0</dd></div>
+            <div><dt>Images</dt><dd id="image-count">0</dd></div>
+            <div><dt>Definitions</dt><dd id="definition-count">0</dd></div>
+            <div><dt>Unresolved refs</dt><dd id="unresolved-count">0</dd></div>
+            <div><dt>Duplicate definitions</dt><dd id="duplicate-count">0</dd></div>
+          </dl>
+
+          <section class="ll-section" aria-labelledby="links-title">
+            <div class="ll-section-head">
+              <h3 id="links-title">Link inventory</h3>
+              <p>Destinations are inert text, not links.</p>
+            </div>
+            <div class="ll-table-wrap">
+              <table class="ll-table">
+                <caption>Each recognized link with its source line, kind, label, and destination when available.</caption>
+                <colgroup><col class="col-line"><col class="col-kind"><col class="col-label"><col class="col-destination"></colgroup>
+                <thead><tr><th scope="col">Line</th><th scope="col">Type</th><th scope="col">Label</th><th scope="col">Destination</th></tr></thead>
+                <tbody id="link-rows"></tbody>
+              </table>
+              <p class="ll-empty" id="links-empty" hidden>No links found in this draft.</p>
+            </div>
+          </section>
+
+          <section class="ll-findings" aria-labelledby="findings-title">
+            <h3 id="findings-title">Reference findings</h3>
+            <div class="ll-finding-grid">
+              <section class="ll-finding" aria-labelledby="unresolved-title">
+                <div class="ll-finding-head"><h4 id="unresolved-title">Unresolved references</h4><span id="unresolved-badge">0</span></div>
+                <ul id="unresolved-list"></ul>
+              </section>
+              <section class="ll-finding ll-finding-amber" aria-labelledby="duplicates-title">
+                <div class="ll-finding-head"><h4 id="duplicates-title">Duplicate definitions</h4><span id="duplicate-badge">0</span></div>
+                <ul id="duplicate-list"></ul>
+              </section>
+            </div>
+          </section>
+
+          <section class="ll-section ll-headings" aria-labelledby="headings-title">
+            <div class="ll-section-head">
+              <h3 id="headings-title">Heading index</h3>
+              <p>ATX and Setext headings recognized in the supported subset.</p>
+            </div>
+            <ol class="ll-heading-list" id="heading-list"></ol>
+            <p class="ll-empty" id="headings-empty" hidden>No headings found in this draft.</p>
+          </section>
+          <p class="ll-boundary">This inventory does not fetch or validate destinations, verify anchor resolution, or claim complete CommonMark support.</p>
+        </section>
+      </div>
+
+      <aside class="ll-privacy" id="privacy-note" aria-label="Privacy note">
+        <span class="ll-privacy-mark" aria-hidden="true">!</span>
+        <p><strong>Pasted docs may contain private destinations.</strong> Everything stays in this tab; nothing is sent or stored. Use synthetic text if you do not want to inspect real destinations here.</p>
+      </aside>
+    </main>
+    <footer><span>Link Ledger / Markdown inventory</span><span>No network / no storage</span></footer>
+  </div>
+
+  <script src="link-ledger.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const LIMITS = Object.freeze({ inputUnits: 80000, lines: 1600, links: 1200, definitions: 600 });
+      let API = window.LinkLedger || null;
+      const EXAMPLE = [
+        '# Field notes, kept local',
+        '',
+        '## A small reference trail',
+        'The [field guide](https://example.invalid/guide) sits beside [an unresolved note][missing-note].',
+        '![sample chart](../assets/sample-chart.svg)',
+        'Try [the same guide][guide], plus ![reference image][chart].',
+        '',
+        '[guide]: https://example.invalid/guide-index "Synthetic only"',
+        '[GUIDE]: ./alternate-guide.md',
+        '[chart]: ../assets/reference-chart.svg'
+      ].join('\n');
+
+      const normalizeId = (value) => value.trim().replace(/\s+/g, ' ').toLowerCase();
+      const escapedAt = (text, index) => {
+        let slashes = 0;
+        for (let i = index - 1; i >= 0 && text[i] === '\\'; i -= 1) slashes += 1;
+        return slashes % 2 === 1;
+      };
+
+      function closingBracket(text, start) {
+        let depth = 0;
+        for (let i = start; i < text.length; i += 1) {
+          if (escapedAt(text, i)) continue;
+          if (text[i] === '[') depth += 1;
+          if (text[i] === ']') {
+            depth -= 1;
+            if (depth === 0) return i;
+          }
+        }
+        return -1;
+      }
+
+      function inlineDestination(text, openIndex) {
+        let cursor = openIndex + 1;
+        while (cursor < text.length && /[ \t]/.test(text[cursor])) cursor += 1;
+        if (cursor >= text.length) return null;
+
+        let destination = '';
+        if (text[cursor] === '<') {
+          const start = ++cursor;
+          while (cursor < text.length && (text[cursor] !== '>' || escapedAt(text, cursor))) cursor += 1;
+          if (cursor >= text.length) return null;
+          destination = text.slice(start, cursor);
+          cursor += 1;
+        } else if (text[cursor] === ')') {
+          cursor += 1;
+          return { destination: '', end: cursor };
+        } else {
+          const start = cursor;
+          let depth = 0;
+          while (cursor < text.length) {
+            const char = text[cursor];
+            if (escapedAt(text, cursor)) { cursor += 1; continue; }
+            if (char === '(') { depth += 1; cursor += 1; continue; }
+            if (char === ')') {
+              if (depth === 0) break;
+              depth -= 1;
+              cursor += 1;
+              continue;
+            }
+            if (/\s/.test(char)) break;
+            cursor += 1;
+          }
+          destination = text.slice(start, cursor);
+          if (!destination) return null;
+        }
+
+        while (cursor < text.length && /[ \t]/.test(text[cursor])) cursor += 1;
+        if (cursor < text.length && text[cursor] !== ')') {
+          const quote = text[cursor];
+          const close = quote === '"' ? '"' : quote === "'" ? "'" : quote === '(' ? ')' : '';
+          if (!close) return null;
+          cursor += 1;
+          let closed = false;
+          while (cursor < text.length) {
+            if (text[cursor] === close && !escapedAt(text, cursor)) { closed = true; cursor += 1; break; }
+            cursor += 1;
+          }
+          if (!closed) return null;
+          while (cursor < text.length && /[ \t]/.test(text[cursor])) cursor += 1;
+        }
+        if (text[cursor] !== ')') return null;
+        return { destination, end: cursor + 1 };
+      }
+
+      function parseDefinition(line) {
+        const match = line.match(/^ {0,3}\[([^\]]+)\]:[ \t]*(.*)$/);
+        if (!match) return null;
+        const rest = match[2];
+        let destination = '';
+        let tail = '';
+        if (rest.startsWith('<')) {
+          let end = 1;
+          while (end < rest.length && (rest[end] !== '>' || escapedAt(rest, end))) end += 1;
+          if (end >= rest.length) return null;
+          destination = rest.slice(1, end);
+          tail = rest.slice(end + 1).trim();
+        } else {
+          const target = rest.match(/^((?:\\.|[^\s])+)([\s\S]*)$/);
+          if (!target) return null;
+          destination = target[1];
+          tail = target[2].trim();
+        }
+        if (tail && !/^(?:"[^"\n]*"|'[^'\n]*'|\([^\n]*\))$/.test(tail)) return null;
+        return { id: match[1], normalizedId: normalizeId(match[1]), destination };
+      }
+
+      function maskInlineCode(text) {
+        const chars = text.split('');
+        for (let start = 0; start < text.length; start += 1) {
+          if (text[start] !== '`' || escapedAt(text, start)) continue;
+          let runEnd = start + 1;
+          while (text[runEnd] === '`') runEnd += 1;
+          const runLength = runEnd - start;
+          let close = -1;
+          for (let cursor = runEnd; cursor < text.length;) {
+            if (text[cursor] !== '`') { cursor += 1; continue; }
+            let end = cursor + 1;
+            while (text[end] === '`') end += 1;
+            if (end - cursor === runLength) { close = end; break; }
+            cursor = end;
+          }
+          if (close < 0) continue;
+          for (let index = start; index < close; index += 1) chars[index] = ' ';
+          start = close - 1;
+        }
+        return chars.join('');
+      }
+
+      function scanInlineLinks(text, lineNumber, definitions, links) {
+        for (let i = 0; i < text.length; i += 1) {
+          if (escapedAt(text, i)) continue;
+          const image = text[i] === '!' && text[i + 1] === '[';
+          if (text[i] !== '[' && !image) continue;
+          const bracket = image ? i + 1 : i;
+          const close = closingBracket(text, bracket);
+          if (close < 0) continue;
+          const label = text.slice(bracket + 1, close);
+          const after = close + 1;
+
+          if (text[after] === '(') {
+            const parsed = inlineDestination(text, after);
+            if (parsed) {
+              links.push({ type: image ? 'image' : 'inline', label, destination: parsed.destination, line: lineNumber, referenceId: null, resolved: true });
+              i = parsed.end - 1;
+              continue;
+            }
+          }
+
+          if (text[after] === '[') {
+            const refEnd = closingBracket(text, after);
+            if (refEnd >= 0) {
+              const rawId = text.slice(after + 1, refEnd) || label;
+              const referenceId = normalizeId(rawId);
+              const definition = definitions.get(referenceId);
+              links.push({ type: image ? 'image-reference' : 'reference', label, destination: definition ? definition.destination : null, line: lineNumber, referenceId, resolved: Boolean(definition) });
+              i = refEnd;
+              continue;
+            }
+          }
+
+          const shortcutId = normalizeId(label);
+          if (label && definitions.has(shortcutId)) {
+            const definition = definitions.get(shortcutId);
+            links.push({ type: image ? 'image-reference' : 'reference', label, destination: definition.destination, line: lineNumber, referenceId: shortcutId, resolved: true });
+            i = close;
+          }
+        }
+      }
+
+      function analyzeMarkdown(source) {
+        if (typeof source !== 'string') return { ok: false, error: 'Markdown input must be text.', code: 'invalid-input', limits: LIMITS };
+        if (source.length > LIMITS.inputUnits) return { ok: false, error: `Input is over the ${LIMITS.inputUnits.toLocaleString()} UTF-16 code-unit limit.`, code: 'input-limit', limits: LIMITS };
+
+        const lines = source.split(/\r\n|\n|\r/);
+        if (lines.length > LIMITS.lines) return { ok: false, error: `Input is over the ${LIMITS.lines.toLocaleString()} line limit.`, code: 'line-limit', limits: LIMITS };
+
+        const definitions = [];
+        const definitionLines = new Set();
+        const firstDefinition = new Map();
+        let definitionFence = null;
+        for (let index = 0; index < lines.length; index += 1) {
+          const line = lines[index];
+          const fenceMatch = line.match(/^ {0,3}(`{3,}|~{3,})/);
+          if (definitionFence) {
+            const close = line.match(/^ {0,3}(`{3,}|~{3,})[ \t]*$/);
+            if (close && close[1][0] === definitionFence.char && close[1].length >= definitionFence.length) definitionFence = null;
+            continue;
+          }
+          if (fenceMatch) {
+            definitionFence = { char: fenceMatch[1][0], length: fenceMatch[1].length };
+            continue;
+          }
+          const parsed = parseDefinition(line);
+          if (!parsed) continue;
+          const previous = firstDefinition.get(parsed.normalizedId);
+          const definition = { id: parsed.id, normalizedId: parsed.normalizedId, destination: parsed.destination, line: index + 1, duplicate: Boolean(previous) };
+          definitions.push(definition);
+          definitionLines.add(index);
+          if (!previous) firstDefinition.set(parsed.normalizedId, definition);
+        }
+        if (definitions.length > LIMITS.definitions) return { ok: false, error: `Input is over the ${LIMITS.definitions.toLocaleString()} definition limit.`, code: 'definition-limit', limits: LIMITS };
+
+        const links = [];
+        const headings = [];
+        let fence = null;
+        for (let index = 0; index < lines.length; index += 1) {
+          const line = lines[index];
+          const fenceMatch = line.match(/^ {0,3}(`{3,}|~{3,})/);
+          if (fence) {
+            const close = line.match(/^ {0,3}(`{3,}|~{3,})[ \t]*$/);
+            if (close && close[1][0] === fence.char && close[1].length >= fence.length) fence = null;
+            continue;
+          }
+          if (fenceMatch) {
+            fence = { char: fenceMatch[1][0], length: fenceMatch[1].length };
+            continue;
+          }
+          if (definitionLines.has(index)) continue;
+
+          const atx = line.match(/^ {0,3}(#{1,6})(?:[ \t]+|$)(.*)$/);
+          if (atx) {
+            const title = atx[2].replace(/[ \t]+#+[ \t]*$/, '').trim();
+            headings.push({ level: atx[1].length, text: title, line: index + 1 });
+          } else if (line.trim() && index + 1 < lines.length) {
+            const setext = lines[index + 1].match(/^ {0,3}(=+|-+)[ \t]*$/);
+            if (setext) headings.push({ level: setext[1][0] === '=' ? 1 : 2, text: line.trim(), line: index + 1 });
+          }
+
+          scanInlineLinks(maskInlineCode(line), index + 1, firstDefinition, links);
+          if (links.length > LIMITS.links) return { ok: false, error: `Input is over the ${LIMITS.links.toLocaleString()} link limit.`, code: 'link-limit', limits: LIMITS };
+        }
+
+        const issues = [];
+        for (const link of links) {
+          if (!link.resolved && link.referenceId) {
+            issues.push({ code: 'unresolved-reference', line: link.line, referenceId: link.referenceId, message: `No definition found for “${link.referenceId}”.` });
+          }
+        }
+        for (const definition of definitions) {
+          if (definition.duplicate) {
+            const first = firstDefinition.get(definition.normalizedId);
+            issues.push({ code: 'duplicate-definition', line: definition.line, referenceId: definition.normalizedId, message: `Duplicate definition for “${definition.id}”; the first is on line ${first.line}.` });
+          }
+        }
+
+        const referenceLinks = links.filter((link) => link.type === 'reference' || link.type === 'image-reference').length;
+        const totals = {
+          links: links.length,
+          inlineLinks: links.filter((link) => link.type === 'inline').length,
+          referenceLinks,
+          images: links.filter((link) => link.type === 'image' || link.type === 'image-reference').length,
+          definitions: definitions.length,
+          unresolvedReferences: issues.filter((issue) => issue.code === 'unresolved-reference').length,
+          duplicateDefinitions: definitions.filter((definition) => definition.duplicate).length
+        };
+        return { ok: true, links, definitions, headings, issues, totals, limits: LIMITS };
+      }
+
+      const source = document.querySelector('#markdown-source');
+      const analyzeButton = document.querySelector('#analyze-source');
+      const loadButton = document.querySelector('#load-example');
+      const clearButton = document.querySelector('#clear-source');
+      const status = document.querySelector('#ledger-status');
+      const results = document.querySelector('#ledger-results');
+      const linkRows = document.querySelector('#link-rows');
+      const unresolvedList = document.querySelector('#unresolved-list');
+      const duplicateList = document.querySelector('#duplicate-list');
+      const headingList = document.querySelector('#heading-list');
+      const kindNames = { inline: 'Inline', image: 'Image', reference: 'Reference', 'image-reference': 'Image reference' };
+
+      function setText(selector, value) {
+        document.querySelector(selector).textContent = String(value);
+      }
+
+      function clearResults() {
+        results.hidden = true;
+        linkRows.replaceChildren();
+        unresolvedList.replaceChildren();
+        duplicateList.replaceChildren();
+        headingList.replaceChildren();
+        for (const selector of ['#total-links', '#inline-links', '#reference-links', '#image-count', '#definition-count', '#unresolved-count', '#duplicate-count', '#unresolved-badge', '#duplicate-badge']) setText(selector, '0');
+        document.querySelector('#result-meta').textContent = 'No analysis yet.';
+        document.querySelector('#links-empty').hidden = true;
+        document.querySelector('#headings-empty').hidden = true;
+      }
+
+      function appendMessage(list, message) {
+        const item = document.createElement('li');
+        item.textContent = message;
+        list.append(item);
+      }
+
+      function render(report, lineCount) {
+        clearResults();
+        const totals = report.totals;
+        setText('#total-links', totals.links);
+        setText('#inline-links', totals.inlineLinks);
+        setText('#reference-links', totals.referenceLinks);
+        setText('#image-count', totals.images);
+        setText('#definition-count', totals.definitions);
+        setText('#unresolved-count', totals.unresolvedReferences);
+        setText('#duplicate-count', totals.duplicateDefinitions);
+        setText('#unresolved-badge', totals.unresolvedReferences);
+        setText('#duplicate-badge', totals.duplicateDefinitions);
+        setText('#result-meta', `${lineCount} ${lineCount === 1 ? 'line' : 'lines'} read`);
+
+        for (const link of report.links) {
+          const row = document.createElement('tr');
+          const line = document.createElement('td');
+          const kind = document.createElement('td');
+          const label = document.createElement('td');
+          const destination = document.createElement('td');
+          line.textContent = String(link.line);
+          kind.textContent = kindNames[link.type] || link.type;
+          label.textContent = link.label;
+          destination.textContent = link.destination === null ? `Unresolved reference: ${link.referenceId || 'unknown'}` : link.destination || '(empty destination)';
+          row.append(line, kind, label, destination);
+          linkRows.append(row);
+        }
+        document.querySelector('#links-empty').hidden = report.links.length > 0;
+
+        const unresolved = report.issues.filter((issue) => issue.code === 'unresolved-reference');
+        const duplicates = report.issues.filter((issue) => issue.code === 'duplicate-definition' || issue.code === 'duplicate-reference-definition');
+        if (unresolved.length) unresolved.forEach((issue) => appendMessage(unresolvedList, `Line ${issue.line} · [${issue.referenceId || 'unknown'}]: ${issue.message}`));
+        else appendMessage(unresolvedList, 'No unresolved references found.');
+        if (duplicates.length) duplicates.forEach((issue) => appendMessage(duplicateList, `Line ${issue.line} · [${issue.referenceId || 'unknown'}]: ${issue.message}`));
+        else appendMessage(duplicateList, 'No duplicate definitions found.');
+
+        for (const heading of report.headings) {
+          const item = document.createElement('li');
+          const level = document.createElement('span');
+          const text = document.createElement('span');
+          const line = document.createElement('span');
+          level.className = 'll-heading-level';
+          line.className = 'll-heading-line';
+          level.textContent = heading.level ? `H${heading.level}` : 'H';
+          text.textContent = heading.text;
+          line.textContent = `Line ${heading.line}`;
+          item.append(level, text, line);
+          headingList.append(item);
+        }
+        document.querySelector('#headings-empty').hidden = report.headings.length > 0;
+        results.hidden = false;
+        status.dataset.state = 'ready';
+        status.textContent = `Inventory ready. ${totals.links} links read; destinations were not fetched or validated.`;
+      }
+
+      function runAnalysis() {
+        clearResults();
+        const report = API.analyzeMarkdown(source.value);
+        if (!report.ok) {
+          status.dataset.state = 'error';
+          const message = typeof report.error === 'string' ? report.error : report.error && report.error.message ? report.error.message : 'The draft could not be analyzed.';
+          status.textContent = `${message} Findings were cleared; shorten or revise the draft and analyze again.`;
+          return;
+        }
+        render(report, source.value.split(/\r\n|\n|\r/).length);
+      }
+
+      function updateControls() {
+        analyzeButton.disabled = source.value.trim().length === 0;
+        loadButton.disabled = false;
+        clearButton.disabled = source.value.length === 0;
+      }
+
+      source.addEventListener('input', () => {
+        clearResults();
+        status.dataset.state = 'idle';
+        status.textContent = source.value ? 'Draft changed. Analyze again to refresh the inventory.' : 'Input cleared. Nothing is sent or stored.';
+        updateControls();
+      });
+      analyzeButton.addEventListener('click', runAnalysis);
+      loadButton.addEventListener('click', () => {
+        source.value = EXAMPLE;
+        updateControls();
+        runAnalysis();
+      });
+      clearButton.addEventListener('click', () => {
+        source.value = '';
+        clearResults();
+        status.dataset.state = 'idle';
+        status.textContent = 'Input cleared. Nothing is sent or stored.';
+        updateControls();
+        source.focus();
+      });
+
+      if (!API) {
+        API = Object.freeze({ analyzeMarkdown, limits: LIMITS });
+        window.LinkLedger = API;
+      }
+      const activeLimits = API.LIMITS || API.limits || LIMITS;
+      document.querySelector('#source-help').textContent = `Pasted docs may contain private destinations. Nothing is sent or stored; use the synthetic example if you do not want to inspect real destinations. This is a practical Markdown subset, not a full CommonMark parser. Limits: ${activeLimits.inputUnits.toLocaleString()} UTF-16 code units, ${activeLimits.lines.toLocaleString()} lines, ${activeLimits.links.toLocaleString()} links, and ${activeLimits.definitions.toLocaleString()} definitions.`;
+      updateControls();
+    })();
+  </script>
+</body>
+</html>
