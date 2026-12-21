@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111416">
+  <meta name="description" content="Read pasted Content-Security-Policy text locally. Policy Lens reports text-level signals and does not validate effectiveness.">
+  <title>Policy Lens — local CSP text inspector</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="policylens.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the CSP inspector</a>
+  <div class="pl-shell">
+    <header class="pl-topbar">
+      <a class="pl-mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a></nav>
+      <span class="pl-local">local text inspector</span>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="pl-hero" aria-labelledby="page-title">
+        <div><p class="pl-kicker">Browser headers / pasted text / no verdicts</p><h1 id="page-title">Policy Lens</h1></div>
+        <p class="pl-lede">Read a pasted Content-Security-Policy as text. See its policies, directives, repeats, and a few source-token signals—without turning that readout into a security grade.</p>
+      </section>
+
+      <aside class="pl-boundary" aria-label="Scope and privacy note">
+        <span class="pl-boundary-mark" aria-hidden="true">TEXT<br>ONLY</span>
+        <p><strong>A partial readout, not a compliance validator.</strong> No fetch, browser evaluation, source/URL checking, nor proof of policy effectiveness. Policies can contain private deployment information; use synthetic text.</p>
+      </aside>
+
+      <noscript><p class="pl-noscript">Enable JavaScript to analyze pasted text. Nothing is sent or saved by this page.</p></noscript>
+
+      <form id="policylens-form" class="pl-workspace" novalidate>
+        <section class="pl-panel pl-source" aria-labelledby="source-heading">
+          <div class="pl-panel-heading">
+            <div><p class="pl-kicker">01 / Source</p><h2 id="source-heading"><label for="policy-input">Pasted policy text</label></h2></div>
+            <span class="pl-input-mark" aria-hidden="true">CSP</span>
+          </div>
+          <p class="pl-help" id="source-help">Paste one or more policy strings. Analyze runs only when requested; editing clears the previous readout.</p>
+          <textarea id="policy-input" rows="10" maxlength="100000" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="soft" aria-describedby="source-help input-limit policy-status" placeholder="default-src 'self'; script-src 'self'&#10;img-src data:; x-demo-mode sample"></textarea>
+          <p class="pl-limit" id="input-limit">Up to 100,000 UTF-16 input units</p>
+          <div class="pl-actions">
+            <button class="pl-button pl-primary" id="analyze-policy" type="submit" disabled>Analyze text</button>
+            <button class="pl-button" id="load-example" type="button" disabled>Load synthetic example</button>
+            <button class="pl-button pl-quiet" id="clear-policy" type="button" disabled>Clear</button>
+          </div>
+          <p class="pl-status" id="policy-status" role="status" aria-live="polite" aria-atomic="true" data-state="idle">Load the synthetic example or paste non-production text, then choose Analyze.</p>
+        </section>
+
+        <section class="pl-panel pl-results" aria-labelledby="results-heading">
+          <div class="pl-panel-heading">
+            <div><p class="pl-kicker">02 / Readout</p><h2 id="results-heading">Policy map</h2></div>
+            <span class="pl-readout-state" id="readout-state">No output yet</span>
+          </div>
+          <p class="pl-empty" id="result-empty">Policies and directives will appear here as inert text after analysis.</p>
+          <div id="result-content" hidden>
+            <dl class="pl-counts" aria-label="Readout counts">
+              <div><dt>Policies</dt><dd id="policy-count">0</dd></div>
+              <div><dt>Directives</dt><dd id="directive-count">0</dd></div>
+              <div><dt>Duplicate groups</dt><dd id="duplicate-count">0</dd></div>
+              <div><dt>Signal types</dt><dd id="risk-count">0</dd></div>
+            </dl>
+            <section class="pl-signal-summary" aria-labelledby="signal-heading">
+              <div class="pl-subheading"><h3 id="signal-heading">Source-token signals</h3><span>Advisory only</span></div>
+              <p id="risk-summary" class="pl-summary-copy"></p>
+            </section>
+            <div id="policy-groups" class="pl-policy-groups"></div>
+          </div>
+        </section>
+      </form>
+
+      <section class="pl-scope" aria-labelledby="scope-heading">
+        <div><p class="pl-kicker">Reading boundary</p><h2 id="scope-heading">Text is not behavior.</h2></div>
+        <div class="pl-scope-copy">
+          <p>This page groups pasted policies and directives, preserves unfamiliar directive names and casing, notes case-insensitive repeats, and surfaces a short list of source-token signals. Those observations do not say whether a deployed policy is valid, complete, correctly delivered, or effective.</p>
+          <p>It does not fetch a header, evaluate a policy in a browser, resolve a source or URL, or prove that a policy blocks or permits anything. Policy text may reveal private deployment details. Use synthetic text; this page keeps its working input and readout in page memory only and makes no network requests or browser-storage writes.</p>
+        </div>
+      </section>
+    </main>
+    <footer class="pl-footer"><span>Policy Lens / pasted CSP text</span><span>No network · no storage</span></footer>
+  </div>
+
+  <script src="policylens.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const form = document.getElementById('policylens-form');
+      const input = document.getElementById('policy-input');
+      const analyzeButton = document.getElementById('analyze-policy');
+      const exampleButton = document.getElementById('load-example');
+      const clearButton = document.getElementById('clear-policy');
+      const status = document.getElementById('policy-status');
+      const resultContent = document.getElementById('result-content');
+      const resultEmpty = document.getElementById('result-empty');
+      const readoutState = document.getElementById('readout-state');
+      const policyGroups = document.getElementById('policy-groups');
+      const policyCount = document.getElementById('policy-count');
+      const directiveCount = document.getElementById('directive-count');
+      const duplicateCount = document.getElementById('duplicate-count');
+      const riskCount = document.getElementById('risk-count');
+      const riskSummary = document.getElementById('risk-summary');
+      const example = [
+        "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' * data: blob:; img-src data:; x-demo-mode sample; SCRIPT-SRC 'none'",
+        "style-src 'self'; report-to local-demo"
+      ].join('\n\n');
+      const riskDefinitions = [
+         { id: 'wildcard', needle: '*', label: 'Wildcard source (*)', aliases: ['wildcard', 'star'] },
+         { id: 'unsafe-inline', needle: "'unsafe-inline'", label: "'unsafe-inline'", aliases: ['unsafeinline', 'inline'] },
+         { id: 'unsafe-eval', needle: "'unsafe-eval'", label: "'unsafe-eval'", aliases: ['unsafeeval', 'eval'] },
+         { id: 'data', needle: 'data:', label: 'data:', aliases: ['data', 'datascheme', 'datauri'] },
+         { id: 'blob', needle: 'blob:', label: 'blob:', aliases: ['blob', 'blobscheme', 'bloburi'] }
+      ];
+      const limits = window.PolicyLens?.LIMITS || { inputUnits: Number(input.maxLength) || 100000 };
+      const countText = (number) => Number(number || 0).toLocaleString('en-US');
+      const say = (message, state = 'idle') => { status.textContent = message; status.dataset.state = state; };
+      const plain = (value) => {
+        if (typeof value === 'string') return value;
+        if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+        return '';
+      };
+      const norm = (value) => plain(value).toLowerCase().replace(/[^a-z0-9*]+/g, '');
+      const riskForId = (id) => {
+        const key = norm(id);
+        return riskDefinitions.find((risk) => key === norm(risk.id) || risk.aliases.some((alias) => key.includes(norm(alias)))) || null;
+      };
+      const directivesOf = (policy) => Array.isArray(policy?.directives) ? policy.directives : [];
+      const valuesOf = (directive) => Array.isArray(directive?.values) ? directive.values.map(plain).filter(Boolean) : typeof directive?.values === 'string' ? directive.values.trim().split(/\s+/).filter(Boolean) : [];
+      const readIds = (riskIds) => {
+        if (!Array.isArray(riskIds)) return [];
+        return riskIds.map((item) => typeof item === 'string' ? item : item?.id ?? item?.riskId ?? item?.code ?? item?.token ?? '').filter(Boolean);
+      };
+      const risksForDirective = (directive) => {
+        const found = new Map();
+        for (const id of readIds(directive?.riskIds)) {
+          const risk = riskForId(id);
+          if (risk) found.set(risk.id, risk);
+        }
+        for (const value of valuesOf(directive)) {
+          const token = value.toLowerCase();
+          for (const risk of riskDefinitions) {
+            if ((risk.id === 'wildcard' && token === '*') || (risk.id === 'unsafe-inline' && token === "'unsafe-inline'") || (risk.id === 'unsafe-eval' && token === "'unsafe-eval'") || (risk.id === 'data' && token === 'data:') || (risk.id === 'blob' && token === 'blob:')) found.set(risk.id, risk);
+          }
+        }
+        return [...found.values()];
+      };
+      const duplicateGroupsFor = (policy) => {
+        const groups = new Map();
+        for (const directive of directivesOf(policy)) {
+          const name = plain(directive?.name);
+          if (!name) continue;
+          const key = name.toLowerCase();
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(name);
+        }
+        return [...groups.values()].filter((names) => names.length > 1).map((names) => ({ names, name: names[0], count: names.length }));
+      };
+      const findingText = (finding) => {
+        if (typeof finding === 'string') return finding;
+        if (!finding || typeof finding !== 'object') return '';
+        return plain(finding.message ?? finding.description ?? finding.note ?? finding.title ?? finding.label);
+      };
+      const clearOutput = () => {
+        policyGroups.replaceChildren();
+        resultContent.hidden = true;
+        resultEmpty.hidden = false;
+        readoutState.textContent = 'No output yet';
+        policyCount.textContent = '0';
+        directiveCount.textContent = '0';
+        duplicateCount.textContent = '0';
+        riskCount.textContent = '0';
+        riskSummary.textContent = '';
+      };
+      const invalidate = () => {
+        clearOutput();
+        input.removeAttribute('aria-invalid');
+        say(input.value ? 'Source changed. Choose Analyze to read this version.' : 'Load the synthetic example or paste non-production text, then choose Analyze.');
+      };
+      const appendNote = (container, message, type = 'note') => {
+        const note = document.createElement('p');
+        note.className = `pl-note pl-note-${type}`;
+        note.textContent = message;
+        container.append(note);
+      };
+      const appendPolicy = (policy, index) => {
+        const section = document.createElement('section');
+        section.className = 'pl-policy';
+        const heading = document.createElement('div');
+        heading.className = 'pl-policy-heading';
+        const title = document.createElement('h3');
+        title.textContent = `Policy ${index + 1}`;
+        const total = document.createElement('span');
+        total.textContent = `${countText(directivesOf(policy).length)} ${directivesOf(policy).length === 1 ? 'directive' : 'directives'}`;
+        heading.append(title, total);
+        section.append(heading);
+
+        const duplicates = duplicateGroupsFor(policy);
+        if (duplicates.length) {
+          const list = document.createElement('ul');
+          list.className = 'pl-duplicate-list';
+          for (const group of duplicates) {
+            const item = document.createElement('li');
+            const label = document.createElement('strong');
+            label.textContent = `${group.names[0]} · ${countText(group.count)} occurrences`;
+            const variants = document.createElement('span');
+            variants.textContent = `Case-insensitive group: ${group.names.join(' / ')}`;
+            item.append(label, variants);
+            list.append(item);
+          }
+          section.append(list);
+        }
+
+        const names = new Set(directivesOf(policy).map((directive) => plain(directive?.name).toLowerCase()));
+        if (!names.has('script-src')) {
+          appendNote(section, names.has('default-src')
+            ? 'No explicit script-src directive appears in this pasted policy. This is a partial text observation; no fallback behavior is inferred.'
+            : 'Neither script-src nor default-src appears in this pasted policy. This is an incomplete-policy note only, not a policy verdict.');
+        }
+        if (!names.has('default-src')) {
+          appendNote(section, 'No default-src directive appears in this pasted policy. This text-only readout does not infer behavior for other directives.');
+        }
+        const findings = Array.isArray(policy?.findings) ? policy.findings.map(findingText).filter(Boolean) : [];
+        for (const finding of findings) {
+          if (/script-src|default-src/i.test(finding) && /missing|neither|no explicit|not present/i.test(finding)) continue;
+          appendNote(section, finding, 'finding');
+        }
+
+        const list = document.createElement('ol');
+        list.className = 'pl-directive-list';
+        for (const directive of directivesOf(policy)) {
+          const item = document.createElement('li');
+          item.className = 'pl-directive';
+          const name = document.createElement('code');
+          name.className = 'pl-directive-name';
+          name.textContent = plain(directive?.name) || '(unnamed directive)';
+          item.append(name);
+          const valueWrap = document.createElement('div');
+          valueWrap.className = 'pl-directive-detail';
+          const value = document.createElement('code');
+          value.className = 'pl-directive-values';
+          value.textContent = valuesOf(directive).join(' ') || '(no values)';
+          valueWrap.append(value);
+          const risks = risksForDirective(directive);
+          if (risks.length) {
+            const chips = document.createElement('div');
+            chips.className = 'pl-risk-chips';
+            for (const risk of risks) {
+              const chip = document.createElement('span');
+              chip.className = 'pl-risk-chip';
+              chip.textContent = `${risk.label} · advisory signal`;
+              chips.append(chip);
+            }
+            valueWrap.append(chips);
+          }
+          item.append(valueWrap);
+          list.append(item);
+        }
+        if (!directivesOf(policy).length) appendNote(section, 'No directives were returned for this policy text.');
+        else section.append(list);
+        return { section, duplicates };
+      };
+      const render = (result) => {
+        const policies = Array.isArray(result.policies) ? result.policies : [];
+        const totalDirectives = policies.reduce((total, policy) => total + directivesOf(policy).length, 0);
+        const duplicateGroups = policies.reduce((total, policy) => total + duplicateGroupsFor(policy).length, 0);
+        const seenRisks = new Map();
+        for (const policy of policies) for (const directive of directivesOf(policy)) for (const risk of risksForDirective(directive)) seenRisks.set(risk.id, risk);
+        if (Array.isArray(result.risks)) {
+          for (const entry of result.risks) {
+            const id = typeof entry === 'string' ? entry : entry?.id ?? entry?.riskId ?? entry?.code ?? entry?.token ?? entry?.name;
+            const risk = riskForId(id);
+            if (risk) seenRisks.set(risk.id, risk);
+          }
+        }
+        const policyTotal = Number.isFinite(result.policyCount) ? result.policyCount : policies.length;
+        const directiveTotal = Number.isFinite(result.directiveCount) ? result.directiveCount : totalDirectives;
+        policyCount.textContent = countText(policyTotal);
+        directiveCount.textContent = countText(directiveTotal);
+        duplicateCount.textContent = countText(duplicateGroups);
+        riskCount.textContent = countText(seenRisks.size);
+        riskSummary.textContent = seenRisks.size
+          ? `${[...seenRisks.values()].map((risk) => risk.label).join(' · ')}. These are source-token signals only; they do not establish policy behavior or effectiveness.`
+          : 'No listed source-token signals were identified in this readout. This is not a statement about policy quality or effectiveness.';
+        policies.forEach((policy, index) => {
+          const rendered = appendPolicy(policy, index);
+          policyGroups.append(rendered.section);
+        });
+        if (!policies.length) appendNote(policyGroups, 'No policy groups were returned for this text.');
+        resultEmpty.hidden = true;
+        resultContent.hidden = false;
+        readoutState.textContent = 'Text readout · no verdict';
+        say('Text readout ready. Signals and missing-directive notes are advisory and do not assess policy effectiveness.', 'ready');
+      };
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        clearOutput();
+        input.removeAttribute('aria-invalid');
+        let result;
+        try {
+          result = window.PolicyLens.analyzePolicy(input.value);
+        } catch (error) {
+          input.setAttribute('aria-invalid', 'true');
+          say(error instanceof Error ? error.message : 'Could not read this policy text.', 'error');
+          return;
+        }
+        if (!result || result.ok !== true) {
+          input.setAttribute('aria-invalid', 'true');
+          const message = plain(result?.error ?? result?.message) || 'Could not read this policy text.';
+          say(message, 'error');
+          return;
+        }
+        render(result);
+      });
+      input.addEventListener('input', invalidate);
+      exampleButton.addEventListener('click', () => {
+        input.value = example;
+        invalidate();
+        say('Synthetic example loaded. Choose Analyze to read it.');
+        input.focus();
+      });
+      clearButton.addEventListener('click', () => {
+        input.value = '';
+        invalidate();
+        say('Cleared. Load the synthetic example or paste non-production text.');
+        input.focus();
+      });
+      form.dataset.initialized = 'true';
+      analyzeButton.disabled = false;
+      exampleButton.disabled = false;
+      clearButton.disabled = false;
+      document.getElementById('input-limit').textContent = `Up to ${countText(limits.inputUnits)} UTF-16 input units`;
+    })();
+  </script>
+</body>
+</html>

@@ -46,6 +46,7 @@ const allowlist = [
   "hashmark.html", "hashmark.css", "hashmark.js", "scripts/hashmark.browser.mjs", "scripts/hashmark.test.mjs",
   "headerwise.html", "headerwise.css", "headerwise.js", "scripts/headerwise.browser.mjs", "scripts/headerwise.test.mjs",
   "claimview.html", "claimview.css", "claimview.js", "scripts/claimview.browser.mjs", "scripts/claimview.test.mjs",
+  "policylens.html", "policylens.css", "policylens.js", "scripts/policylens.browser.mjs", "scripts/policylens.test.mjs",
   "url-works.html", "url-works.css", "url-works.js",
   "bytewise.html", "bytewise.css", "bytewise.js",
   "regex-lens.html", "regex-lens.css", "regex-lens.js", "regex-lens-worker.js",
