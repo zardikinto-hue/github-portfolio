@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111416">
+  <meta name="description" content="Review pasted HTTP header syntax locally, spot malformed lines and duplicate fields, and export a redacted field-only copy.">
+  <title>Headerwise — local HTTP header review</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="headerwise.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to header review</a>
+  <div class="shell">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a></nav>
+      <span class="local-label">Local tool</span>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">Headerwise</h1>
+        <p>Check a pasted HTTP header section before you share it. Analyze only when you choose; exports keep fields, redact sensitive values, and leave request targets behind.</p>
+      </section>
+
+      <noscript><p class="noscript">Enable JavaScript to analyze headers. The source is not sent or saved.</p></noscript>
+
+      <form id="headerwise-form" novalidate>
+        <div class="workbench">
+          <section class="source-pane" aria-labelledby="source-title">
+            <div class="section-heading">
+              <h2 id="source-title"><label for="header-input">Pasted headers</label></h2>
+              <span id="input-count">0 / 100,000 UTF-16 units</span>
+            </div>
+            <div class="source-actions">
+              <button id="example-headers" type="button">Load example</button>
+              <button id="clear-headers" type="button">Clear</button>
+            </div>
+            <p class="hint" id="source-help">Paste one request or status line if useful, followed by fields, or paste bare fields. The example is synthetic.</p>
+            <textarea id="header-input" rows="14" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="source-help header-limits header-status" placeholder="GET /demo/headers HTTP/1.1&#10;Host: example.invalid&#10;X-Demo: demo-value"></textarea>
+            <p class="hint">Analyze is explicit. Editing the source clears any previous result.</p>
+            <button class="primary" id="analyze-headers" type="submit" disabled>Analyze</button>
+          </section>
+
+          <section class="result-pane" aria-labelledby="result-title">
+            <div class="section-heading">
+              <h2 id="result-title"><label for="header-output">Redacted fields</label></h2>
+              <span id="output-count">No output yet</span>
+            </div>
+            <p class="result-note" id="result-note">Only header fields appear here. Any request or status line is omitted.</p>
+            <textarea id="header-output" rows="14" readonly disabled spellcheck="false" wrap="off" aria-describedby="result-note export-help" placeholder="Analyze a header block to create a redacted, field-only copy."></textarea>
+          <p class="hint" id="export-help">Authorization, Cookie, and fields named for tokens, secrets, passwords, credentials, or keys are replaced with [redacted]. Name-based rules can miss custom secrets; inspect the result before sharing.</p>
+            <div class="export-actions">
+              <button id="copy-headers" type="button" disabled>Copy redacted fields</button>
+              <button id="download-headers" type="button" disabled>Download redacted fields</button>
+            </div>
+            <p class="export-status" id="export-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          </section>
+        </div>
+        <p class="status" id="header-status" role="status" aria-live="polite" aria-atomic="true" data-state="idle">Paste headers or load the synthetic example, then choose Analyze.</p>
+        <p class="analysis-summary" id="analysis-summary" aria-live="polite"></p>
+      </form>
+
+      <section class="scope" aria-labelledby="scope-title">
+        <h2 id="scope-title">A syntax check,<br>not a wire trace.</h2>
+        <div>
+          <p>Headerwise checks basic pasted header syntax: field names and separators, malformed lines, folded lines, blank-line body boundaries, and case-insensitive duplicate names. It is not a complete RFC parser or a proxy/browser diagnostic. It does not parse bodies or contact a server.</p>
+          <p>A blank line marks the end of a header section here, so remove it and any body before analyzing. A request or status line may be included for context but is always omitted from the export. Known credential-like field names are redacted; other values keep their content after leading and trailing spaces or tabs are trimmed. Custom secrets may remain, so inspect the result before sharing.</p>
+          <p id="header-limits">Limits: 100,000 UTF-16 input units for the whole paste, including an optional request or status line, and 200 header fields. Nothing is uploaded or saved automatically. Copy and download happen only when you choose them.</p>
+        </div>
+      </section>
+    </main>
+    <footer><span>Your headers stay in this tab.</span><a href="tools.html">More local tools</a></footer>
+  </div>
+
+  <script src="headerwise.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const form = document.getElementById('headerwise-form');
+      const input = document.getElementById('header-input');
+      const output = document.getElementById('header-output');
+      const analyzeButton = document.getElementById('analyze-headers');
+      const copyButton = document.getElementById('copy-headers');
+      const downloadButton = document.getElementById('download-headers');
+      const status = document.getElementById('header-status');
+      const exportStatus = document.getElementById('export-status');
+      const summary = document.getElementById('analysis-summary');
+      const inputCount = document.getElementById('input-count');
+      const outputCount = document.getElementById('output-count');
+      const field = (name, value) => `${name}: ${value}`;
+      const example = ['GET /demo/headers HTTP/1.1', field('Host', 'example.invalid'), field('X-Demo', 'demo-value'), field('x-demo', 'demo-value-two'), field('Authorization', 'example'), field('Cookie', 'sample')].join('\n');
+      const limits = window.Headerwise.LIMITS;
+       let currentOutput = null, revision = 0, copyOperation = 0;
+
+      const count = (value) => value.toLocaleString('en-US');
+      const say = (message, state = 'idle') => { status.textContent = message; status.dataset.state = state; };
+      const invalid = (message) => {
+        currentOutput = null;
+        output.value = '';
+        output.disabled = true;
+        copyButton.disabled = true;
+        downloadButton.disabled = true;
+        outputCount.textContent = 'No output yet';
+        exportStatus.textContent = '';
+        summary.textContent = '';
+        input.setAttribute('aria-invalid', 'true');
+        say(message, 'invalid');
+       };
+       const invalidate = () => {
+         revision += 1;
+         copyOperation += 1;
+         currentOutput = null;
+        output.value = '';
+        output.disabled = true;
+        copyButton.disabled = true;
+        downloadButton.disabled = true;
+        outputCount.textContent = 'No output yet';
+        exportStatus.textContent = '';
+        summary.textContent = '';
+        input.removeAttribute('aria-invalid');
+        inputCount.textContent = `${count(input.value.length)} / ${count(limits.inputUnits)} UTF-16 units`;
+        say(input.value ? 'Source changed. Choose Analyze to review this version.' : 'Paste headers or load the synthetic example, then choose Analyze.');
+      };
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        invalidate();
+        const result = window.Headerwise.parseHeaders(input.value);
+        if (!result.ok) { invalid(result.error); return; }
+        currentOutput = result.output;
+        output.value = result.output;
+        output.disabled = false;
+        copyButton.disabled = false;
+        downloadButton.disabled = false;
+        outputCount.textContent = `${count(result.output.length)} output units`;
+        const duplicateGroups = result.duplicateGroups;
+        const duplicates = duplicateGroups.map((group) => `${group.name} (${count(group.count)})`).join(', ');
+        summary.textContent = duplicateGroups.length
+          ? `${count(result.count)} fields exported; ${count(result.redactedCount)} sensitive values redacted. Case-insensitive duplicate groups: ${duplicates}.`
+          : `${count(result.count)} fields exported; ${count(result.redactedCount)} sensitive values redacted. No duplicate field names found.`;
+        say(`${count(result.count)} header fields checked. Redacted fields are ready to copy or download. Output is field-only; any request or status line is omitted from export.`, 'valid');
+      });
+
+      input.addEventListener('input', invalidate);
+      document.getElementById('example-headers').addEventListener('click', () => {
+        input.value = example;
+        invalidate();
+        say('Synthetic example loaded. Choose Analyze to review it.');
+        input.focus();
+      });
+      document.getElementById('clear-headers').addEventListener('click', () => {
+        input.value = '';
+        invalidate();
+        say('Cleared. Paste headers or load the synthetic example, then choose Analyze.');
+        input.focus();
+      });
+       copyButton.addEventListener('click', async () => {
+         if (currentOutput === null) return;
+         const activeRevision = revision, activeOperation = ++copyOperation, text = currentOutput;
+         const latest = () => activeRevision === revision && activeOperation === copyOperation;
+         try {
+           if (typeof navigator.clipboard?.writeText !== 'function') throw new Error('Clipboard unavailable');
+           await navigator.clipboard.writeText(text);
+           if (latest()) exportStatus.textContent = 'Redacted fields copied.';
+         } catch {
+           if (!latest()) return;
+           output.focus();
+          output.select();
+          exportStatus.textContent = 'Clipboard unavailable. Redacted fields are selected; press Ctrl+C or ⌘C to copy.';
+        }
+      });
+      downloadButton.addEventListener('click', () => {
+        if (currentOutput === null) return;
+        let url;
+        const link = document.createElement('a');
+        try {
+          url = URL.createObjectURL(new Blob([currentOutput], { type: 'text/plain;charset=utf-8' }));
+          link.href = url;
+          link.download = 'headerwise-redacted-fields.txt';
+          document.body.append(link);
+          link.click();
+          exportStatus.textContent = 'Redacted fields download started.';
+        } catch {
+          output.focus();
+          output.select();
+          exportStatus.textContent = 'Download unavailable. Redacted fields are selected; copy them to save a text file.';
+        } finally {
+          link.remove();
+          if (url) window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+      });
+
+      inputCount.textContent = `0 / ${count(limits.inputUnits)} UTF-16 units`;
+      form.dataset.initialized = 'true';
+      analyzeButton.disabled = false;
+    })();
+  </script>
+</body>
+</html>
