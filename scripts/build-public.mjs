@@ -42,6 +42,7 @@ export const PUBLIC_FILES = Object.freeze([
   "semview.html", "semview.css", "semview.js", "scripts/semview.browser.mjs", "scripts/semview.test.mjs",
   "hashmark.html", "hashmark.css", "hashmark.js", "scripts/hashmark.browser.mjs", "scripts/hashmark.test.mjs",
   "headerwise.html", "headerwise.css", "headerwise.js", "scripts/headerwise.browser.mjs", "scripts/headerwise.test.mjs",
+  "claimview.html", "claimview.css", "claimview.js", "scripts/claimview.browser.mjs", "scripts/claimview.test.mjs",
   "url-works.html", "url-works.css", "url-works.js",
   "bytewise.html", "bytewise.css", "bytewise.js",
   "regex-lens.html", "regex-lens.css", "regex-lens.js", "regex-lens-worker.js",

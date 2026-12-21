@@ -1,17 +1,17 @@
 export default async function tools(page, { check }) {
   const visible = () => page.$$eval('.tool-entry', (nodes) => nodes.filter((node) => !node.hidden).length);
-   check(await visible() === 40, 'tools-initial-count');
+   check(await visible() === 41, 'tools-initial-count');
   await page.select('#tool-category', 'time');
   check(await visible() === 6, 'tools-time-filter');
   check(await page.$$eval('.tool-entry:not([hidden]) a', (nodes) => ['subshift.html', 'calforge.html'].every((href) => nodes.some((node) => node.getAttribute('href') === href))), 'tools-new-time-routes');
   await page.select('#tool-category', 'data');
-   check(await visible() === 17, 'tools-data-filter');
+   check(await visible() === 18, 'tools-data-filter');
   await page.type('#tool-query', 'CSV');
   check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node) => node.getAttribute('href') === 'tablecraft.html'), 'tools-search-intersection');
   await page.type('#tool-query', ' nonexistent');
   check(await visible() === 0 && await page.$eval('#tool-empty', (node) => !node.hidden), 'tools-empty-state');
   await page.click('#tool-clear');
-   check(await visible() === 40 && await page.$eval('#tool-query', (node) => node === document.activeElement), 'tools-clear-focus');
+   check(await visible() === 41 && await page.$eval('#tool-query', (node) => node === document.activeElement), 'tools-clear-focus');
   await page.select('#tool-category', 'planning');
   check(await visible() === 6, 'tools-planning-filter');
   await page.click('#tool-clear');
@@ -27,6 +27,8 @@ export default async function tools(page, { check }) {
     ['file checksum', 'hashmark.html', 'tools-hashmark-file-checksum-search'],
     ['http headers', 'headerwise.html', 'tools-headerwise-http-headers-search'],
     ['redact headers', 'headerwise.html', 'tools-headerwise-redact-search'],
+    ['jwt claims', 'claimview.html', 'tools-claimview-jwt-claims-search'],
+    ['decode compact jws', 'claimview.html', 'tools-claimview-compact-jws-search'],
   ]) {
     await page.select('#tool-category', 'data');
     await page.type('#tool-query', query);
@@ -123,6 +125,8 @@ export default async function tools(page, { check }) {
       ['хеш', 'hashmark.html', 'tools-russian-hashmark-hash-alias'],
       ['http заголовки', 'headerwise.html', 'tools-russian-headerwise-http-headers-alias'],
       ['скрыть токены заголовков', 'headerwise.html', 'tools-russian-headerwise-redact-alias'],
+      ['декодировать jwt', 'claimview.html', 'tools-russian-claimview-jwt-alias'],
+      ['срок истечения jwt', 'claimview.html', 'tools-russian-claimview-expiry-alias'],
       ['семантическая версия', 'semview.html', 'tools-russian-semview-version-alias'],
       ['строгий semver', 'semview.html', 'tools-russian-semview-strict-alias'],
       ['специфичность css селектора', 'specwise.html', 'tools-russian-specwise-specificity-alias'],

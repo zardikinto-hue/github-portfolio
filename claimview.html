@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111416">
+  <meta name="description" content="Decode the header and claims of a pasted compact JWS in your browser. Claimview does not verify signatures or token validity.">
+  <title>Claimview — local compact JWS decoder</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="claimview.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to compact JWS decoder</a>
+  <div class="claimview-shell">
+    <header class="claimview-topbar">
+      <a class="claimview-mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+      </nav>
+      <span class="claimview-local">local decoder</span>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="claimview-hero" aria-labelledby="page-title">
+        <div>
+          <p class="claimview-kicker">Compact JWS / three-part reading</p>
+          <h1 id="page-title">Claimview</h1>
+        </div>
+        <p class="claimview-lede">Read the header and claims from a pasted compact JWS. This page decodes text only; it does not establish who made it or whether it can be trusted.</p>
+      </section>
+
+      <aside class="claimview-boundary" aria-label="Verification boundary">
+        <strong>verified: false</strong>
+        <p>Signature verification is not performed. Issuer and audience are not checked, and token validity is not established. Do not use this page to authenticate.</p>
+      </aside>
+
+      <form id="claimview-form" class="claimview-workspace" novalidate>
+        <section class="claimview-panel claimview-input-panel" aria-labelledby="input-heading">
+          <div class="claimview-panel-heading">
+            <div>
+              <p class="claimview-kicker">Source</p>
+              <h2 id="input-heading"><label for="compact-input">Three-part compact value</label></h2>
+            </div>
+            <span class="claimview-part-mark" aria-hidden="true">A.B.C</span>
+          </div>
+          <p class="claimview-help" id="input-help">Paste a compact JWS with three dot-separated base64url parts. The first two must decode to JSON objects; signature content is omitted from the readout. Maximum 48,000 UTF-16 units per part.</p>
+          <textarea id="compact-input" rows="7" maxlength="64000" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="soft" aria-describedby="input-help input-limit claimview-status" placeholder="Paste a three-part compact JWS"></textarea>
+          <p class="claimview-limit" id="input-limit">64,000 UTF-16 units maximum</p>
+          <div class="claimview-actions">
+            <button class="claimview-button claimview-primary" id="analyze-compact" type="submit" disabled>Analyze</button>
+            <button class="claimview-button" id="load-example" type="button" disabled>Load example</button>
+            <button class="claimview-button claimview-quiet" id="clear-compact" type="button" disabled>Clear</button>
+          </div>
+          <p class="claimview-status" id="claimview-status" role="status" aria-live="polite" aria-atomic="true" data-state="idle">Load the synthetic example or paste a non-production sample, then choose Analyze.</p>
+        </section>
+
+        <section class="claimview-panel claimview-results-panel" aria-labelledby="results-heading">
+          <div class="claimview-panel-heading">
+            <div>
+              <p class="claimview-kicker">Readout</p>
+              <h2 id="results-heading">Decoded fields</h2>
+            </div>
+            <span class="claimview-readout-state" id="readout-state">No output yet</span>
+          </div>
+          <div id="result-content" hidden>
+            <p class="claimview-signature-count" id="signature-count"></p>
+            <div class="claimview-json-grid">
+              <div class="claimview-json-field">
+                <label for="header-output">Header JSON</label>
+                <textarea id="header-output" rows="5" readonly disabled spellcheck="false" wrap="soft" aria-describedby="header-note"></textarea>
+                <p class="claimview-json-note" id="header-note">A non-empty alg field is required, but its value and any key are not checked.</p>
+              </div>
+              <div class="claimview-json-field">
+                <label for="claims-output">Claims JSON</label>
+                <textarea id="claims-output" rows="8" readonly disabled spellcheck="false" wrap="soft" aria-describedby="claims-note"></textarea>
+                <p class="claimview-json-note" id="claims-note">Decoded claims text. Values are supplied by the pasted data.</p>
+              </div>
+            </div>
+            <section class="claimview-claims" aria-labelledby="claims-heading">
+              <div class="claimview-claims-heading">
+                <h3 id="claims-heading">Standard claims</h3>
+                <span>Reading aid · no validation</span>
+              </div>
+              <dl id="claim-list"></dl>
+            </section>
+          </div>
+          <p class="claimview-empty" id="result-empty">Analyze a value to read its header and claims. The readout omits signature content.</p>
+        </section>
+      </form>
+
+      <section class="claimview-guide" aria-labelledby="guide-heading">
+        <div class="claimview-guide-intro">
+          <p class="claimview-kicker">Privacy and scope</p>
+          <h2 id="guide-heading">Decoded does not mean trusted.</h2>
+        </div>
+        <div class="claimview-guide-copy">
+          <p>Use synthetic or non-production sample data. Claims can contain personal information, so treat anything shown here as sensitive. The page keeps input and results only in page memory; it makes no network requests and writes no browser storage.</p>
+          <p>A compact JWS carries encoded header, payload, and signature parts. Claimview reads the first two as JSON and reports only the encoded character count of the third. It does not verify signatures, check issuer or audience, or decide whether dates and other claims are valid.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="claimview-footer"><span>Claimview / compact JWS decoder</span><span>No network · no storage</span></footer>
+  </div>
+
+  <script src="claimview.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const form = document.getElementById('claimview-form');
+      const input = document.getElementById('compact-input');
+      const analyzeButton = document.getElementById('analyze-compact');
+      const exampleButton = document.getElementById('load-example');
+      const clearButton = document.getElementById('clear-compact');
+      const headerOutput = document.getElementById('header-output');
+      const claimsOutput = document.getElementById('claims-output');
+      const resultContent = document.getElementById('result-content');
+      const resultEmpty = document.getElementById('result-empty');
+      const readoutState = document.getElementById('readout-state');
+      const signatureCount = document.getElementById('signature-count');
+      const claimList = document.getElementById('claim-list');
+      const status = document.getElementById('claimview-status');
+
+      const claimDefinitions = [
+        { key: 'iss', label: 'Issuer', meaning: 'The claimed issuer. Claimview does not check who issued this value.' },
+        { key: 'sub', label: 'Subject', meaning: 'The claimed subject. This value may identify a person.' },
+        { key: 'aud', label: 'Audience', meaning: 'The intended recipient or recipients claimed by the data. No audience check is made.' },
+        { key: 'exp', label: 'Expiration time', meaning: 'A numeric date shown as UTC for reading only; this page does not decide validity.' },
+        { key: 'nbf', label: 'Not before', meaning: 'A numeric date shown as UTC for reading only; this page does not check it.' },
+        { key: 'iat', label: 'Issued at', meaning: 'A numeric date shown as UTC for reading only; this page does not check it.' },
+      ];
+
+      const say = (message, state = 'idle') => {
+        status.textContent = message;
+        status.dataset.state = state;
+      };
+
+      const clearOutput = () => {
+        headerOutput.value = '';
+        claimsOutput.value = '';
+        headerOutput.disabled = true;
+        claimsOutput.disabled = true;
+        resultContent.hidden = true;
+        resultEmpty.hidden = false;
+        readoutState.textContent = 'No output yet';
+        signatureCount.textContent = '';
+        claimList.replaceChildren();
+      };
+
+      const invalidate = () => {
+        clearOutput();
+        input.removeAttribute('aria-invalid');
+        say(input.value ? 'Source changed. Choose Analyze to read this version.' : 'Load the synthetic example or paste a non-production sample, then choose Analyze.');
+      };
+
+      const encodeBytes = (bytes) => {
+        let binary = '';
+        for (const byte of bytes) binary += String.fromCharCode(byte);
+        return btoa(binary).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+      };
+
+      const encodeJson = (value) => encodeBytes(new TextEncoder().encode(JSON.stringify(value)));
+
+      const makeExample = () => {
+        const header = { alg: 'HS256', typ: 'JWT' };
+        const claims = {
+          iss: 'example.invalid',
+          aud: 'demo',
+          sub: 'synthetic-reader',
+          iat: 1893456000,
+          nbf: 1893456000,
+          exp: 1893463200,
+        };
+        const samplePart = encodeBytes(new Uint8Array([0x35, 0x71, 0x2a, 0x09, 0x63, 0x14]));
+        return `${encodeJson(header)}.${encodeJson(claims)}.${samplePart}`;
+      };
+
+      const claimValueText = (value) => {
+        if (typeof value === 'string') return value;
+        const text = JSON.stringify(value);
+        return text === undefined ? String(value) : text;
+      };
+
+      const addClaimRow = (definition, decoded) => {
+        const term = document.createElement('dt');
+        const title = document.createElement('strong');
+        title.textContent = definition.label;
+        const key = document.createElement('code');
+        key.textContent = definition.key;
+        term.append(title, key);
+
+        const description = document.createElement('dd');
+        const hasValue = Object.prototype.hasOwnProperty.call(decoded.payload, definition.key);
+        const value = document.createElement('span');
+        value.className = 'claimview-claim-value';
+        if (!hasValue) {
+          value.textContent = 'Not present.';
+        } else {
+          const claim = decoded.claims[definition.key];
+          if (['exp', 'nbf', 'iat'].includes(definition.key)) {
+            const shown = claimValueText(claim.value);
+            value.textContent = claim.utc ? `${shown} · ${claim.utc} UTC` : claim.note ? `${shown} · ${claim.note}` : shown;
+          } else {
+            value.textContent = claimValueText(claim);
+          }
+        }
+        const meaning = document.createElement('span');
+        meaning.className = 'claimview-claim-meaning';
+        meaning.textContent = definition.meaning;
+        description.append(value, meaning);
+        claimList.append(term, description);
+      };
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        clearOutput();
+        input.removeAttribute('aria-invalid');
+        const compact = input.value;
+        const decoded = window.ClaimView.decodeCompact(compact);
+        if (!decoded.ok) {
+          input.setAttribute('aria-invalid', 'true');
+          const part = decoded.segment ? `${decoded.segment[0].toUpperCase()}${decoded.segment.slice(1)} part: ` : '';
+          say(`${part}${decoded.error}`, 'error');
+          return;
+        }
+        try {
+          headerOutput.value = decoded.formattedJson.header;
+          claimsOutput.value = decoded.formattedJson.payload;
+          headerOutput.disabled = false;
+          claimsOutput.disabled = false;
+          signatureCount.textContent = `Signature segment: ${decoded.signatureEncodedCharacterCount.toLocaleString('en-US')} encoded characters. Content is not shown.`;
+          for (const definition of claimDefinitions) addClaimRow(definition, decoded);
+          resultEmpty.hidden = true;
+          resultContent.hidden = false;
+          readoutState.textContent = decoded.verified ? 'Verified' : 'Decoded · not verified';
+          say('Header and claims decoded. Signature verification and claim checks were not performed.', 'ready');
+        } catch (error) {
+          clearOutput();
+          input.setAttribute('aria-invalid', 'true');
+          say(error instanceof Error ? error.message : 'Could not decode this value.', 'error');
+        }
+      });
+
+      input.addEventListener('input', invalidate);
+      exampleButton.addEventListener('click', () => {
+        input.value = makeExample();
+        invalidate();
+        say('Synthetic example loaded. Choose Analyze to read it.');
+        input.focus();
+      });
+      clearButton.addEventListener('click', () => {
+        input.value = '';
+        invalidate();
+        say('Cleared. Load the synthetic example or paste a non-production sample.');
+        input.focus();
+      });
+
+      form.dataset.initialized = 'true';
+      analyzeButton.disabled = false;
+      exampleButton.disabled = false;
+      clearButton.disabled = false;
+    })();
+  </script>
+</body>
+</html>
