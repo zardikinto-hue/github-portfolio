@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111416">
+  <meta name="description" content="Inspect Set-Cookie field structure locally without showing cookie names or values in results.">
+  <title>Cookie Lens — local Set-Cookie inspector</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="cookie-lens.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to cookie review</a>
+  <div class="shell">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a></nav>
+      <span class="local-label">Offline by design</span>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Field notes / HTTP / 01</p>
+          <h1 id="page-title">Cookie Lens</h1>
+        </div>
+        <p>Read the shape of pasted <code>Set-Cookie</code> fields. Get a careful structural check without putting cookie names or values into the report.</p>
+      </section>
+
+      <noscript><p class="noscript">JavaScript is needed for local analysis. Controls stay disabled without it; the page has no named fields to send.</p></noscript>
+
+      <form id="cookie-form" method="get">
+        <div class="workbench">
+          <section class="source-pane" aria-labelledby="source-title">
+            <div class="section-heading">
+              <div><p class="eyebrow">01 / Source</p><h2 id="source-title"><label for="cookie-input">Set-Cookie fields</label></h2></div>
+              <span class="input-mark">Paste / inspect</span>
+            </div>
+            <p class="hint" id="source-help">Put one complete Set-Cookie field value on each nonblank line. Keep commas inside an Expires attribute on that same line.</p>
+            <textarea id="cookie-input" rows="11" disabled spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="source-help privacy-note" placeholder="session=synthetic-value; Path=/; Secure; HttpOnly; SameSite=Lax"></textarea>
+            <div class="source-actions">
+              <button class="primary" id="analyze-cookie" type="submit" disabled>Analyze fields <span aria-hidden="true">↗</span></button>
+              <button id="example-cookie" type="button" disabled>Load synthetic example</button>
+              <button id="clear-cookie" type="button" disabled>Clear</button>
+            </div>
+            <p class="shortcut">Tip: press Ctrl+Enter (or ⌘+Enter) in the input to analyze.</p>
+          </section>
+
+          <section class="result-pane" aria-labelledby="result-title">
+            <div class="section-heading">
+              <div><p class="eyebrow">02 / Readout</p><h2 id="result-title">Structural report</h2></div>
+              <span class="result-mark" id="result-mark">Waiting for input</span>
+            </div>
+            <p class="result-intro">A field-by-field map, not a replay of the source.</p>
+            <p class="status" id="cookie-status" role="status" aria-live="polite" aria-atomic="true" data-state="idle">Checking that the local analyzer is ready…</p>
+
+            <section class="report" id="cookie-report" aria-label="Cookie field analysis" hidden>
+              <div class="metrics" id="cookie-metrics" aria-label="Aggregate counts"></div>
+              <div class="line-heading"><h3>By line</h3><span>Line numbers map to your input</span></div>
+              <div class="line-list" id="cookie-lines"></div>
+            </section>
+            <p class="privacy-note" id="privacy-note">Names and values are never shown in results. They remain visible in the input above.</p>
+          </section>
+        </div>
+      </form>
+
+      <section class="scope" aria-labelledby="scope-title">
+        <div><p class="eyebrow">03 / Boundaries</p><h2 id="scope-title">Useful signal.<br> Not a verdict.</h2></div>
+        <div class="scope-copy">
+          <p>This is a local structural and advisory review of pasted Set-Cookie field values. It does not confirm whether a server will emit a field or whether a browser will accept it. Domain checks report only attribute presence and non-emptiness; there is no host-context or public-suffix validation.</p>
+          <p>Use synthetic or non-production data. Nothing is uploaded, stored, or sent to a network service. Commas are not separators here because Expires values can contain a comma.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>Signals, not guarantees.</span><a href="tools.html">More local tools</a></footer>
+  </div>
+
+  <script src="cookie-lens.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const form = document.getElementById('cookie-form');
+      const input = document.getElementById('cookie-input');
+      const analyzeButton = document.getElementById('analyze-cookie');
+      const exampleButton = document.getElementById('example-cookie');
+      const clearButton = document.getElementById('clear-cookie');
+      const status = document.getElementById('cookie-status');
+      const report = document.getElementById('cookie-report');
+      const metrics = document.getElementById('cookie-metrics');
+      const lines = document.getElementById('cookie-lines');
+      const resultMark = document.getElementById('result-mark');
+      const controls = [input, analyzeButton, exampleButton, clearButton];
+      const example = [
+        'demo_cookie_name_marker=demo_cookie_value_marker; Domain=tenant-domain-marker.example.invalid; Path=/private-path-marker; Secure; HttpOnly; SameSite=Strict',
+        'advisory_cookie_name_marker=advisory_cookie_value_marker; Path=/advisory-path-marker; SameSite=None',
+        'partitioned_cookie_name_marker=partitioned_cookie_value_marker; Path=/; Secure; SameSite=None; Partitioned; Priority=High; Expires=Wed, 21 Oct 2037 07:28:00 GMT'
+      ].join('\n');
+      const issueCopy = Object.freeze({
+        'cookie-value-invalid': 'Cookie-value syntax needs review.',
+        'duplicate-attribute': 'Repeated attribute detected.',
+        'domain-empty': 'Domain is present but empty.',
+        'expires-invalid': 'Expires value needs review.',
+        'host-prefix-forbids-domain': 'Host-prefixed cookies cannot set Domain.',
+        'host-prefix-requires-root-path': 'Host-prefixed cookies need the root Path.',
+        'host-prefix-requires-secure': 'Host-prefixed cookies need Secure.',
+        'invalid-attribute': 'An attribute needs structural review.',
+        'invalid-cookie-name': 'Cookie-name syntax needs review.',
+        'invalid-cookie-pair': 'Cookie-pair structure needs review.',
+        'invalid-cookie-value': 'Cookie-value syntax needs review.',
+        'invalid-domain': 'Domain syntax needs review.',
+        'invalid-expires': 'Expires value needs review.',
+        'invalid-max-age': 'Max-Age value needs review.',
+        'invalid-path': 'Path syntax needs review.',
+        'invalid-priority': 'Priority value needs review.',
+        'invalid-same-site': 'SameSite value needs review.',
+        'invalid-samesite': 'SameSite value needs review.',
+        'empty-domain': 'Domain is present but empty.',
+        'max-age-invalid': 'Max-Age value needs review.',
+        'path-not-absolute': 'Path is not absolute.',
+        'partitioned-without-secure': 'Partitioned without Secure needs review.',
+        'priority-invalid': 'Priority value needs review.',
+        'same-site-invalid': 'SameSite value needs review.',
+        'same-site-none-without-secure': 'SameSite=None without Secure.',
+        'samesite-none-without-secure': 'SameSite=None without Secure.',
+        'samesite-none-requires-secure': 'SameSite=None without Secure.',
+        'secure-prefix-requires-secure': 'Secure-prefixed cookies need Secure.',
+        'relative-path': 'Path is not absolute.',
+        'unknown-attribute': 'An unrecognized attribute was found.'
+      });
+      const stateCopy = Object.freeze({
+        sameSite: { absent: 'Absent', strict: 'Strict', lax: 'Lax', none: 'None', invalid: 'Invalid', duplicate: 'Duplicate' },
+        domainSyntax: { absent: 'Absent', present: 'Present', empty: 'Empty' },
+        pathAbsolute: { absent: 'Not set', yes: 'Absolute', no: 'Relative' },
+        maxAge: { absent: 'Absent', valid: 'Valid', invalid: 'Invalid' },
+        expires: { absent: 'Absent', parseable: 'Parseable', invalid: 'Invalid' },
+        priority: { absent: 'Absent', low: 'Low', medium: 'Medium', high: 'High', invalid: 'Invalid' }
+      });
+      const num = (value) => Number.isSafeInteger(value) && value >= 0 ? value : 0;
+      const say = (message, state = 'idle') => { status.textContent = message; status.dataset.state = state; };
+      const node = (tag, className, text) => {
+        const item = document.createElement(tag);
+        if (className) item.className = className;
+        if (text !== undefined) item.textContent = text;
+        return item;
+      };
+      const clearReport = () => {
+        report.hidden = true;
+        metrics.replaceChildren();
+        lines.replaceChildren();
+        resultMark.textContent = 'Waiting for input';
+      };
+      const invalid = () => {
+        clearReport();
+        input.setAttribute('aria-invalid', 'true');
+        say('The paste could not be checked. Keep one Set-Cookie field on each nonblank line, then try again.', 'error');
+      };
+      const fixedValue = (table, value) => Object.hasOwn(table, value) ? table[value] : 'Unreported';
+      const issueLabel = (code) => {
+        const key = String(code).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        return issueCopy[key] || 'Additional structural advisory.';
+      };
+      const metric = (label, value, accent = '') => {
+        const item = node('dl', `metric${accent ? ` ${accent}` : ''}`);
+        item.append(node('dt', '', label), node('dd', '', String(num(value))));
+        return item;
+      };
+      const detail = (list, label, value) => {
+        const item = node('div', 'detail');
+        item.append(node('dt', '', label), node('dd', '', value));
+        list.append(item);
+      };
+      const renderHeader = (header, index) => {
+        const card = node('article', `line-card${header.valid === true ? ' is-valid' : ' needs-review'}`);
+        const top = node('div', 'line-top');
+        const lineNumber = Number.isSafeInteger(header.lineNumber) && header.lineNumber > 0 ? header.lineNumber : index + 1;
+        top.append(node('h4', '', `Line ${lineNumber}`), node('span', `line-state ${header.valid === true ? 'is-valid' : 'needs-review'}`, header.valid === true ? 'Valid' : 'Review'));
+        const facts = node('dl', 'details');
+        detail(facts, 'Secure', header.secure === true ? 'Set' : 'Not set');
+        detail(facts, 'HttpOnly', header.httpOnly === true ? 'Set' : 'Not set');
+        detail(facts, 'SameSite', fixedValue(stateCopy.sameSite, header.sameSite));
+        detail(facts, 'Domain', header.hasDomain === true ? 'Set' : 'Not set');
+        detail(facts, 'Domain syntax', fixedValue(stateCopy.domainSyntax, header.domainSyntax));
+        detail(facts, 'Path', header.hasPath === true ? 'Set' : 'Not set');
+        detail(facts, 'Path form', fixedValue(stateCopy.pathAbsolute, header.pathAbsolute));
+        detail(facts, 'Max-Age', fixedValue(stateCopy.maxAge, header.maxAge));
+        detail(facts, 'Expires', fixedValue(stateCopy.expires, header.expires));
+        detail(facts, 'Partitioned', header.partitioned === true ? 'Set' : 'Not set');
+        detail(facts, 'Priority', fixedValue(stateCopy.priority, header.priority));
+        detail(facts, 'Unknown attributes', num(header.unknownAttributeCount));
+        detail(facts, 'Duplicate attributes', num(header.duplicateAttributeCount));
+        card.append(top, facts);
+        const codes = Array.isArray(header.issueCodes) ? header.issueCodes.map(issueLabel) : [];
+        if (header.sameSite === 'none' && header.secure !== true) codes.push('SameSite=None without Secure.');
+        const uniqueCodes = [...new Set(codes)];
+        const advisories = node('ul', 'advisories');
+        if (uniqueCodes.length) uniqueCodes.forEach((copy) => advisories.append(node('li', '', copy)));
+        else advisories.append(node('li', 'quiet', header.valid === true ? 'No structural advisory reported.' : 'Review the field structure.'));
+        card.append(advisories);
+        return card;
+      };
+      const render = (result) => {
+        if (!result || result.ok !== true || !Array.isArray(result.headers) || !result.summary || typeof result.summary !== 'object') return false;
+        metrics.replaceChildren(
+          metric('Fields checked', result.summary.headerCount, 'metric-primary'),
+          metric('Invalid', result.summary.invalidCount, 'metric-warning'),
+          metric('Secure', result.summary.secureCount),
+          metric('HttpOnly', result.summary.httpOnlyCount),
+          metric('SameSite=None', result.summary.sameSiteNoneCount),
+          metric('Partitioned', result.summary.partitionedCount),
+          metric('Advisories', result.summary.advisoryCount, 'metric-warning')
+        );
+        lines.replaceChildren(...result.headers.map(renderHeader));
+        report.hidden = false;
+        resultMark.textContent = `${num(result.summary.headerCount)} fields checked`;
+        return true;
+      };
+      const analyze = () => {
+        clearReport();
+        input.removeAttribute('aria-invalid');
+        try {
+          const result = window.CookieLens.inspectHeaders(input.value);
+          if (result && result.ok === false) { invalid(); return; }
+          if (!render(result)) { invalid(); return; }
+          say(`${num(result.summary.headerCount)} field${num(result.summary.headerCount) === 1 ? '' : 's'} checked. Review the structure and advisories; this is not a server or browser acceptance guarantee.`, 'ready');
+        } catch {
+          invalid();
+        }
+      };
+
+      if (typeof window.CookieLens?.inspectHeaders !== 'function') {
+        say('The local analyzer is unavailable. Nothing has been sent or saved.', 'error');
+        form.dataset.initialized = 'unavailable';
+        return;
+      }
+      controls.forEach((control) => { control.disabled = false; });
+      form.dataset.initialized = 'true';
+      say('Paste one Set-Cookie field value per nonblank line, or load the synthetic example.', 'idle');
+      form.addEventListener('submit', (event) => { event.preventDefault(); analyze(); });
+      input.addEventListener('input', () => {
+        clearReport();
+        input.removeAttribute('aria-invalid');
+        say(input.value ? 'Source changed. Analyze this version to refresh the report.' : 'Paste one Set-Cookie field value per nonblank line, or load the synthetic example.', 'idle');
+      });
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+          event.preventDefault();
+          if (typeof form.requestSubmit === 'function') form.requestSubmit(analyzeButton);
+          else analyzeButton.click();
+        }
+      });
+      exampleButton.addEventListener('click', () => {
+        input.value = example;
+        input.scrollTop = 0;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        analyze();
+      });
+      clearButton.addEventListener('click', () => {
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus();
+      });
+    })();
+  </script>
+</body>
+</html>
