@@ -49,6 +49,7 @@
     'policylens.html': 'csp content security policy политика безопасности директивы источники дубликаты unsafe-inline unsafe-eval wildcard data blob script-src default-src',
     'link-ledger.html': 'markdown links images reference references unresolved broken duplicate definitions inventory ссылки markdown разметка изображения определения ссылки неразрешенные повторы',
     'column-atlas.html': 'csv tsv table profile column survey missing empty unique duplicate rows infer types numeric ranges data quality профиль столбец столбца столбцов таблица профилирование пустые пропуски уникальные повторы типы диапазон качества данных',
+    'pointer-studio.html': 'json pointer rfc6901 path segment escape resolve navigate inspect node shape json pointer путь указатель сегмент экранирование найти узел форма json ключ массив индекс',
     'semview.html': 'семантическая версия версии semver версия сравнение сравнить разбор проверить prerelease предварительный выпуск метаданные сборки строго строгий строгая строгие диапазоны префиксы реестр npm',
     'specwise.html': 'css селектор селекторы специфичность вес приоритет is not has where nth-child вложенность амперсанд каскад синтаксис несбалансированный',
   };

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111416">
+  <meta name="description" content="Inspect a plain JSON Pointer locally, without exposing selected values.">
+  <title>Pointer Studio — local JSON Pointer inspector</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pointer-studio.css">
+  <script src="pointer-studio.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to pointer inspector</a>
+  <div class="site-shell pointer-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a></nav>
+      <span class="availability">local inspection</span>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="pointer-intro" aria-labelledby="page-title">
+        <div><p class="kicker">JSON structure / one location / no edits</p><h1 id="page-title">Pointer<br><em>Studio</em></h1></div>
+        <p class="pointer-lede">Trace a plain JSON Pointer and see what shape it reaches. The report describes structure only — it never prints the selected value.</p>
+      </section>
+
+      <section class="pointer-workspace" aria-label="JSON Pointer inspection">
+        <section class="pointer-controls" aria-labelledby="input-title">
+          <div class="pointer-section-heading"><h2 id="input-title">Set the input</h2><span class="local-stamp">Stays in this tab</span></div>
+          <div class="pointer-field">
+            <label for="json-input">JSON document</label>
+            <textarea id="json-input" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" disabled aria-describedby="json-help pointer-limits" placeholder="Paste a JSON value here"></textarea>
+            <p class="field-note" id="json-help">A JSON object, array, or primitive. Use synthetic or non-production data; avoid private JSON.</p>
+          </div>
+          <div class="pointer-field path-field">
+            <label for="pointer-input">JSON Pointer</label>
+            <input id="pointer-input" type="text" inputmode="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" disabled aria-describedby="pointer-help">
+            <p class="field-note" id="pointer-help">An empty path selects the root. For a literal slash use <code>~1</code>; for a tilde use <code>~0</code>. Plain RFC 6901 only.</p>
+          </div>
+          <div class="pointer-actions" aria-label="Inspector actions">
+            <button id="analyze-pointer" class="button button-primary" type="button" disabled>Analyze</button>
+            <button id="load-pointer-example" class="button button-quiet" type="button" disabled>Load synthetic example</button>
+            <button id="clear-pointer" class="button button-quiet" type="button" disabled>Clear</button>
+          </div>
+          <p class="pointer-status" id="pointer-status" role="status" aria-live="polite" aria-atomic="true" data-state="idle">Inspector unavailable. Controls remain disabled until it is ready.</p>
+        </section>
+
+        <section class="pointer-report" aria-labelledby="report-title">
+          <div class="pointer-section-heading report-heading"><div><p class="kicker">Inspection report</p><h2 id="report-title">Structure, not contents</h2></div><span class="report-mark" aria-hidden="true">↳</span></div>
+          <div class="report-empty" id="report-empty">
+            <span class="empty-rule" aria-hidden="true"></span>
+            <p>Choose Analyze to inspect this version of the input.</p>
+            <p class="field-note">Editing either field clears the previous report.</p>
+          </div>
+          <div class="report-result" id="report-result" hidden>
+            <div class="result-banner" id="result-banner" data-state="found">
+              <span class="result-label" id="result-label">Path found</span>
+              <p id="result-summary"></p>
+            </div>
+            <section class="segment-section" aria-labelledby="segments-title">
+              <div class="result-subhead"><h3 id="segments-title">Path segments</h3><span id="segment-count">0 segments</span></div>
+              <ol class="segment-list" id="segment-list"></ol>
+            </section>
+            <dl class="shape-stats" aria-label="Document and selected node shape">
+              <div><dt>Document root</dt><dd id="stat-root-type">—</dd></div>
+              <div><dt>Selected node</dt><dd id="stat-node-type">—</dd></div>
+              <div><dt>Immediate children</dt><dd id="stat-child-count">—</dd></div>
+              <div><dt>String length</dt><dd id="stat-string-length">—</dd></div>
+              <div><dt>Document nodes</dt><dd id="stat-document-nodes">—</dd></div>
+              <div><dt>Document depth</dt><dd id="stat-document-depth">—</dd></div>
+              <div><dt>Matched segments</dt><dd id="stat-matched-segments">—</dd></div>
+            </dl>
+            <p class="report-boundary">Selected values, unrequested child names, and raw JSON are omitted.</p>
+          </div>
+        </section>
+      </section>
+
+      <section class="pointer-method" aria-labelledby="method-title">
+        <h2 id="method-title">A locator, not a validator</h2>
+        <div>
+          <p>This page accepts plain RFC 6901 pointers. URI fragments, JSONPath and mutations are out of scope. JSON is read with JavaScript <code>JSON.parse</code> semantics: numbers can round, and duplicate object keys resolve to the last value. A successful lookup is not schema validation.</p>
+          <p id="pointer-limits">Limits: 100,000 UTF-16 input units, 2,000 pointer units, 100 path segments, 64 levels of document depth, and 10,000 document nodes. Inspection is local; the page does not send or store the input.</p>
+          <p>Use synthetic or non-production JSON and avoid private data or sensitive path keys. The page reports types and counts only; path segments are shown because they are part of the requested pointer.</p>
+        </div>
+      </section>
+    </main>
+    <footer><span>Pointer Studio / local structure check</span><span>No network request, mutation or storage</span></footer>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+      const start = () => {
+        const byId = (id) => document.getElementById(id);
+        const jsonInput = byId('json-input');
+        const pointerInput = byId('pointer-input');
+        const analyze = byId('analyze-pointer');
+        const loadExample = byId('load-pointer-example');
+        const clear = byId('clear-pointer');
+        const status = byId('pointer-status');
+        const emptyReport = byId('report-empty');
+        const report = byId('report-result');
+        const segmentList = byId('segment-list');
+        const statFields = ['root-type', 'node-type', 'child-count', 'string-length', 'document-nodes', 'document-depth', 'matched-segments'];
+        const api = window.PointerStudio;
+
+        const setStatus = (message, state = 'idle') => {
+          status.textContent = message;
+          status.dataset.state = state;
+        };
+        const clearReport = () => {
+          report.hidden = true;
+          emptyReport.hidden = false;
+          byId('result-label').textContent = '';
+          byId('result-summary').textContent = '';
+          byId('result-banner').dataset.state = 'found';
+          byId('segment-count').textContent = '0 segments';
+          segmentList.replaceChildren();
+          for (const field of statFields) byId(`stat-${field}`).textContent = '—';
+        };
+        const invalidate = () => {
+          clearReport();
+          setStatus('Inputs changed. Choose Analyze to inspect this version.', 'idle');
+        };
+
+        if (typeof api?.inspectPointer !== 'function') {
+          setStatus('Inspector unavailable. Controls remain disabled.', 'unavailable');
+          return;
+        }
+
+        for (const control of [jsonInput, pointerInput, analyze, loadExample, clear]) control.disabled = false;
+
+        const display = (value) => value === null || value === undefined ? '—' :
+          (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' ? String(value) : '—');
+        const plural = (count, unit) => `${count} ${unit}${count === 1 ? '' : 's'}`;
+        const renderSuccess = (result) => {
+          const segments = Array.isArray(result.segments) ? result.segments : [];
+          const segmentCount = Number.isInteger(result.segmentCount) ? result.segmentCount : segments.length;
+          const matched = Number.isInteger(result.matchedSegments) ? Math.max(0, Math.min(segments.length, result.matchedSegments)) : 0;
+          const found = result.found === true;
+
+          byId('result-label').textContent = found ? 'Path found' : 'Path missing';
+          byId('result-banner').dataset.state = found ? 'found' : 'missing';
+          byId('result-summary').textContent = found
+            ? `${plural(matched, 'segment')} matched. The selected node is described below without showing its value.`
+            : `${plural(matched, 'segment')} matched before the path stopped. No selected value is shown.`;
+          byId('segment-count').textContent = plural(segmentCount, 'segment');
+          segmentList.replaceChildren();
+
+          if (segments.length === 0) {
+            const item = document.createElement('li');
+            item.className = 'segment-root';
+            item.textContent = 'Root document · empty pointer';
+            segmentList.append(item);
+          } else {
+            segments.forEach((segment, index) => {
+              const item = document.createElement('li');
+              const number = document.createElement('span');
+              const text = document.createElement('code');
+              const match = document.createElement('span');
+              item.className = 'segment-item';
+              number.className = 'segment-number';
+              text.className = 'segment-text';
+              match.className = 'segment-match';
+              number.textContent = `Segment ${index + 1}`;
+              text.textContent = typeof segment === 'string' ? segment : '';
+              match.textContent = index < matched ? 'Matched' : 'Not reached';
+              item.append(number, text, match);
+              segmentList.append(item);
+            });
+          }
+
+          const values = [result.rootType, result.nodeType, result.childCount, result.stringLength, result.documentNodes, result.documentDepth, result.matchedSegments];
+          statFields.forEach((field, index) => { byId(`stat-${field}`).textContent = display(values[index]); });
+          emptyReport.hidden = true;
+          report.hidden = false;
+          setStatus(found ? 'Inspection complete. Path found.' : 'Inspection complete. Path missing.', found ? 'valid' : 'missing');
+        };
+
+        const inspect = () => {
+          clearReport();
+          let result;
+          try {
+            result = api.inspectPointer(jsonInput.value, pointerInput.value);
+          } catch {
+            setStatus('Inspection could not be completed. Check the input and try again.', 'invalid');
+            return;
+          }
+          if (!result || result.ok !== true) {
+            const error = result?.error;
+            const code = typeof error?.code === 'string' ? error.code : 'inspection';
+            const message = typeof error?.message === 'string' ? error.message : 'The input could not be inspected.';
+            setStatus(`Inspection failed (${code}): ${message}`, 'invalid');
+            return;
+          }
+          renderSuccess(result);
+        };
+
+        jsonInput.addEventListener('input', invalidate);
+        pointerInput.addEventListener('input', invalidate);
+        analyze.addEventListener('click', inspect);
+        loadExample.addEventListener('click', () => {
+          jsonInput.value = '{\n  "samples": [\n    {\n      "a/b": {\n        "label": "Harbor light",\n        "count": 3\n      }\n    }\n  ],\n  "note": "Synthetic example only"\n}';
+          pointerInput.value = '/samples/0/a~1b';
+          inspect();
+        });
+        clear.addEventListener('click', () => {
+          jsonInput.value = '';
+          pointerInput.value = '';
+          clearReport();
+          setStatus('Inputs cleared. Add a JSON document and choose Analyze.', 'idle');
+          jsonInput.focus();
+        });
+        pointerInput.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            inspect();
+          }
+        });
+        setStatus('Ready. Use Analyze to inspect the current JSON and pointer.', 'idle');
+      };
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+      else start();
+    })();
+  </script>
+</body>
+</html>
