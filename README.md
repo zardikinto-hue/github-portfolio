@@ -62,12 +62,13 @@ The page is intentionally self-contained:
 | Pointer Studio | Resolve an RFC 6901 JSON Pointer and inspect a node's shape without revealing its value |
 | Cookie Lens | Review one Set-Cookie field per line for flags and attribute structure without exposing names or values |
 | Header Diff | Compare two header blocks by field names, additions, removals, count changes and duplicates without showing values |
+| Cache Map | Review Cache-Control directive structure, repeats and limited advisory combinations without exposing arguments |
 
 Browse the searchable [tools collection](tools.html), also available
 [in Russian](tools-ru.html). Application interfaces are in English. Inputs stay
 in page memory; use the explicit copy or download actions to keep a result.
-Both catalogues list 47 tools: 24 Data, 6 Planning, 6 Time, 6 Design, 2 State
-simulators and 3 Experiments. The public allowlist contains 177 files.
+Both catalogues list 48 tools: 25 Data, 6 Planning, 6 Time, 6 Design, 2 State
+simulators and 3 Experiments. The public allowlist contains 182 files.
 
 The included browser demos are `lab.html`, `tidepool.html`, `tone-lab.html` and
 [`brief-builder.html`](brief-builder.html). Briefline builds a short project

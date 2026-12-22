@@ -1,17 +1,17 @@
 export default async function tools(page, { check }) {
   const visible = () => page.$$eval('.tool-entry', (nodes) => nodes.filter((node) => !node.hidden).length);
-    check(await visible() === 47, 'tools-initial-count');
+    check(await visible() === 48, 'tools-initial-count');
   await page.select('#tool-category', 'time');
   check(await visible() === 6, 'tools-time-filter');
   check(await page.$$eval('.tool-entry:not([hidden]) a', (nodes) => ['subshift.html', 'calforge.html'].every((href) => nodes.some((node) => node.getAttribute('href') === href))), 'tools-new-time-routes');
   await page.select('#tool-category', 'data');
-      check(await visible() === 24, 'tools-data-filter');
+      check(await visible() === 25, 'tools-data-filter');
    await page.type('#tool-query', await page.$eval('html', (node) => node.lang === 'ru' ? 'CSV дубликаты' : 'CSV clean'));
   check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node) => node.getAttribute('href') === 'tablecraft.html'), 'tools-search-intersection');
   await page.type('#tool-query', ' nonexistent');
   check(await visible() === 0 && await page.$eval('#tool-empty', (node) => !node.hidden), 'tools-empty-state');
   await page.click('#tool-clear');
-    check(await visible() === 47 && await page.$eval('#tool-query', (node) => node === document.activeElement), 'tools-clear-focus');
+    check(await visible() === 48 && await page.$eval('#tool-query', (node) => node === document.activeElement), 'tools-clear-focus');
   await page.select('#tool-category', 'planning');
   check(await visible() === 6, 'tools-planning-filter');
   await page.click('#tool-clear');
@@ -37,7 +37,8 @@ export default async function tools(page, { check }) {
      ['csv numeric range', 'column-atlas.html', 'tools-column-atlas-profile-search'],
       ['json pointer path', 'pointer-studio.html', 'tools-pointer-studio-json-pointer-search'],
        ['set-cookie review', 'cookie-lens.html', 'tools-cookie-lens-set-cookie-search'],
-       ['header diff', 'header-diff.html', 'tools-header-diff-search'],
+        ['header diff', 'header-diff.html', 'tools-header-diff-search'],
+        ['cache-control max-age', 'cache-map.html', 'tools-cache-map-search'],
   ]) {
     await page.select('#tool-category', 'data');
       await page.type('#tool-query', query);
@@ -144,7 +145,8 @@ export default async function tools(page, { check }) {
          ['пустые уникальные значения', 'column-atlas.html', 'tools-russian-column-atlas-missing-alias'],
        ['указатель json путь', 'pointer-studio.html', 'tools-russian-pointer-studio-pointer-alias'],
        ['cookie заголовки атрибуты', 'cookie-lens.html', 'tools-russian-cookie-lens-attributes-alias'],
-       ['сравнение заголовков', 'header-diff.html', 'tools-russian-header-diff-search'],
+        ['сравнение заголовков', 'header-diff.html', 'tools-russian-header-diff-search'],
+        ['директивы cache-control', 'cache-map.html', 'tools-russian-cache-map-search'],
        ['семантическая версия', 'semview.html', 'tools-russian-semview-version-alias'],
       ['строгий semver', 'semview.html', 'tools-russian-semview-strict-alias'],
       ['специфичность css селектора', 'specwise.html', 'tools-russian-specwise-specificity-alias'],

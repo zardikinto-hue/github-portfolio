@@ -44,6 +44,7 @@ export const PUBLIC_FILES = Object.freeze([
   "headerwise.html", "headerwise.css", "headerwise.js", "scripts/headerwise.browser.mjs", "scripts/headerwise.test.mjs",
   "cookie-lens.html", "cookie-lens.css", "cookie-lens.js", "scripts/cookie-lens.browser.mjs", "scripts/cookie-lens.test.mjs",
   "header-diff.html", "header-diff.css", "header-diff.js", "scripts/header-diff.browser.mjs", "scripts/header-diff.test.mjs",
+  "cache-map.html", "cache-map.css", "cache-map.js", "scripts/cache-map.browser.mjs", "scripts/cache-map.test.mjs",
   "claimview.html", "claimview.css", "claimview.js", "scripts/claimview.browser.mjs", "scripts/claimview.test.mjs",
   "policylens.html", "policylens.css", "policylens.js", "scripts/policylens.browser.mjs", "scripts/policylens.test.mjs",
   "link-ledger.html", "link-ledger.css", "link-ledger.js", "scripts/link-ledger.browser.mjs", "scripts/link-ledger.test.mjs",

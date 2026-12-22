@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111416">
+  <meta name="description" content="Review Cache-Control directive structure locally without exposing directive arguments in the report.">
+  <title>Cache Map — local Cache-Control review</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="cache-map.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to cache review</a>
+  <div class="shell">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation"><a href="index.html">Portfolio</a><a href="tools.html">Tools</a></nav>
+      <span class="local-label">Offline by design</span>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Field notes / HTTP / 02</p>
+          <h1 id="page-title">Cache Map</h1>
+        </div>
+        <p>Map the structure of pasted <code>Cache-Control</code> fields. See directive names, counts and review notes—not their arguments.</p>
+      </section>
+
+      <noscript><p class="noscript">JavaScript is needed for local analysis. Controls stay disabled without it; the form has no named fields to send.</p></noscript>
+
+      <form id="cache-map-form" method="get" novalidate>
+        <div class="workbench">
+          <section class="source-pane" aria-labelledby="source-title">
+            <div class="section-heading">
+              <div><p class="eyebrow">01 / Source</p><h2 id="source-title"><label for="cache-input">Cache-Control values</label></h2></div>
+              <span class="input-mark">Paste / inspect</span>
+            </div>
+            <p class="hint" id="source-help">Put one field value on each nonblank line. Separate directives with commas; commas inside quoted strings stay with that directive.</p>
+            <textarea id="cache-input" rows="11" maxlength="100000" disabled spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="source-help input-count privacy-note" placeholder="private, max-age=600&#10;no-cache=\"ETag, X-Demo\""></textarea>
+            <div class="source-meta">
+              <p class="input-count" id="input-count">0 / 100,000 UTF-16 units</p>
+              <p class="limit-note" id="cache-limits">Limits: 100,000 input units, 100 lines, 8,192 units per line, 256 directives.</p>
+            </div>
+            <div class="source-actions">
+              <button class="primary" id="analyze-cache" type="submit" disabled>Analyze <span aria-hidden="true">↗</span></button>
+              <button id="example-cache" type="button" disabled>Load synthetic example</button>
+              <button id="clear-cache" type="button" disabled>Clear</button>
+            </div>
+            <p class="shortcut">Tip: press Ctrl+Enter (or ⌘+Enter) in the input to analyze.</p>
+          </section>
+
+          <section class="result-pane" aria-labelledby="result-title">
+            <div class="section-heading">
+              <div><p class="eyebrow">02 / Readout</p><h2 id="result-title">Structural report</h2></div>
+              <span class="result-mark" id="result-mark">Waiting for input</span>
+            </div>
+            <p class="result-intro">A bounded map of directive shape, not a replay of the source.</p>
+            <p class="status" id="cache-status" role="status" aria-live="polite" aria-atomic="true" data-state="idle">Checking that the local analyzer is ready…</p>
+
+            <section class="report" id="cache-report" aria-label="Cache-Control structural analysis" hidden>
+              <div class="metrics" id="cache-metrics" aria-label="Aggregate counts"></div>
+              <section class="advisory-block" aria-labelledby="advisories-title">
+                <div class="subheading"><h3 id="advisories-title">Advisories</h3><span>Bounded review labels</span></div>
+                <ul class="advisory-summary" id="cache-advisories"></ul>
+              </section>
+              <section class="signals-block" aria-labelledby="signals-title">
+                <div class="subheading"><h3 id="signals-title">Directives seen</h3><span>Presence only</span></div>
+                <dl class="signals" id="cache-signals"></dl>
+              </section>
+              <section class="line-block" aria-labelledby="lines-title">
+                <div class="subheading"><h3 id="lines-title">By line</h3><span>Input line numbers</span></div>
+                <div class="line-list" id="cache-lines"></div>
+              </section>
+              <section class="directive-block" aria-labelledby="directives-title">
+                <div class="subheading"><h3 id="directives-title">Directive map</h3><span>Values are never shown</span></div>
+                <div class="directive-list" id="cache-directives"></div>
+              </section>
+            </section>
+            <p class="privacy-note" id="privacy-note">Directive names and structural states only. Directive arguments, including quoted field-name lists, are not displayed.</p>
+          </section>
+        </div>
+      </form>
+
+      <section class="scope" aria-labelledby="scope-title">
+        <div><p class="eyebrow">03 / Boundaries</p><h2 id="scope-title">A map, not a verdict.</h2></div>
+        <div class="scope-copy">
+          <p>This is a local, structural review oriented around RFC 9111. It does not predict effective freshness or guarantee what a browser, intermediary cache, or server will do. No network requests or storage are involved.</p>
+          <p>Directive combinations can depend on context that pasted text cannot show. Treat advisories as prompts to inspect the policy, not as a runtime cache diagnosis.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>Signals, not guarantees.</span><a href="tools.html">More local tools</a></footer>
+  </div>
+
+  <script src="cache-map.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const form = document.getElementById('cache-map-form');
+      const input = document.getElementById('cache-input');
+      const analyzeButton = document.getElementById('analyze-cache');
+      const exampleButton = document.getElementById('example-cache');
+      const clearButton = document.getElementById('clear-cache');
+      const status = document.getElementById('cache-status');
+      const report = document.getElementById('cache-report');
+      const metrics = document.getElementById('cache-metrics');
+      const advisorySummary = document.getElementById('cache-advisories');
+      const signals = document.getElementById('cache-signals');
+      const lines = document.getElementById('cache-lines');
+      const directives = document.getElementById('cache-directives');
+      const resultMark = document.getElementById('result-mark');
+      const inputCount = document.getElementById('input-count');
+      const controls = [input, analyzeButton, exampleButton, clearButton];
+      const example = [
+        'no-store, max-age=3600, max-age=7200',
+        'private, s-maxage=600',
+        'no-cache="Set-Cookie, X-Trace"',
+        'x-demo-note="cache-map-value-marker, second-marker"'
+      ].join('\n');
+      const valueLabels = Object.freeze({
+        absent: 'No value',
+        quoted: 'Quoted string',
+        invalid: 'Invalid form'
+      });
+      const presenceLabels = Object.freeze([
+        ['hasNoStore', 'no-store'], ['hasNoCache', 'no-cache'], ['hasPrivate', 'private'],
+        ['hasPublic', 'public'], ['hasMaxAge', 'max-age'], ['hasSMaxage', 's-maxage']
+      ]);
+      const advisoryLabel = (code) => {
+        if (typeof code !== 'string') return 'Additional structural advisory.';
+        const key = code.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        if (key.includes('duplicate')) return 'Repeated directive detected.';
+        if (key.includes('no-store') && /(max-age|s-maxage|freshness|lifetime)/.test(key)) return 'no-store is paired with a freshness lifetime directive.';
+        if (key.includes('private') && key.includes('s-maxage')) return 'private appears with s-maxage; review their interaction.';
+        if (key.includes('unknown') || key.includes('unrecognized')) return 'An unknown directive was found.';
+        if (key.includes('conflict')) return 'A directive combination needs review.';
+        if (key.includes('no-cache')) return 'Review how no-cache applies to this response.';
+        return 'Additional structural advisory.';
+      };
+      const count = (value) => Number.isSafeInteger(value) && value >= 0 ? value : 0;
+      const say = (message, state = 'idle') => { status.textContent = message; status.dataset.state = state; };
+      const node = (tag, className = '', text = '') => {
+        const item = document.createElement(tag);
+        if (className) item.className = className;
+        item.textContent = text;
+        return item;
+      };
+      const setCount = () => { inputCount.textContent = `${count(input.value.length).toLocaleString('en-US')} / 100,000 UTF-16 units`; };
+      const clearReport = () => {
+        report.hidden = true;
+        metrics.replaceChildren();
+        advisorySummary.replaceChildren();
+        signals.replaceChildren();
+        lines.replaceChildren();
+        directives.replaceChildren();
+        resultMark.textContent = 'Waiting for input';
+      };
+      const clearStale = () => {
+        clearReport();
+        input.removeAttribute('aria-invalid');
+        setCount();
+      };
+      const fail = () => {
+        clearReport();
+        input.setAttribute('aria-invalid', 'true');
+        say('The input could not be reviewed. Check its structure and limits, then try again.', 'error');
+      };
+      const metric = (label, value, tone = '') => {
+        const item = node('dl', `metric${tone ? ` ${tone}` : ''}`);
+        item.append(node('dt', '', label), node('dd', '', count(value).toLocaleString('en-US')));
+        return item;
+      };
+      const detail = (list, label, value) => {
+        const item = node('div', 'detail');
+        item.append(node('dt', '', label), node('dd', '', value));
+        list.append(item);
+      };
+      const lineCard = (line, index) => {
+        const invalidCount = count(line.invalidDirectiveCount);
+        const lineNumber = Number.isSafeInteger(line.lineNumber) && line.lineNumber > 0 ? line.lineNumber : index + 1;
+        const card = node('article', `line-card${invalidCount ? ' needs-review' : ' is-parsed'}`);
+        const heading = node('div', 'line-top');
+        heading.append(node('h4', '', `Line ${lineNumber}`), node('span', `line-state${invalidCount ? ' needs-review' : ' is-parsed'}`, invalidCount ? 'Review' : 'Parsed'));
+        const facts = node('dl', 'details');
+        detail(facts, 'Directives', count(line.directiveCount).toLocaleString('en-US'));
+        detail(facts, 'Invalid', invalidCount.toLocaleString('en-US'));
+        detail(facts, 'Duplicates', count(line.duplicateDirectiveCount).toLocaleString('en-US'));
+        detail(facts, 'Unknown', count(line.unknownDirectiveCount).toLocaleString('en-US'));
+        card.append(heading, facts);
+        const labels = [...new Set((Array.isArray(line.advisoryCodes) ? line.advisoryCodes : []).map(advisoryLabel))].slice(0, 8);
+        const list = node('ul', 'advisories');
+        if (labels.length) labels.forEach((label) => list.append(node('li', '', label)));
+        else list.append(node('li', 'quiet', 'No advisory reported for this line.'));
+        card.append(list);
+        return card;
+      };
+      const directiveCard = (directive) => {
+        const card = node('article', `directive-card${directive.valid === false ? ' needs-review' : ''}`);
+        const heading = node('div', 'directive-top');
+        const rawName = typeof directive.name === 'string' && directive.name ? directive.name : 'Unreported name';
+        const name = rawName.length > 80 ? `${rawName.slice(0, 80)}…` : rawName;
+        heading.append(node('h4', '', name), node('span', 'occurrences', `${count(directive.occurrences).toLocaleString('en-US')} occurrence${count(directive.occurrences) === 1 ? '' : 's'}`));
+        const facts = node('dl', 'directive-details');
+         const valueForm = directive.valueKind === 'token' ? 'Unquoted form' : Object.hasOwn(valueLabels, directive.valueKind) ? valueLabels[directive.valueKind] : 'Not reported';
+         detail(facts, 'Value form', valueForm);
+        detail(facts, 'Structure', directive.valid === true ? 'Valid' : directive.valid === false ? 'Needs review' : 'Not reported');
+        card.append(heading, facts);
+        return card;
+      };
+      const render = (result) => {
+        if (!result || result.ok !== true || !Array.isArray(result.lines) || !Array.isArray(result.directives) || !result.summary || typeof result.summary !== 'object') return false;
+        const summary = result.summary;
+        metrics.replaceChildren(
+          metric('Lines', summary.lineCount, 'metric-primary'),
+          metric('Directives', summary.directiveCount),
+          metric('Invalid', summary.invalidDirectiveCount, 'metric-warning'),
+          metric('Duplicates', summary.duplicateDirectiveCount, 'metric-warning'),
+          metric('Unknown', summary.unknownDirectiveCount, 'metric-warning'),
+          metric('Advisories', summary.advisoryCount, 'metric-warning')
+        );
+        const allCodes = result.lines.flatMap((line) => Array.isArray(line.advisoryCodes) ? line.advisoryCodes : []);
+        const labels = [...new Set(allCodes.map(advisoryLabel))];
+        if (count(summary.duplicateDirectiveCount) > 0) labels.push('Repeated directive detected.');
+        if (summary.hasNoStore === true && (summary.hasMaxAge === true || summary.hasSMaxage === true)) labels.push('no-store is paired with a freshness lifetime directive.');
+        if (summary.hasPrivate === true && summary.hasSMaxage === true) labels.push('private appears with s-maxage; review their interaction.');
+        if (count(summary.unknownDirectiveCount) > 0) labels.push('An unknown directive was found.');
+        const uniqueLabels = [...new Set(labels)].slice(0, 8);
+        if (uniqueLabels.length) uniqueLabels.forEach((label) => advisorySummary.append(node('li', '', label)));
+        else advisorySummary.append(node('li', 'quiet', 'No bounded advisory reported.'));
+        signals.replaceChildren(...presenceLabels.map(([key, label]) => {
+          const item = node('div', 'signal');
+          item.append(node('dt', '', label), node('dd', summary[key] === true ? 'seen' : '', summary[key] === true ? 'Present' : 'Not seen'));
+          return item;
+        }));
+        lines.replaceChildren(...result.lines.slice(0, 100).map(lineCard));
+        directives.replaceChildren(...result.directives.slice(0, 256).map(directiveCard));
+        report.hidden = false;
+        resultMark.textContent = `${count(summary.directiveCount).toLocaleString('en-US')} directives mapped`;
+        return true;
+      };
+      const analyze = () => {
+        clearReport();
+        input.removeAttribute('aria-invalid');
+        setCount();
+        try {
+          const result = window.CacheMap.inspectCacheControl(input.value);
+          if (!result || result.ok !== true || !render(result)) { fail(); return; }
+          const lineCount = count(result.summary.lineCount);
+          say(`${lineCount.toLocaleString('en-US')} line${lineCount === 1 ? '' : 's'} reviewed. This structural report does not guarantee cache behavior.`, 'ready');
+        } catch {
+          fail();
+        }
+      };
+
+      if (typeof window.CacheMap?.inspectCacheControl !== 'function') {
+        say('The local analyzer is unavailable. Nothing has been sent or saved.', 'error');
+        form.dataset.initialized = 'unavailable';
+        return;
+      }
+      controls.forEach((control) => { control.disabled = false; });
+      form.dataset.initialized = 'true';
+      setCount();
+      say('Paste one Cache-Control field value per nonblank line, or load the synthetic example.', 'idle');
+      form.addEventListener('submit', (event) => { event.preventDefault(); analyze(); });
+      input.addEventListener('input', () => {
+        clearStale();
+        say(input.value ? 'Source changed. Analyze this version to refresh the report.' : 'Paste one Cache-Control field value per nonblank line, or load the synthetic example.', 'idle');
+      });
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+          event.preventDefault();
+          if (typeof form.requestSubmit === 'function') form.requestSubmit(analyzeButton);
+          else analyzeButton.click();
+        }
+      });
+      exampleButton.addEventListener('click', () => {
+        input.value = example;
+        input.scrollTop = 0;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        analyze();
+      });
+      clearButton.addEventListener('click', () => {
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus();
+      });
+    })();
+  </script>
+</body>
+</html>
