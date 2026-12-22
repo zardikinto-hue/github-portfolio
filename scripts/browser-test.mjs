@@ -51,6 +51,7 @@ import linkLedger from "./link-ledger.browser.mjs";
 import columnAtlas from "./column-atlas.browser.mjs";
 import pointerStudio from "./pointer-studio.browser.mjs";
 import cookieLens from "./cookie-lens.browser.mjs";
+import headerDiff from "./header-diff.browser.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "_site");
@@ -71,7 +72,7 @@ const applications = new Map([
   ["statwell.html", statwell], ["paperdesk.html", paperdesk],
   ["jsondesk.html", jsondesk], ["pixelpress.html", pixelpress], ["setwise.html", setwise],
   ["subshift.html", subshift], ["calforge.html", calforge],
-  ["specwise.html", specwise], ["semview.html", semview], ["hashmark.html", hashmark], ["headerwise.html", headerwise], ["claimview.html", claimview], ["policylens.html", policylens], ["link-ledger.html", linkLedger], ["column-atlas.html", columnAtlas], ["pointer-studio.html", pointerStudio], ["cookie-lens.html", cookieLens],
+  ["specwise.html", specwise], ["semview.html", semview], ["hashmark.html", hashmark], ["headerwise.html", headerwise], ["cookie-lens.html", cookieLens], ["header-diff.html", headerDiff], ["claimview.html", claimview], ["policylens.html", policylens], ["link-ledger.html", linkLedger], ["column-atlas.html", columnAtlas], ["pointer-studio.html", pointerStudio],
 ]);
 const pages = ["index.html", "ru.html", "brief-builder.html", "pulse-queue-lab.html", "statefold.html", "watch-policy-lab.html", "lab.html", "tidepool.html", "tone-lab.html", ...applications.keys()];
 const mime = {

@@ -51,6 +51,7 @@
     'column-atlas.html': 'csv tsv table profile column survey missing empty unique duplicate rows infer types numeric ranges data quality профиль столбец столбца столбцов таблица профилирование пустые пропуски уникальные повторы типы диапазон качества данных',
     'pointer-studio.html': 'json pointer rfc6901 path segment escape resolve navigate inspect node shape json pointer путь указатель сегмент экранирование найти узел форма json ключ массив индекс',
     'cookie-lens.html': 'cookie set-cookie secure samesite same-site partitioned max-age expires attributes flags header cookie заголовок заголовки атрибуты флаги secure samesite partitioned срок cookie',
+    'header-diff.html': 'header compare comparison added removed changed unchanged duplicates occurrences field names diff заголовок сравнить сравнение добавленные удаленные измененные дубликаты поля имена',
     'semview.html': 'семантическая версия версии semver версия сравнение сравнить разбор проверить prerelease предварительный выпуск метаданные сборки строго строгий строгая строгие диапазоны префиксы реестр npm',
     'specwise.html': 'css селектор селекторы специфичность вес приоритет is not has where nth-child вложенность амперсанд каскад синтаксис несбалансированный',
   };

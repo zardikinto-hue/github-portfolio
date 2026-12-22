@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111416">
+  <meta name="description" content="Compare HTTP header names and occurrence counts locally without displaying header values.">
+  <title>Header Diff — local header shape comparison</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="header-diff.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to the comparison</a>
+  <div class="site-shell header-diff-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+        <a href="header-diff.html" aria-current="page">Header Diff</a>
+      </nav>
+      <span class="availability">local tool</span>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="header-diff-intro" aria-labelledby="page-title">
+        <div>
+          <p class="kicker">Local utility / shape, not secrets</p>
+          <h1 id="page-title">Compare the <em>shape.</em></h1>
+          <p class="header-diff-lede">See which HTTP header names were added, removed, or repeated between two captures. Values are ignored and never shown.</p>
+        </div>
+        <aside class="scope-note" aria-label="Comparison boundary">
+          <span class="scope-mark" aria-hidden="true">≋</span>
+          <div>
+            <strong>Names and counts only</strong>
+            <p>Case and ordering do not change the comparison. No request is made and nothing is saved.</p>
+          </div>
+        </aside>
+      </section>
+
+      <noscript><p class="header-diff-noscript">JavaScript is required to compare headers. The disabled, unnamed fields cannot be submitted as query data.</p></noscript>
+
+      <section class="header-diff-workspace" aria-labelledby="workspace-title">
+        <div class="workspace-heading">
+          <div>
+            <p class="kicker">Two captures / one ledger</p>
+            <h2 id="workspace-title">Set the edges.</h2>
+          </div>
+          <p class="workspace-note">Header names are compared case-insensitively. Comma-separated values remain opaque; they are not split.</p>
+        </div>
+
+        <form id="header-diff-form" class="header-diff-form" method="get" action="header-diff.html" novalidate>
+          <div class="header-diff-grid">
+            <fieldset class="capture-card capture-left">
+              <legend><span>Left</span><small>baseline</small></legend>
+              <label for="left-headers">Left header block</label>
+              <textarea id="left-headers" rows="13" maxlength="100000" disabled spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-describedby="left-help left-count" placeholder="Paste a request line and headers, or header fields only."></textarea>
+              <div class="capture-meta"><p id="left-help" class="field-help">Values are used only as opaque input and are never included in the report.</p><span id="left-count" class="unit-count">0 / 100,000 UTF-16 units</span></div>
+            </fieldset>
+
+            <fieldset class="capture-card capture-right">
+              <legend><span>Right</span><small>new capture</small></legend>
+              <label for="right-headers">Right header block</label>
+              <textarea id="right-headers" rows="13" maxlength="100000" disabled spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-describedby="right-help right-count" placeholder="Paste the second request line and headers, or header fields only."></textarea>
+              <div class="capture-meta"><p id="right-help" class="field-help">Request and status lines are omitted; only field names and occurrence counts matter.</p><span id="right-count" class="unit-count">0 / 100,000 UTF-16 units</span></div>
+            </fieldset>
+          </div>
+
+          <div class="compare-actions" aria-label="Comparison actions">
+            <button class="button button-primary" id="analyze-headers" type="submit" disabled>Analyze</button>
+            <button class="quiet-button" id="load-example" type="button" disabled>Load synthetic example</button>
+            <button class="quiet-button" id="clear-headers" type="button" disabled>Clear</button>
+            <span class="shortcut-hint">Ctrl + Enter analyzes either field</span>
+          </div>
+          <p id="compare-status" class="compare-status" role="status" aria-live="polite" aria-atomic="true" data-state="idle">Waiting for the local comparison engine.</p>
+        </form>
+
+        <section class="report-panel" aria-labelledby="report-title">
+          <div class="report-heading">
+            <div>
+              <p class="kicker">Comparison ledger</p>
+              <h2 id="report-title">What changed?</h2>
+              <p id="report-summary" class="report-summary">Analyze two header blocks to see names and occurrence counts.</p>
+            </div>
+            <span class="report-badge">No values shown</span>
+          </div>
+
+          <div id="report" class="report-content" aria-busy="false">
+            <div class="category-grid">
+              <section class="category-card category-added" aria-labelledby="added-title">
+                <div class="category-heading"><h3 id="added-title">Added</h3><span id="added-count">0</span></div>
+                <ul id="added-list" class="category-list"></ul>
+              </section>
+              <section class="category-card category-removed" aria-labelledby="removed-title">
+                <div class="category-heading"><h3 id="removed-title">Removed</h3><span id="removed-count">0</span></div>
+                <ul id="removed-list" class="category-list"></ul>
+              </section>
+              <section class="category-card category-changed" aria-labelledby="changed-title">
+                <div class="category-heading"><h3 id="changed-title">Occurrence count changed</h3><span id="changed-count">0</span></div>
+                <ul id="changed-list" class="category-list"></ul>
+              </section>
+              <section class="category-card category-unchanged" aria-labelledby="unchanged-title">
+                <div class="category-heading"><h3 id="unchanged-title">Unchanged</h3><span id="unchanged-count">0</span></div>
+                <ul id="unchanged-list" class="category-list"></ul>
+              </section>
+            </div>
+
+            <section class="duplicates-panel" aria-labelledby="duplicates-title">
+              <div class="duplicates-heading"><h3 id="duplicates-title">Duplicate names</h3><p>Repeated field names in either capture</p></div>
+              <div class="duplicates-grid">
+                <div><h4>Left</h4><ul id="left-duplicates" class="duplicate-list"></ul></div>
+                <div><h4>Right</h4><ul id="right-duplicates" class="duplicate-list"></ul></div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </section>
+
+      <section class="header-diff-boundary" aria-labelledby="boundary-title">
+        <p class="kicker">A deliberately narrow signal</p>
+        <h2 id="boundary-title">A shape check,<br> not a verdict.</h2>
+        <div>
+          <p>Header values are ignored and masked from the report. Header ordering is ignored, names are case-normalized for comparison, and comma-separated values are not split. A request or status line can be pasted for context but is not included in the result.</p>
+          <p>This is not semantic, security, or server-side validation. It cannot tell whether a value is safe, valid for a particular protocol, or accepted by a server. Each input is limited to 100,000 UTF-16 units. The comparison runs in this tab only: no network requests and no local or session storage.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>Header Diff / local comparison</span><span>No network, no storage</span></footer>
+  </div>
+
+  <script src="header-diff.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const limit = 100000;
+      const form = document.getElementById('header-diff-form');
+      const left = document.getElementById('left-headers');
+      const right = document.getElementById('right-headers');
+      const analyze = document.getElementById('analyze-headers');
+      const exampleButton = document.getElementById('load-example');
+      const clearButton = document.getElementById('clear-headers');
+      const status = document.getElementById('compare-status');
+      const report = document.getElementById('report');
+      const summary = document.getElementById('report-summary');
+      const categories = ['added', 'removed', 'changed', 'unchanged'];
+      const controls = [left, right, analyze, exampleButton, clearButton];
+      let revision = 0;
+
+      const sampleLeft = [
+        'GET /demo/left-request-target-marker HTTP/1.1',
+        'Host: left-host-value-marker',
+        'X-Trace: left-trace-one-marker',
+        'X-Trace: left-trace-two-marker',
+        'X-Mode: alpha-value-marker',
+        'X-Removed: left-only-value-marker',
+        'X-Stable: same-left-value-marker'
+      ].join('\n');
+      const sampleRight = [
+        'HTTP/1.1 204 right-status-line-marker',
+        'host: right-host-value-marker',
+        'x-trace: right-trace-one-marker',
+        'X-Trace: right-trace-two-marker',
+        'x-trace: right-trace-three-marker',
+        'X-Mode: beta-value-marker',
+        'X-Added: right-only-value-marker',
+        'x-stable: same-right-value-marker'
+      ].join('\n');
+
+      const setStatus = (text, state = 'idle') => {
+        status.textContent = text;
+        status.dataset.state = state;
+      };
+      const numberText = (value) => Number.isFinite(value) && value >= 0 ? String(Math.trunc(value)) : '?';
+      const listFor = (result, key) => {
+        if (Array.isArray(result[key])) return result[key];
+        if (Array.isArray(result.categories?.[key])) return result.categories[key];
+        if (Array.isArray(result.summary?.[key])) return result.summary[key];
+        return [];
+      };
+      const firstNumber = (object, keys) => {
+        for (const key of keys) {
+          if (Number.isFinite(object?.[key]) && object[key] >= 0) return Math.trunc(object[key]);
+        }
+        return null;
+      };
+      const nameOf = (entry) => typeof entry === 'string' ? entry : String(entry?.name ?? entry?.fieldName ?? entry?.headerName ?? entry?.key ?? '');
+      const countOf = (entry, side, category) => {
+        const sideKeys = side === 'left'
+          ? ['leftCount', 'beforeCount', 'previousCount', 'leftOccurrences', 'beforeOccurrences', 'left', 'before']
+          : ['rightCount', 'afterCount', 'currentCount', 'rightOccurrences', 'afterOccurrences', 'right', 'after'];
+        let value = firstNumber(entry, sideKeys);
+        const counts = entry?.counts ?? entry?.occurrences;
+        if (value === null) value = firstNumber(counts, sideKeys);
+        if (value === null) value = firstNumber(counts, [side, side === 'left' ? 'before' : 'after']);
+        const occurrences = firstNumber(entry, ['occurrences', 'count', 'occurrenceCount']);
+        if (value === null && category === 'added') value = side === 'left' ? 0 : occurrences ?? 1;
+        if (value === null && category === 'removed') value = side === 'left' ? occurrences ?? 1 : 0;
+        if (value === null && category === 'unchanged') value = occurrences ?? (typeof entry === 'string' ? 1 : null);
+        return value;
+      };
+      const clearList = (key) => {
+        const node = document.getElementById(`${key}-list`);
+        node.replaceChildren();
+        document.getElementById(`${key}-count`).textContent = '0';
+      };
+      const clearDuplicates = () => {
+        document.getElementById('left-duplicates').replaceChildren();
+        document.getElementById('right-duplicates').replaceChildren();
+      };
+      const clearReport = (message = 'Analyze two header blocks to see names and occurrence counts.') => {
+        for (const key of categories) clearList(key);
+        clearDuplicates();
+        summary.textContent = message;
+        report.setAttribute('aria-busy', 'false');
+      };
+      const updateUnitCount = (field, node) => {
+        node.textContent = `${field.value.length.toLocaleString('en-US')} / ${limit.toLocaleString('en-US')} UTF-16 units`;
+      };
+      const clearStale = () => {
+        revision += 1;
+        clearReport();
+        left.removeAttribute('aria-invalid');
+        right.removeAttribute('aria-invalid');
+        updateUnitCount(left, document.getElementById('left-count'));
+        updateUnitCount(right, document.getElementById('right-count'));
+        setStatus(left.value || right.value ? 'Inputs changed. Choose Analyze to compare this version.' : 'Ready. Paste two header blocks or load the synthetic example.');
+      };
+      const appendDifference = (category, entry) => {
+        const name = nameOf(entry);
+        if (!name) return;
+        const leftCount = countOf(entry, 'left', category);
+        const rightCount = countOf(entry, 'right', category);
+        const item = document.createElement('li');
+        item.className = 'difference-item';
+        item.dataset.name = name;
+        if (leftCount !== null) item.dataset.leftCount = String(leftCount);
+        if (rightCount !== null) item.dataset.rightCount = String(rightCount);
+        const fieldName = document.createElement('span');
+        fieldName.className = 'difference-name';
+        fieldName.textContent = name;
+        const counts = document.createElement('span');
+        counts.className = 'difference-counts';
+        counts.textContent = `Left ${numberText(leftCount)} · Right ${numberText(rightCount)}`;
+        item.append(fieldName, counts);
+        document.getElementById(`${category}-list`).append(item);
+      };
+      const duplicateLists = (result) => {
+        const root = result.duplicates ?? result.duplicateNames ?? {};
+        const bySide = (side) => {
+          const aliases = side === 'left' ? ['left', 'before', 'baseline'] : ['right', 'after', 'current'];
+          for (const key of aliases) if (Array.isArray(root?.[key])) return root[key];
+          const direct = side === 'left' ? [result.leftDuplicates, result.duplicatesLeft, result.beforeDuplicates] : [result.rightDuplicates, result.duplicatesRight, result.afterDuplicates];
+          for (const value of direct) if (Array.isArray(value)) return value;
+          if (Array.isArray(root)) return root.filter((item) => item?.side === side || item?.capture === side);
+          return [];
+        };
+        return { left: bySide('left'), right: bySide('right') };
+      };
+      const appendDuplicate = (target, entry) => {
+        const name = nameOf(entry);
+        if (!name) return;
+        const count = firstNumber(entry, ['count', 'occurrences', 'occurrenceCount', 'total']);
+        const item = document.createElement('li');
+        item.className = 'duplicate-item';
+        item.dataset.name = name;
+        if (count !== null) item.dataset.occurrences = String(count);
+        const fieldName = document.createElement('span');
+        fieldName.className = 'difference-name';
+        fieldName.textContent = name;
+        const detail = document.createElement('span');
+        detail.className = 'difference-counts';
+        detail.textContent = `${numberText(count)} occurrences`;
+        item.append(fieldName, detail);
+        target.append(item);
+      };
+      const render = (result) => {
+        for (const key of categories) {
+          const entries = listFor(result, key);
+          entries.forEach((entry) => appendDifference(key, entry));
+          document.getElementById(`${key}-count`).textContent = String(document.getElementById(`${key}-list`).children.length);
+        }
+        const duplicates = duplicateLists(result);
+        const leftDuplicates = document.getElementById('left-duplicates');
+        const rightDuplicates = document.getElementById('right-duplicates');
+        duplicates.left.forEach((entry) => appendDuplicate(leftDuplicates, entry));
+        duplicates.right.forEach((entry) => appendDuplicate(rightDuplicates, entry));
+        const counts = categories.map((key) => `${document.getElementById(`${key}-list`).children.length} ${key}`).join(', ');
+        const leftDuplicateCount = leftDuplicates.children.length;
+        const rightDuplicateCount = rightDuplicates.children.length;
+        const duplicatePhrase = (count) => `${count} duplicate ${count === 1 ? 'name' : 'names'}`;
+        summary.textContent = `Header-name comparison complete: ${counts}; ${duplicatePhrase(leftDuplicateCount)} on the left, ${duplicatePhrase(rightDuplicateCount)} on the right. Values are not shown.`;
+        report.setAttribute('aria-busy', 'false');
+      };
+      const analyzeHeaders = async (event) => {
+        event?.preventDefault();
+        clearStale();
+        const run = revision;
+        report.setAttribute('aria-busy', 'true');
+        setStatus('Comparing header names and occurrence counts locally…');
+        try {
+          const result = await window.HeaderDiff.compareHeaders(left.value, right.value);
+          if (run !== revision) return;
+          if (!result || result.ok === false) {
+            clearReport('No comparison report is available. Correct the malformed input or stay within the input limit, then analyze again.');
+            left.setAttribute('aria-invalid', 'true');
+            right.setAttribute('aria-invalid', 'true');
+            setStatus('Could not compare these inputs. Check the header syntax and input limits; raw input is not shown.', 'error');
+            return;
+          }
+          render(result);
+          left.removeAttribute('aria-invalid');
+          right.removeAttribute('aria-invalid');
+          setStatus('Comparison ready. The report contains header names and occurrence counts only.', 'ready');
+        } catch {
+          if (run !== revision) return;
+          clearReport('No comparison report is available. Correct the input and analyze again.');
+          left.setAttribute('aria-invalid', 'true');
+          right.setAttribute('aria-invalid', 'true');
+          setStatus('Could not compare these inputs. Raw input and parser details are not shown.', 'error');
+        }
+      };
+
+      if (typeof window.HeaderDiff?.compareHeaders !== 'function') {
+        setStatus('The local comparison engine is unavailable. No input has been submitted.', 'error');
+        return;
+      }
+      controls.forEach((control) => { control.disabled = false; });
+      form.dataset.ready = 'true';
+      updateUnitCount(left, document.getElementById('left-count'));
+      updateUnitCount(right, document.getElementById('right-count'));
+      setStatus('Ready. Paste two header blocks or load the synthetic example.');
+
+      form.addEventListener('submit', analyzeHeaders);
+      for (const field of [left, right]) {
+        field.addEventListener('input', clearStale);
+        field.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' && event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
+            event.preventDefault();
+            form.requestSubmit(analyze);
+          }
+        });
+      }
+      exampleButton.addEventListener('click', () => {
+        left.value = sampleLeft;
+        right.value = sampleRight;
+        left.scrollTop = 0;
+        left.scrollLeft = 0;
+        right.scrollTop = 0;
+        right.scrollLeft = 0;
+        clearStale();
+        setStatus('Synthetic example loaded. Choose Analyze to compare it.');
+      });
+      clearButton.addEventListener('click', () => {
+        left.value = '';
+        right.value = '';
+        clearStale();
+        setStatus('Cleared. Paste two header blocks or load the synthetic example.');
+        left.focus();
+      });
+    })();
+  </script>
+</body>
+</html>
