@@ -45,6 +45,7 @@ export const PUBLIC_FILES = Object.freeze([
   "claimview.html", "claimview.css", "claimview.js", "scripts/claimview.browser.mjs", "scripts/claimview.test.mjs",
   "policylens.html", "policylens.css", "policylens.js", "scripts/policylens.browser.mjs", "scripts/policylens.test.mjs",
   "link-ledger.html", "link-ledger.css", "link-ledger.js", "scripts/link-ledger.browser.mjs", "scripts/link-ledger.test.mjs",
+  "column-atlas.html", "column-atlas.css", "column-atlas.js", "scripts/column-atlas.browser.mjs", "scripts/column-atlas.test.mjs",
   "url-works.html", "url-works.css", "url-works.js",
   "bytewise.html", "bytewise.css", "bytewise.js",
   "regex-lens.html", "regex-lens.css", "regex-lens.js", "regex-lens-worker.js",

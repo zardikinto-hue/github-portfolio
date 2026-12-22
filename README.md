@@ -58,12 +58,13 @@ The page is intentionally self-contained:
 | Claimview | Decode compact JWT headers and claims locally; inspect standard time claims without verifying signatures or validity |
 | Policy Lens | Inspect pasted Content-Security-Policy structure, duplicates and advisory source risks without browser validation |
 | Link Ledger | Inventory Markdown links and images, and find unresolved reference labels and duplicate definitions without opening destinations |
+| Column Atlas | Profile pasted CSV or TSV columns for empty and distinct cells, inferred types, numeric ranges and uneven rows |
 
 Browse the searchable [tools collection](tools.html), also available
 [in Russian](tools-ru.html). Application interfaces are in English. Inputs stay
 in page memory; use the explicit copy or download actions to keep a result.
-Both catalogues list 43 tools: 20 Data, 6 Planning, 6 Time, 6 Design, 2 State
-simulators and 3 Experiments. The public allowlist contains 157 files.
+Both catalogues list 44 tools: 21 Data, 6 Planning, 6 Time, 6 Design, 2 State
+simulators and 3 Experiments. The public allowlist contains 162 files.
 
 The included browser demos are `lab.html`, `tidepool.html`, `tone-lab.html` and
 [`brief-builder.html`](brief-builder.html). Briefline builds a short project

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A local CSV and TSV profiler for understanding table shape without sending or storing pasted data.">
+  <meta name="theme-color" content="#111416">
+  <title>Column Atlas — local table profiler</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="column-atlas.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to Column Atlas</a>
+  <div class="site-shell column-atlas-site">
+    <header class="topbar">
+      <a class="mark" href="index.html" aria-label="Back to the portfolio">S<span>/</span>C</a>
+      <nav aria-label="Local pages">
+        <a href="index.html">Portfolio</a>
+        <a href="tools.html">Tools</a>
+      </nav>
+      <span class="availability">local utility</span>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="atlas-hero" aria-labelledby="atlas-title">
+        <div class="atlas-intro">
+          <p class="kicker">Local utility / table shape</p>
+          <h1 id="atlas-title">Column <em>Atlas</em></h1>
+          <p class="atlas-lede">See the shape of a pasted table: its width, empty spaces, repeated rows and likely column types.</p>
+          <p class="atlas-privacy"><span aria-hidden="true">◌</span> Input may contain private values. Use the synthetic example if you are unsure. This runs in your tab: no network and no storage.</p>
+        </div>
+        <aside class="atlas-boundary" aria-label="What this tool does">
+          <p class="kicker">A quick read, not a verdict</p>
+          <p>Column Atlas summarizes structure only. It does <strong>not</strong> validate a schema or show cell samples.</p>
+          <p class="atlas-limit-note" id="limit-summary">Analysis is bounded by input, record, column and cell limits.</p>
+        </aside>
+      </section>
+
+      <section class="atlas-workspace" aria-label="Table profiler">
+        <aside class="atlas-controls" aria-labelledby="controls-title">
+          <div class="atlas-controls-heading">
+            <p class="kicker">Set the reading</p>
+            <h2 id="controls-title">Table setup</h2>
+            <p>Choose the separator and whether the first row names the columns.</p>
+          </div>
+
+          <div class="atlas-control">
+            <label for="delimiter">Delimiter</label>
+            <select id="delimiter" disabled aria-describedby="delimiter-help">
+              <option value=",">CSV · comma</option>
+              <option value="&#9;">TSV · tab</option>
+            </select>
+            <p class="atlas-help" id="delimiter-help">Choose CSV or TSV explicitly; the separator is not guessed.</p>
+          </div>
+
+          <div class="atlas-control atlas-header-option">
+            <label class="atlas-check" for="has-header">
+              <input id="has-header" type="checkbox" checked disabled>
+              <span>First row contains column labels</span>
+            </label>
+            <p class="atlas-help">Turn this off when the first row is data.</p>
+          </div>
+
+          <div class="atlas-actions" aria-label="Input actions">
+            <button class="atlas-button atlas-primary" id="analyze" type="button" disabled>Analyze table</button>
+            <button class="atlas-button atlas-secondary" id="load-example" type="button" disabled>Load synthetic example</button>
+            <button class="atlas-button atlas-secondary" id="clear-input" type="button" disabled>Clear</button>
+          </div>
+        </aside>
+
+        <div class="atlas-main">
+          <section class="atlas-input-panel" aria-labelledby="input-title">
+            <div class="atlas-panel-heading">
+              <div>
+                <p class="kicker">01 / input</p>
+                <h2 id="input-title">Paste a table</h2>
+              </div>
+              <span class="atlas-cap">CSV or TSV · bounded locally</span>
+            </div>
+            <label class="sr-only" for="input-data">CSV or TSV table text</label>
+            <textarea id="input-data" rows="11" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Use “Load synthetic example” for a safe starting point." aria-describedby="input-help" disabled></textarea>
+            <p class="atlas-help" id="input-help">Pasted data stays in this tab. No cell samples are shown in the report, and formulas are never run.</p>
+          </section>
+
+          <p class="atlas-status" id="atlas-status" role="status" aria-live="polite" aria-atomic="true">JavaScript is required to analyze a table. Controls are unavailable until the local profiler is ready.</p>
+
+          <section class="atlas-results" id="results-panel" aria-labelledby="results-title" hidden>
+            <div class="atlas-panel-heading atlas-results-heading">
+              <div>
+                <p class="kicker">02 / profile</p>
+                <h2 id="results-title">A structural read</h2>
+              </div>
+              <p class="atlas-result-mode" id="result-mode"></p>
+            </div>
+            <p class="atlas-results-note">Counts describe the parsed table. No pasted cell values are displayed; this is not schema validation.</p>
+
+            <dl class="atlas-summary" aria-label="Table profile counts">
+              <div><dt>Records</dt><dd id="record-count">0</dd></div>
+              <div><dt>Columns</dt><dd id="column-count">0</dd></div>
+              <div><dt>Blank records</dt><dd id="blank-records">0</dd></div>
+              <div><dt>Ragged records</dt><dd id="ragged-records">0</dd></div>
+              <div><dt>Duplicate rows</dt><dd id="duplicate-rows">0</dd></div>
+              <div><dt>Duplicate headers</dt><dd id="duplicate-headers">0</dd></div>
+            </dl>
+            <p class="atlas-ragged-note" id="ragged-note"></p>
+
+            <p class="atlas-scroll-note">On a narrow screen, scroll sideways to see all measures.</p>
+            <div class="atlas-table-scroll" tabindex="0" aria-label="Column profile; scroll horizontally for all measures">
+              <table class="atlas-table" id="column-table">
+                <caption class="sr-only">One row per column with counts, inferred type and numeric range</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Column</th>
+                    <th scope="col">Non-empty / empty</th>
+                    <th scope="col">Distinct / repeated</th>
+                    <th scope="col">Likely type</th>
+                    <th scope="col">Type counts</th>
+                    <th scope="col">Numeric range</th>
+                    <th scope="col">Longest length</th>
+                  </tr>
+                </thead>
+                <tbody id="column-profile"></tbody>
+              </table>
+            </div>
+            <p class="atlas-footnote">Type labels are an inference from this input, not a guarantee about future rows.</p>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>Column Atlas / local table profiler</span><span>No network · no storage · no schema validation</span></footer>
+  </div>
+  <script src="column-atlas.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const api = window.ColumnAtlas;
+      const input = document.querySelector('#input-data');
+      const delimiter = document.querySelector('#delimiter');
+      const hasHeader = document.querySelector('#has-header');
+      const analyzeButton = document.querySelector('#analyze');
+      const exampleButton = document.querySelector('#load-example');
+      const clearButton = document.querySelector('#clear-input');
+      const status = document.querySelector('#atlas-status');
+      const results = document.querySelector('#results-panel');
+      const profile = document.querySelector('#column-profile');
+      const summary = [
+        '#record-count', '#column-count', '#blank-records', '#ragged-records',
+        '#duplicate-rows', '#duplicate-headers'
+      ];
+      const example = [
+        'field,count,active,note',
+        'spruce,4,true,"clear, open sky"',
+        'maple,8,false,"line one',
+        'line two"',
+        'spruce,4,true,"clear, open sky"',
+        ',12,true,""'
+      ].join('\n');
+      const counts = (value) => Number(value || 0).toLocaleString('en-US');
+      const setStatus = (message, state) => {
+        status.textContent = message;
+        status.dataset.state = state;
+      };
+      const setCount = (selector, value) => {
+        document.querySelector(selector).textContent = counts(value);
+      };
+      const clearResults = () => {
+        results.hidden = true;
+        profile.replaceChildren();
+        for (const selector of summary) setCount(selector, 0);
+        document.querySelector('#ragged-note').textContent = '';
+        document.querySelector('#result-mode').textContent = '';
+      };
+      const updateControls = () => {
+        const ready = Boolean(api && typeof api.profileTable === 'function' && api.LIMITS);
+        for (const control of [delimiter, hasHeader, input, exampleButton, clearButton]) control.disabled = !ready;
+        analyzeButton.disabled = !ready || input.value.trim().length === 0;
+        clearButton.disabled = !ready || input.value.length === 0;
+        const limits = api?.LIMITS;
+        if (limits) {
+          document.querySelector('#limit-summary').textContent =
+            `Limits: ${counts(limits.inputUnits)} UTF-16 units, ${counts(limits.records)} records, ${counts(limits.columns)} columns, and ${counts(limits.cells)} cells.`;
+        }
+        return ready;
+      };
+      const rangeText = (column) => column.numericMin === null || column.numericMax === null
+        ? '—'
+        : `${String(column.numericMin)} to ${String(column.numericMax)}`;
+      const typeText = (column) => {
+        const names = [['number', 'num'], ['boolean', 'bool'], ['date', 'date'], ['text', 'text']];
+        return names.filter(([key]) => column.typeCounts[key] > 0)
+          .map(([key, label]) => `${label} ${counts(column.typeCounts[key])}`).join(' · ') || '—';
+      };
+      const render = (report) => {
+        clearResults();
+        setCount('#record-count', report.recordCount);
+        setCount('#column-count', report.columnCount);
+        setCount('#blank-records', report.blankRecords);
+        setCount('#ragged-records', report.raggedRecords);
+        setCount('#duplicate-rows', report.duplicateRows);
+        setCount('#duplicate-headers', report.duplicateHeaders.length);
+        const notes = [];
+        if (report.raggedRecords) notes.push(`${counts(report.raggedRecords)} records have a different number of fields; missing cells count as empty.`);
+        if (report.duplicateHeaders.length) notes.push(`${counts(report.duplicateHeaders.length)} repeated header label group${report.duplicateHeaders.length === 1 ? '' : 's'} found; labels are not repeated here.`);
+        document.querySelector('#ragged-note').textContent = notes.join(' ');
+        for (const column of report.columns) {
+          const row = document.createElement('tr');
+          const values = [
+            column.label,
+            `${counts(column.nonEmpty)} / ${counts(column.empty)}`,
+            `${counts(column.unique)} / ${counts(column.duplicates)}`,
+            column.inferredType,
+            typeText(column),
+            rangeText(column),
+            counts(column.longestLength)
+          ];
+          values.forEach((value, index) => {
+            const cell = document.createElement(index === 0 ? 'th' : 'td');
+            if (index === 0) cell.scope = 'row';
+            cell.textContent = String(value);
+            row.append(cell);
+          });
+          profile.append(row);
+        }
+        const delimiterName = report.delimiter === '\t' ? 'TSV' : 'CSV';
+        document.querySelector('#result-mode').textContent =
+          `${delimiterName} · ${report.hasHeader ? 'first row used as labels' : 'generated column labels'}`;
+        results.hidden = false;
+        input.removeAttribute('aria-invalid');
+        setStatus(`Profile ready. ${counts(report.recordCount)} records and ${counts(report.columnCount)} columns summarized; cell samples are not shown.`, 'ready');
+      };
+      const analyze = () => {
+        clearResults();
+        input.removeAttribute('aria-invalid');
+        const report = api.profileTable(input.value, delimiter.value, hasHeader.checked);
+        if (!report.ok) {
+          input.setAttribute('aria-invalid', 'true');
+          setStatus(`${report.error?.message || 'The table could not be profiled.'} Previous results were cleared.`, 'error');
+          return;
+        }
+        render(report);
+      };
+      input.addEventListener('input', () => {
+        clearResults();
+        input.removeAttribute('aria-invalid');
+        setStatus(input.value ? 'Input changed. Analyze again to refresh the profile.' : 'Input cleared. Nothing is sent or stored.', 'idle');
+        updateControls();
+      });
+      for (const control of [delimiter, hasHeader]) control.addEventListener('change', () => {
+        clearResults();
+        setStatus('Table options changed. Analyze again to refresh the profile.', 'idle');
+      });
+      analyzeButton.addEventListener('click', analyze);
+      exampleButton.addEventListener('click', () => {
+        delimiter.value = ',';
+        hasHeader.checked = true;
+        input.value = example;
+        updateControls();
+        analyze();
+      });
+      clearButton.addEventListener('click', () => {
+        input.value = '';
+        clearResults();
+        input.removeAttribute('aria-invalid');
+        setStatus('Input cleared. Nothing is sent or stored.', 'idle');
+        updateControls();
+        input.focus();
+      });
+      if (updateControls()) setStatus('Ready. Paste a table or load the synthetic example to begin.', 'idle');
+      else setStatus('The local profiler could not be initialized. Reload this page and try again.', 'error');
+    })();
+  </script>
+</body>
+</html>

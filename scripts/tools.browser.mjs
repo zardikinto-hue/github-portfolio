@@ -1,17 +1,17 @@
 export default async function tools(page, { check }) {
   const visible = () => page.$$eval('.tool-entry', (nodes) => nodes.filter((node) => !node.hidden).length);
-   check(await visible() === 43, 'tools-initial-count');
+   check(await visible() === 44, 'tools-initial-count');
   await page.select('#tool-category', 'time');
   check(await visible() === 6, 'tools-time-filter');
   check(await page.$$eval('.tool-entry:not([hidden]) a', (nodes) => ['subshift.html', 'calforge.html'].every((href) => nodes.some((node) => node.getAttribute('href') === href))), 'tools-new-time-routes');
   await page.select('#tool-category', 'data');
-    check(await visible() === 20, 'tools-data-filter');
-  await page.type('#tool-query', 'CSV');
+     check(await visible() === 21, 'tools-data-filter');
+   await page.type('#tool-query', await page.$eval('html', (node) => node.lang === 'ru' ? 'CSV дубликаты' : 'CSV clean'));
   check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node) => node.getAttribute('href') === 'tablecraft.html'), 'tools-search-intersection');
   await page.type('#tool-query', ' nonexistent');
   check(await visible() === 0 && await page.$eval('#tool-empty', (node) => !node.hidden), 'tools-empty-state');
   await page.click('#tool-clear');
-   check(await visible() === 43 && await page.$eval('#tool-query', (node) => node === document.activeElement), 'tools-clear-focus');
+    check(await visible() === 44 && await page.$eval('#tool-query', (node) => node === document.activeElement), 'tools-clear-focus');
   await page.select('#tool-category', 'planning');
   check(await visible() === 6, 'tools-planning-filter');
   await page.click('#tool-clear');
@@ -32,10 +32,12 @@ export default async function tools(page, { check }) {
      ['content security policy', 'policylens.html', 'tools-policylens-csp-search'],
      ['unsafe inline', 'policylens.html', 'tools-policylens-risk-search'],
      ['markdown reference links', 'link-ledger.html', 'tools-link-ledger-markdown-search'],
-     ['unresolved definitions', 'link-ledger.html', 'tools-link-ledger-reference-search'],
+      ['unresolved definitions', 'link-ledger.html', 'tools-link-ledger-reference-search'],
+      ['csv column profile', 'column-atlas.html', 'tools-column-atlas-csv-search'],
+    ['csv numeric range', 'column-atlas.html', 'tools-column-atlas-profile-search'],
   ]) {
     await page.select('#tool-category', 'data');
-    await page.type('#tool-query', query);
+      await page.type('#tool-query', query);
     check(await visible() === 1 && await page.$eval('.tool-entry:not([hidden]) a', (node, target) => node.getAttribute('href') === target, href), label);
     await page.click('#tool-clear');
   }
@@ -135,7 +137,9 @@ export default async function tools(page, { check }) {
        ['дубликаты директив', 'policylens.html', 'tools-russian-policylens-duplicate-alias'],
        ['markdown ссылки изображения', 'link-ledger.html', 'tools-russian-link-ledger-inventory-alias'],
        ['неразрешенные определения ссылок', 'link-ledger.html', 'tools-russian-link-ledger-reference-alias'],
-      ['семантическая версия', 'semview.html', 'tools-russian-semview-version-alias'],
+        ['профиль csv столбцов', 'column-atlas.html', 'tools-russian-column-atlas-csv-alias'],
+        ['пустые уникальные значения', 'column-atlas.html', 'tools-russian-column-atlas-missing-alias'],
+       ['семантическая версия', 'semview.html', 'tools-russian-semview-version-alias'],
       ['строгий semver', 'semview.html', 'tools-russian-semview-strict-alias'],
       ['специфичность css селектора', 'specwise.html', 'tools-russian-specwise-specificity-alias'],
       ['nth-child вложенность', 'specwise.html', 'tools-russian-specwise-nth-child-alias'],
